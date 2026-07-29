@@ -1274,6 +1274,30 @@ input:checked + .toggle-bg {
   align-items: center;
   justify-content: center;
 }
+.\!badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1) !important;
+  transition-duration: 200ms !important;
+  height: 1.25rem !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+  width: -moz-fit-content !important;
+  width: fit-content !important;
+  padding-left: 0.563rem !important;
+  padding-right: 0.563rem !important;
+  border-radius: var(--rounded-badge, 1.9rem) !important;
+  border-width: 1px !important;
+  --tw-border-opacity: 1 !important;
+  border-color: var(--fallback-b2,oklch(var(--b2)/var(--tw-border-opacity))) !important;
+  --tw-bg-opacity: 1 !important;
+  background-color: var(--fallback-b1,oklch(var(--b1)/var(--tw-bg-opacity))) !important;
+  --tw-text-opacity: 1 !important;
+  color: var(--fallback-bc,oklch(var(--bc)/var(--tw-text-opacity))) !important;
+}
 .badge {
   display: inline-flex;
   align-items: center;
@@ -2000,6 +2024,9 @@ input:checked + .toggle-bg {
      -moz-user-select: none;
           user-select: none;
   color: var(--fallback-bc,oklch(var(--bc)/0.3));
+}
+:where(.menu li) .\!badge {
+  justify-self: end !important;
 }
 :where(.menu li) .badge {
   justify-self: end;
@@ -5452,6 +5479,9 @@ details.collapse summary::-webkit-details-marker {
 .bg-gray-900\/50 {
   background-color: rgb(17 24 39 / 0.5);
 }
+.bg-gray-900\/95 {
+  background-color: rgb(17 24 39 / 0.95);
+}
 .bg-gray-950 {
   --tw-bg-opacity: 1;
   background-color: rgb(3 7 18 / var(--tw-bg-opacity, 1));
@@ -6174,6 +6204,10 @@ details.collapse summary::-webkit-details-marker {
 .text-amber-400 {
   --tw-text-opacity: 1;
   color: rgb(251 191 36 / var(--tw-text-opacity, 1));
+}
+.text-amber-500 {
+  --tw-text-opacity: 1;
+  color: rgb(245 158 11 / var(--tw-text-opacity, 1));
 }
 .text-amber-600 {
   --tw-text-opacity: 1;
@@ -8210,9 +8244,6 @@ select {
   --tw-bg-opacity: 1;
   background-color: rgb(63 131 248 / var(--tw-bg-opacity, 1));
 }
-.hover\:bg-blue-500\/10:hover {
-  background-color: rgb(63 131 248 / 0.1);
-}
 .hover\:bg-blue-500\/20:hover {
   background-color: rgb(63 131 248 / 0.2);
 }
@@ -8590,6 +8621,9 @@ select {
 }
 .group:hover .group-hover\:bg-black\/30 {
   background-color: rgb(0 0 0 / 0.3);
+}
+.group:hover .group-hover\:bg-black\/50 {
+  background-color: rgb(0 0 0 / 0.5);
 }
 .group:hover .group-hover\:bg-blue-500\/20 {
   background-color: rgb(63 131 248 / 0.2);

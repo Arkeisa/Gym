@@ -6,7 +6,9 @@ use App\Jobs\ProcessVideo;
 use App\Models\User;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class VideoManagementTest extends TestCase
@@ -322,5 +324,217 @@ class VideoManagementTest extends TestCase
         $this->assertArrayHasKey('video_file', $rules);
         $videoRule = $rules['video_file'];
         $this->assertStringContainsString('max:' . (config('media.upload_max_bytes') / 1024), $videoRule);
+    }
+
+    public function test_store_saves_thumbnail_path(): void
+    {
+        $admin = $this->createAdmin();
+        Storage::fake('public');
+
+        $thumbnail = UploadedFile::fake()->create('cover.jpg', 100, 'image/jpeg');
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.videos.store'), [
+                'title' => 'Cover Test',
+                'slug' => 'cover-test',
+                'thumbnail' => $thumbnail,
+                'publication_status' => 'draft',
+            ]);
+
+        $response->assertRedirect();
+
+        $video = Video::where('slug', 'cover-test')->first();
+        $this->assertNotNull($video);
+        $this->assertNotNull($video->thumbnail_path);
+        $this->assertStringContainsString('thumbnails/', $video->thumbnail_path);
+        Storage::disk('public')->assertExists($video->thumbnail_path);
+    }
+
+    public function test_update_without_new_thumbnail_preserves_existing(): void
+    {
+        $admin = $this->createAdmin();
+        Storage::fake('public');
+
+        $video = Video::create([
+            'title' => 'Original',
+            'slug' => 'original',
+            'thumbnail_path' => 'thumbnails/existing.jpg',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->put(route('admin.videos.update', $video), [
+                'title' => 'Updated Title',
+                'slug' => 'original',
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertEquals('thumbnails/existing.jpg', $video->thumbnail_path);
+        $this->assertEquals('Updated Title', $video->title);
+    }
+
+    public function test_process_video_job_does_not_clear_thumbnail(): void
+    {
+        $video = Video::create([
+            'title' => 'Thumbnail Preserved',
+            'slug' => 'thumbnail-preserved',
+            'duration_seconds' => 0,
+            'thumbnail_path' => 'thumbnails/manual-cover.jpg',
+            'processing_status' => Video::PROCESSING_PENDING,
+            'publication_status' => 'draft',
+        ]);
+
+        $thumbnailBefore = $video->thumbnail_path;
+
+        $job = new ProcessVideo($video->id);
+        $job->handle(app(\App\Services\VideoMetadataService::class));
+
+        $video->refresh();
+        $this->assertEquals($thumbnailBefore, $video->thumbnail_path);
+    }
+
+    public function test_processing_status_endpoint_returns_current_state(): void
+    {
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'Status Test',
+            'slug' => 'status-test',
+            'duration_seconds' => 0,
+            'processing_status' => Video::PROCESSING_PROCESSING,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->getJson(route('admin.videos.processingStatus', ['video_ids' => [$video->id]]));
+
+        $response->assertOk()
+            ->assertJsonStructure([
+                'videos' => [
+                    '*' => ['id', 'processing_status', 'cover_url', 'updated_at'],
+                ],
+            ]);
+
+        $this->assertEquals($video->id, $response->json('videos.0.id'));
+        $this->assertEquals(Video::PROCESSING_PROCESSING, $response->json('videos.0.processing_status'));
+    }
+
+    public function test_unauthorized_user_cannot_access_processing_status(): void
+    {
+        $user = $this->createUser();
+
+        $response = $this->actingAs($user)
+            ->getJson(route('admin.videos.processingStatus'));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_trigger_processing_does_not_dispatch_for_processing_video(): void
+    {
+        Queue::fake();
+
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'Already Processing',
+            'slug' => 'already-processing',
+            'duration_seconds' => 0,
+            'processing_status' => Video::PROCESSING_PROCESSING,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.videos.process', $video));
+
+        $response->assertSessionHas('error');
+        $video->refresh();
+        $this->assertEquals(Video::PROCESSING_PROCESSING, $video->processing_status);
+
+        Queue::assertNotPushed(ProcessVideo::class);
+    }
+
+    public function test_trigger_processing_does_not_dispatch_for_completed_video(): void
+    {
+        Queue::fake();
+
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'Already Completed',
+            'slug' => 'already-completed',
+            'duration_seconds' => 100,
+            'processing_status' => Video::PROCESSING_COMPLETED,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.videos.process', $video));
+
+        $response->assertSessionHas('error');
+        Queue::assertNotPushed(ProcessVideo::class);
+    }
+
+    public function test_complete_session_accepts_thumbnail_path(): void
+    {
+        Queue::fake();
+
+        $admin = $this->createAdmin();
+        Storage::fake('public');
+
+        $sessionResponse = $this->actingAs($admin)
+            ->postJson(route('admin.videos.upload.start'), [
+                'filename' => 'test.mp4',
+                'file_size' => 100,
+                'mime_type' => 'video/mp4',
+                'total_chunks' => 1,
+            ]);
+
+        $sessionId = $sessionResponse->json('session_id');
+
+        $chunkResponse = $this->actingAs($admin)
+            ->post(route('admin.videos.upload.chunk', $sessionId), [
+                'chunk_index' => 0,
+                'chunk' => UploadedFile::fake()->create('chunk_000000', 50),
+            ]);
+
+        $chunkResponse->assertOk();
+
+        $completeResponse = $this->actingAs($admin)
+            ->postJson(route('admin.videos.upload.complete', $sessionId), [
+                'title' => 'Chunked Cover',
+                'slug' => 'chunked-cover',
+                'thumbnail_path' => 'thumbnails/uploaded-cover.jpg',
+            ]);
+
+        $completeResponse->assertOk();
+
+        $this->assertDatabaseHas('videos', [
+            'slug' => 'chunked-cover',
+            'thumbnail_path' => 'thumbnails/uploaded-cover.jpg',
+        ]);
+    }
+
+    public function test_cover_upload_endpoint_stores_file(): void
+    {
+        $admin = $this->createAdmin();
+        Storage::fake('public');
+
+        $thumbnail = UploadedFile::fake()->create('cover.jpg', 100, 'image/jpeg');
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.videos.upload.cover'), [
+                'thumbnail' => $thumbnail,
+            ]);
+
+        $response->assertOk()
+            ->assertJson(['success' => true])
+            ->assertJsonStructure(['path']);
+
+        $path = $response->json('path');
+        $this->assertStringContainsString('thumbnails/', $path);
+        Storage::disk('public')->assertExists($path);
     }
 }

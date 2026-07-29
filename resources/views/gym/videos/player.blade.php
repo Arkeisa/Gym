@@ -36,37 +36,75 @@
 
                 {{-- Player --}}
                 <div class="relative bg-black aspect-video max-h-[75vh] mx-auto player-container"
-                     @keydown.space.prevent="togglePlay()"
-                     @keydown.f="toggleFullscreen()"
                      tabindex="0">
 
-                    @if($video->is_free_preview || auth()->check())
+                    @php $mode = $playback['mode'] ?? 'unavailable'; @endphp
+
+                    @if(in_array($mode, ['full_hls', 'full_progressive', 'preview']))
                         <video x-ref="videoPlayer"
                                class="w-full h-full"
                                poster="{{ $video->thumbnail_url ?? '/images/video-placeholder.svg' }}"
                                preload="metadata"
                                @loadedmetadata="duration = $refs.videoPlayer.duration; seekToResume()"
                                @timeupdate="updateProgress()"
-                               @ended="playing = false"
+                               @ended="onEnded()"
+                               @@error="onError()"
+                               @canplay="onCanPlay()"
                                @click="togglePlay()"
                                playsinline>
-                            @if(($authorization['url'] ?? false) && str_contains($authorization['url'], 'm3u8'))
-                                <source src="{{ $authorization['url'] }}" type="application/x-mpegURL">
-                            @endif
-                            @if(($authorization['url'] ?? false) && str_contains($authorization['url'], '.mp4'))
-                                <source src="{{ $authorization['url'] }}" type="video/mp4">
-                            @endif
-                            @if(!($authorization['url'] ?? false) && $video->preview_video_path)
-                                <source src="{{ asset('uploads/' . $video->preview_video_path) }}" type="video/mp4">
+                            @if($mode === 'preview')
+                                <source src="{{ route('media.preview', $video) }}" type="video/mp4">
+                            @elseif($mode === 'full_hls')
+                                <source src="{{ route('media.stream', $video) }}" type="video/mp4">
+                            @else
+                                <source src="{{ route('media.stream', $video) }}" type="video/mp4">
                             @endif
                             ویدیو پشتیبانی نمی‌شود یا فرمت نامعتبر است.
                         </video>
 
+                        {{-- Preview badge --}}
+                        @if($mode === 'preview' && ($playback['badge'] ?? null))
+                            <div class="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-lg bg-emerald-500/90 text-white text-xs font-bold shadow-lg">
+                                {{ $playback['badge'] }}
+                            </div>
+                        @endif
+
+                        {{-- Preview ended overlay --}}
+                        <div x-show="previewEnded" x-cloak class="absolute inset-0 bg-gray-900/95 flex items-center justify-center z-20">
+                            <div class="text-center px-8">
+                                <div class="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-5">
+                                    <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-2">پیش‌نمایش به پایان رسید</h3>
+                                <p class="text-gray-400 text-sm mb-6">برای تماشای کامل ویدیو باید اشتراک پکیج مربوطه را داشته باشید.</p>
+                                @if($video->packages->isNotEmpty())
+                                    <a href="{{ route('packages.show', $video->packages->first()->slug) }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-red-500 to-red-600 text-white font-bold hover:from-red-600 hover:to-red-700 transition-all shadow-lg">
+                                        خرید اشتراک
+                                        <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+
+                        {{-- Error overlay --}}
+                        <div x-show="playerError" x-cloak class="absolute inset-0 bg-gray-900 flex items-center justify-center z-20">
+                            <div class="text-center px-8">
+                                <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-5">
+                                    <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-2">خطا در پخش ویدیو</h3>
+                                <p class="text-gray-400 text-sm mb-6">متأسفانه امکان پخش این ویدیو وجود ندارد. لطفاً بعداً تلاش کنید.</p>
+                                <a href="{{ route('videos.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 text-white font-bold hover:bg-white/20 transition-all">
+                                    بازگشت به ویدیوها
+                                </a>
+                            </div>
+                        </div>
+
                         {{-- Custom Controls --}}
-                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-4 pb-4 pt-16 transition-opacity"
+                        <div x-show="!previewEnded && !playerError"
+                             class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-4 pb-4 pt-16 transition-opacity"
                              :class="controlsVisible ? 'opacity-100' : 'opacity-0'"
-                             @mouseenter="controlsVisible = true"
-                             x-show="true">
+                             @mouseenter="controlsVisible = true">
 
                             {{-- Progress Bar --}}
                             <div class="relative w-full h-1.5 bg-white/20 rounded-full mb-4 cursor-pointer group"
@@ -137,6 +175,44 @@
                                 </div>
                             </div>
                         </div>
+
+                    @elseif($mode === 'processing')
+                        <div class="absolute inset-0 bg-gray-900 flex items-center justify-center">
+                            <div class="text-center px-8">
+                                <svg class="w-16 h-16 mx-auto mb-4 text-amber-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <h3 class="text-xl font-bold text-white mb-2">ویدیو در حال پردازش است</h3>
+                                <p class="text-gray-400 text-sm">پس از اتمام پردازش، ویدیو قابل پخش خواهد بود.</p>
+                            </div>
+                        </div>
+
+                    @elseif($mode === 'failed')
+                        <div class="absolute inset-0 bg-gray-900 flex items-center justify-center">
+                            <div class="text-center px-8">
+                                <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-5">
+                                    <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-2">پردازش ویدیو با خطا مواجه شد</h3>
+                                <p class="text-gray-400 text-sm mb-6">{{ $playback['message'] ?? 'لطفاً با مدیر سیستم تماس بگیرید.' }}</p>
+                                <a href="{{ route('videos.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 text-white font-bold hover:bg-white/20 transition-all">
+                                    بازگشت به ویدیوها
+                                </a>
+                            </div>
+                        </div>
+
+                    @elseif($mode === 'unavailable')
+                        <div class="absolute inset-0 bg-gray-900 flex items-center justify-center">
+                            <div class="text-center px-8">
+                                <div class="w-16 h-16 rounded-full bg-gray-700 flex items-center justify-center mx-auto mb-5">
+                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-white mb-2">فایل ویدیو در دسترس نیست</h3>
+                                <p class="text-gray-400 text-sm mb-6">{{ $playback['message'] ?? 'این ویدیو در حال حاضر در دسترس نیست.' }}</p>
+                                <a href="{{ route('videos.index') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 text-white font-bold hover:bg-white/20 transition-all">
+                                    بازگشت به ویدیوها
+                                </a>
+                            </div>
+                        </div>
+
                     @else
                         {{-- Locked --}}
                         <div class="absolute inset-0 bg-gray-900 flex items-center justify-center">
@@ -144,7 +220,7 @@
                                 <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-5">
                                     <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                 </div>
-                                <h3 class="text-xl font-bold text-white mb-2">برای تماشا باید اشتراک پکیج مربوطه را داشته باشید</h3>
+                                <h3 class="text-xl font-bold text-white mb-2">{{ $playback['message'] ?? 'برای تماشا باید اشتراک پکیج مربوطه را داشته باشید' }}</h3>
                                 <p class="text-gray-400 text-sm mb-6">از طریق خرید اشتراک پکیج می‌توانید به این ویدیو دسترسی پیدا کنید.</p>
                                 @if($video->packages->isNotEmpty())
                                     <a href="{{ route('packages.show', $video->packages->first()->slug) }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-red-500 to-red-600 text-white font-bold hover:from-red-600 hover:to-red-700 transition-all shadow-lg">
@@ -387,9 +463,14 @@ function videoPlayer() {
         controlsVisible: true,
         controlsTimeout: null,
         resumePosition: {{ $resumePosition ?? 0 }},
+        previewEnded: false,
+        playerError: false,
 
         init() {
-            this.$refs.videoPlayer?.addEventListener('mousemove', () => {
+            const video = this.$refs.videoPlayer;
+            if (!video) return;
+
+            video.addEventListener('mousemove', () => {
                 this.controlsVisible = true;
                 clearTimeout(this.controlsTimeout);
                 this.controlsTimeout = setTimeout(() => {
@@ -399,6 +480,7 @@ function videoPlayer() {
 
             document.addEventListener('keydown', (e) => {
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (this.previewEnded || this.playerError) return;
                 switch(e.key) {
                     case ' ':
                     case 'k':
@@ -438,6 +520,7 @@ function videoPlayer() {
         },
 
         togglePlay() {
+            if (this.previewEnded || this.playerError) return;
             const video = this.$refs.videoPlayer;
             if (!video) return;
             if (video.paused) {
@@ -450,12 +533,14 @@ function videoPlayer() {
         },
 
         skip(seconds) {
+            if (this.previewEnded || this.playerError) return;
             const video = this.$refs.videoPlayer;
             if (!video) return;
             video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
         },
 
         seek(event) {
+            if (this.previewEnded || this.playerError) return;
             const video = this.$refs.videoPlayer;
             if (!video || !video.duration) return;
             const rect = event.currentTarget.getBoundingClientRect();
@@ -469,6 +554,22 @@ function videoPlayer() {
             if (!video || !video.duration) return;
             this.currentTime = video.currentTime;
             this.progress = Math.round((video.currentTime / video.duration) * 100);
+        },
+
+        onEnded() {
+            this.playing = false;
+            @if(($playback['mode'] ?? '') === 'preview')
+                this.previewEnded = true;
+            @endif
+        },
+
+        onCanPlay() {
+            this.playerError = false;
+        },
+
+        onError() {
+            this.playerError = true;
+            this.playing = false;
         },
 
         toggleMute() {
@@ -650,3 +751,4 @@ function videoComments(videoId, commentsEnabled) {
 }
 </script>
 @endpush
+

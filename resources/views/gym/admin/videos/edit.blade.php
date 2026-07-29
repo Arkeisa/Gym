@@ -222,9 +222,24 @@
                     </div>
                     <label class="relative inline-flex cursor-pointer items-center">
                         <input type="hidden" name="is_free_preview" value="0">
-                        <input type="checkbox" name="is_free_preview" value="1" {{ old('is_free_preview', $video->is_free_preview) ? 'checked' : '' }} class="peer sr-only">
+                        <input type="checkbox" name="is_free_preview" value="1" {{ old('is_free_preview', $video->is_free_preview) ? 'checked' : '' }}
+                            x-model="freePreviewEnabled"
+                            class="peer sr-only">
                         <div class="h-6 w-11 rounded-full bg-gray-600 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:bg-red-600 peer-checked:after:translate-x-full"></div>
                     </label>
+                </div>
+                <div x-show="freePreviewEnabled" x-cloak>
+                    <label for="preview_duration_seconds" class="block text-sm font-medium text-gray-300">مدت پیش‌نمایش <span class="text-red-500">*</span></label>
+                    <select name="preview_duration_seconds" id="preview_duration_seconds"
+                        class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
+                        <option value="">انتخاب کنید</option>
+                        <option value="60" {{ old('preview_duration_seconds', $video->preview_duration_seconds) == 60 ? 'selected' : '' }}>۱ دقیقه</option>
+                        <option value="120" {{ old('preview_duration_seconds', $video->preview_duration_seconds) == 120 ? 'selected' : '' }}>۲ دقیقه</option>
+                        <option value="180" {{ old('preview_duration_seconds', $video->preview_duration_seconds) == 180 ? 'selected' : '' }}>۳ دقیقه</option>
+                        <option value="240" {{ old('preview_duration_seconds', $video->preview_duration_seconds) == 240 ? 'selected' : '' }}>۴ دقیقه</option>
+                        <option value="300" {{ old('preview_duration_seconds', $video->preview_duration_seconds) == 300 ? 'selected' : '' }}>۵ دقیقه</option>
+                    </select>
+                    @error('preview_duration_seconds') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex items-center justify-between">
                     <div>
@@ -265,6 +280,7 @@ function videoForm() {
     return {
         title: '{{ old('title', addslashes($video->title)) }}',
         slug: '{{ old('slug', addslashes($video->slug)) }}',
+        freePreviewEnabled: {{ old('is_free_preview', $video->is_free_preview) ? 'true' : 'false' }},
     }
 }
 </script>

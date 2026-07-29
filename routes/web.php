@@ -9,6 +9,7 @@ use App\Http\Controllers\GymCheckoutController;
 use App\Http\Controllers\GymCartController;
 use App\Http\Controllers\GymVideoController;
 use App\Http\Controllers\GymVideoPlayerController;
+use App\Http\Controllers\MediaStreamController;
 use App\Http\Controllers\GymDashboardController;
 use App\Http\Controllers\GymProfileController;
 use App\Http\Controllers\GymOnboardingController;
@@ -44,6 +45,14 @@ Route::get('/videos/{video:slug}/related', [GymVideoController::class, 'related'
 Route::get('/videos/{video}/comments', [VideoCommentController::class, 'index'])->name('videos.comments.index');
 Route::post('/videos/{video}/comments', [VideoCommentController::class, 'store'])->name('videos.comments.store');
 Route::delete('/videos/{video}/comments/{comment}', [VideoCommentController::class, 'destroy'])->name('videos.comments.destroy');
+
+/*
+|--------------------------------------------------------------------------
+| Media Streaming (Protected)
+|--------------------------------------------------------------------------
+*/
+Route::get('/media/video/{video}/stream', [MediaStreamController::class, 'stream'])->name('media.stream');
+Route::get('/media/video/{video}/preview', [MediaStreamController::class, 'preview'])->name('media.preview');
 
 /*
 |--------------------------------------------------------------------------
@@ -185,12 +194,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('packages/{package}/toggle-featured', [AdminPackageController::class, 'toggleFeatured'])->name('packages.toggleFeatured');
     Route::patch('packages/{package}/toggle-active', [AdminPackageController::class, 'toggleActive'])->name('packages.toggleActive');
 
+    Route::get('videos/processing-status', [AdminVideoController::class, 'processingStatus'])->name('videos.processingStatus');
     Route::resource('videos', AdminVideoController::class);
     Route::patch('videos/{video}/toggle-published', [AdminVideoController::class, 'togglePublished'])->name('videos.togglePublished');
     Route::post('videos/{video}/process', [AdminVideoController::class, 'triggerProcessing'])->name('videos.process');
     Route::post('videos/{video}/retry-processing', [AdminVideoController::class, 'retryProcessing'])->name('videos.retryProcessing');
 
     Route::prefix('videos/upload')->name('videos.upload.')->group(function () {
+        Route::post('cover', [VideoUploadController::class, 'uploadCover'])->name('cover');
         Route::post('session', [VideoUploadController::class, 'startSession'])->name('start');
         Route::post('{session}/chunk', [VideoUploadController::class, 'uploadChunk'])->name('chunk');
         Route::get('{session}/status', [VideoUploadController::class, 'sessionStatus'])->name('status');

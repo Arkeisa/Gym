@@ -39,7 +39,7 @@
             </form>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" x-data="videoStatusPoller()" x-init="init()">
             <table class="w-full text-right text-sm">
                 <thead class="border-b border-gray-700 bg-gray-900/50">
                     <tr>
@@ -55,15 +55,15 @@
                 </thead>
                 <tbody class="divide-y divide-gray-700">
                     @forelse($videos as $index => $video)
-                        <tr class="hover:bg-gray-700/50 transition">
+                        <tr class="hover:bg-gray-700/50 transition" data-video-id="{{ $video->id }}">
                             <td class="px-6 py-4 text-gray-500 text-xs">{{ $videos->firstItem() + $index }}</td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-700">
+                                    <div class="js-cover h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-700">
                                         @if($video->thumbnail_path)
                                             <img src="{{ asset('uploads/' . $video->thumbnail_path) }}" class="h-full w-full object-cover" alt="{{ $video->title }}">
                                         @else
-                                            <div class="flex h-full items-center justify-center text-gray-400">
+                                            <div class="js-cover-placeholder flex h-full items-center justify-center text-gray-400">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                                             </div>
                                         @endif
@@ -92,11 +92,12 @@
                                 @php
                                     $procStatus = $video->processing_status ?? 'pending';
                                 @endphp
-                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium
+                                <span class="js-processing-status inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium
                                     {{ $procStatus === 'completed' ? 'bg-emerald-500/20 text-emerald-400' : '' }}
                                     {{ $procStatus === 'processing' ? 'bg-blue-500/20 text-blue-400' : '' }}
                                     {{ $procStatus === 'pending' ? 'bg-gray-600 text-gray-300' : '' }}
-                                    {{ $procStatus === 'failed' ? 'bg-red-500/20 text-red-400' : '' }}">
+                                    {{ $procStatus === 'failed' ? 'bg-red-500/20 text-red-400' : '' }}"
+                                    data-status="{{ $procStatus }}">
                                     {{ match($procStatus) { 'completed' => 'تکمیل شده', 'processing' => 'در حال پردازش', 'pending' => 'در انتظار', 'failed' => 'خطا', default => 'نامشخص' } }}
                                 </span>
                             </td>
@@ -111,7 +112,7 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{{ \Morilog\Jalali\Jalalian::fromCarbon($video->created_at)->format('Y/m/d') }}</td>
-                            <td class="px-6 py-4">
+                            <td class="js-actions px-6 py-4">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.videos.edit', $video) }}" class="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700/50 transition">ویرایش</a>
                                     <form action="{{ route('admin.videos.togglePublished', $video) }}" method="POST" class="inline">
@@ -121,14 +122,9 @@
                                         </button>
                                     </form>
                                     @if($video->processing_status === 'failed')
-                                        <form action="{{ route('admin.videos.retryProcessing', $video) }}" method="POST" class="inline">
+                                        <form action="{{ route('admin.videos.retryProcessing', $video) }}" method="POST" class="inline js-retry-form">
                                             @csrf
-                                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-orange-400 hover:bg-orange-500/10 transition">تلاش مجدد</button>
-                                        </form>
-                                    @elseif($video->processing_status === 'pending')
-                                        <form action="{{ route('admin.videos.process', $video) }}" method="POST" class="inline">
-                                            @csrf
-                                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-blue-400 hover:bg-blue-500/10 transition">پردازش</button>
+                                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-orange-400 hover:bg-orange-500/10 transition">تلاش مجدد پردازش</button>
                                         </form>
                                     @endif
                                     <form action="{{ route('admin.videos.destroy', $video) }}" method="POST" x-data @submit.prevent="if(confirm('آیا از حذف این ویدیو مطمئن هستید؟')) $el.submit()">
@@ -153,4 +149,111 @@
         @endif
     </div>
 </div>
+@push('scripts')
+<script>
+function videoStatusPoller() {
+    return {
+        pollingTimer: null,
+        pageHidden: false,
+        init() {
+            this.scheduleNextPoll();
+            document.addEventListener('visibilitychange', () => {
+                this.pageHidden = document.hidden;
+                if (this.pageHidden) {
+                    if (this.pollingTimer) {
+                        clearTimeout(this.pollingTimer);
+                        this.pollingTimer = null;
+                    }
+                } else {
+                    this.scheduleNextPoll();
+                }
+            });
+        },
+        scheduleNextPoll() {
+            if (this.pollingTimer) return;
+            const activeIds = this.getActiveVideoIds();
+            if (activeIds.length === 0) return;
+            this.pollingTimer = setTimeout(() => this.poll(), 1000);
+        },
+        getActiveVideoIds() {
+            const ids = [];
+            document.querySelectorAll('[data-video-id]').forEach(row => {
+                const badge = row.querySelector('.js-processing-status');
+                if (badge) {
+                    const status = badge.dataset.status;
+                    if (status === 'pending' || status === 'processing') {
+                        ids.push(row.dataset.videoId);
+                    }
+                }
+            });
+            return ids;
+        },
+        async poll() {
+            this.pollingTimer = null;
+            if (this.pageHidden) return;
+            const activeIds = this.getActiveVideoIds();
+            if (activeIds.length === 0) return;
+            try {
+                const params = new URLSearchParams();
+                activeIds.forEach(id => params.append('video_ids[]', id));
+                const res = await fetch('{{ route("admin.videos.processingStatus") }}?' + params.toString(), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                if (!res.ok) { this.scheduleNextPoll(); return; }
+                const data = await res.json();
+                if (!data.videos) { this.scheduleNextPoll(); return; }
+                data.videos.forEach(v => {
+                    const row = document.querySelector('[data-video-id="' + v.id + '"]');
+                    if (!row) return;
+                    this.updateRow(row, v);
+                });
+            } catch (e) {}
+            this.scheduleNextPoll();
+        },
+        updateRow(row, video) {
+            const badge = row.querySelector('.js-processing-status');
+            if (!badge) return;
+            if (badge.dataset.status === video.processing_status) return;
+            badge.dataset.status = video.processing_status;
+            const labels = {
+                pending: '\u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631',
+                processing: '\u062f\u0631 \u062d\u0627\u0644 \u067e\u0631\u062f\u0627\u0632\u0634',
+                completed: '\u062a\u06a9\u0645\u06cc\u0644 \u0634\u062f\u0647',
+                failed: '\u062e\u0637\u0627',
+            };
+            const classes = {
+                pending: 'bg-gray-600 text-gray-300',
+                processing: 'bg-blue-500/20 text-blue-400',
+                completed: 'bg-emerald-500/20 text-emerald-400',
+                failed: 'bg-red-500/20 text-red-400',
+            };
+            badge.className = 'js-processing-status inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ' + (classes[video.processing_status] || 'bg-gray-600 text-gray-300');
+            badge.textContent = labels[video.processing_status] || '\u0646\u0627\u0645\u0634\u062e\u0635';
+            const cover = row.querySelector('.js-cover');
+            if (cover && video.cover_url) {
+                const img = cover.querySelector('img');
+                const placeholder = cover.querySelector('.js-cover-placeholder');
+                if (img) {
+                    img.src = video.cover_url;
+                } else if (placeholder) {
+                    placeholder.style.display = 'none';
+                    const newImg = document.createElement('img');
+                    newImg.src = video.cover_url;
+                    newImg.className = 'h-full w-full object-cover';
+                    newImg.alt = '';
+                    cover.appendChild(newImg);
+                }
+            }
+            const actions = row.querySelector('.js-actions');
+            if (actions) {
+                const retry = actions.querySelector('.js-retry-form');
+                if (retry) {
+                    retry.style.display = (video.processing_status === 'failed') ? '' : 'none';
+                }
+            }
+        }
+    };
+}
+</script>
+@endpush
 @endsection

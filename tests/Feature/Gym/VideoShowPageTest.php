@@ -80,7 +80,11 @@ class VideoShowPageTest extends TestCase
 
         $response = $this->get(route('videos.show', $video->slug));
 
-        $response->assertStatus(403);
+        $response->assertStatus(200);
+        $response->assertSee('برای تماشا باید اشتراک پکیج مربوطه را داشته باشید');
+        $response->assertSee(route('packages.show', $video->packages->first()->slug));
+        $response->assertDontSee(route('member.videos.play', $video->slug));
+        $response->assertDontSee(route('media.stream', $video));
     }
 
     public function test_member_without_access_gets_locked_state(): void
@@ -90,7 +94,11 @@ class VideoShowPageTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
 
-        $response->assertStatus(403);
+        $response->assertStatus(200);
+        $response->assertSee('برای تماشا باید اشتراک پکیج مربوطه را داشته باشید');
+        $response->assertSee(route('packages.show', $video->packages->first()->slug));
+        $response->assertDontSee(route('member.videos.play', $video->slug));
+        $response->assertDontSee(route('media.stream', $video));
     }
 
     public function test_member_with_access_can_view_paid_video(): void
@@ -182,5 +190,24 @@ class VideoShowPageTest extends TestCase
 
         $response = $this->get(route('member.videos.play', $video->slug));
         $response->assertRedirect();
+    }
+
+    public function test_media_stream_rejects_unauthorized_guest(): void
+    {
+        $video = $this->createPaidVideo();
+
+        $response = $this->get(route('media.stream', $video));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_media_stream_rejects_unauthorized_member(): void
+    {
+        $user = $this->createMember();
+        $video = $this->createPaidVideo();
+
+        $response = $this->actingAs($user)->get(route('media.stream', $video));
+
+        $response->assertStatus(403);
     }
 }

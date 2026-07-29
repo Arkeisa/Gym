@@ -6,6 +6,7 @@ use App\Models\Video;
 use App\Models\VideoCategory;
 use App\Models\VideoComment;
 use App\Models\Package;
+use App\Services\VideoPlaybackService;
 use App\Services\VideoProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,7 @@ use Illuminate\Validation\Rule;
 class GymVideoController extends Controller
 {
     protected VideoProgressService $progressService;
+    protected VideoPlaybackService $playbackService;
 
     protected array $validSorts = [
         'newest' => ['column' => 'published_at', 'direction' => 'desc'],
@@ -34,9 +36,10 @@ class GymVideoController extends Controller
 
     protected array $validDifficulties = ['beginner', 'intermediate', 'advanced'];
 
-    public function __construct(VideoProgressService $progressService)
+    public function __construct(VideoProgressService $progressService, VideoPlaybackService $playbackService)
     {
         $this->progressService = $progressService;
+        $this->playbackService = $playbackService;
     }
 
     public function index(Request $request)
@@ -80,16 +83,10 @@ class GymVideoController extends Controller
 
     public function show(Video $video)
     {
-        if (!$video->is_free_preview && Auth::check()) {
-            $user = Auth::user();
-            $accessiblePackageIds = $user->accessiblePackageIds();
-            $videoPackageIds = $video->packages->pluck('id')->toArray();
+        $playback = $this->playbackService->resolve($video, Auth::user());
 
-            if (empty(array_intersect($accessiblePackageIds, $videoPackageIds))) {
-                abort(403, 'شما به این ویدیو دسترسی ندارید.');
-            }
-        } elseif (!$video->is_free_preview) {
-            abort(403, 'برای مشاهده این ویدیو وارد شوید.');
+        if ($playback['mode'] === VideoPlaybackService::MODE_LOCKED && !Auth::check()) {
+            // Allow guests to see the show page for locked videos (with purchase CTA)
         }
 
         $video->load(['categories', 'packages']);
@@ -106,7 +103,7 @@ class GymVideoController extends Controller
 
         $commentsCount = VideoComment::where('video_id', $video->id)->count();
 
-        return view('gym.videos.show', compact('video', 'resumePosition', 'watchHistory', 'comments', 'commentsCount'));
+        return view('gym.videos.show', compact('video', 'resumePosition', 'watchHistory', 'comments', 'commentsCount', 'playback'));
     }
 
     public function related(Video $video)

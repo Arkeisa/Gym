@@ -106,10 +106,15 @@ class AdminVideoController extends Controller
 
         $oldSourcePath = $video->source_video_path;
         $oldThumbnailPath = $video->thumbnail_path;
+        $oldIsFreePreview = $video->is_free_preview;
+        $oldPreviewDuration = $video->preview_duration_seconds;
+
+        $needsReprocessing = false;
 
         try {
             if ($request->hasFile('video_file')) {
                 $data['source_video_path'] = $request->file('video_file')->store('videos', 'public');
+                $needsReprocessing = true;
             }
 
             if ($request->hasFile('thumbnail')) {
@@ -118,13 +123,33 @@ class AdminVideoController extends Controller
 
             unset($data['video_file'], $data['thumbnail']);
 
+            $previewJustEnabled = !$oldIsFreePreview && ($data['is_free_preview'] ?? false);
+            $durationChanged = isset($data['preview_duration_seconds']) && (int) $data['preview_duration_seconds'] !== (int) $oldPreviewDuration;
+
+            if ($previewJustEnabled || $durationChanged) {
+                $needsReprocessing = true;
+            }
+
+            $previewNowDisabled = $oldIsFreePreview && isset($data['is_free_preview']) && !$data['is_free_preview'];
+
             $video->update($data);
+
+            if ($previewNowDisabled && $video->preview_video_path) {
+                Storage::disk('public')->delete($video->preview_video_path);
+                $video->update(['preview_video_path' => null]);
+            }
 
             $video->categories()->sync($request->input('category_ids', []));
             $this->syncPackagesWithEpisode($video, $request);
 
-            if ($request->hasFile('video_file') && $oldSourcePath) {
+            if ($needsReprocessing) {
+                if (!in_array($video->processing_status, [Video::PROCESSING_PROCESSING, Video::PROCESSING_COMPLETED])) {
+                    $video->update(['processing_status' => Video::PROCESSING_PENDING]);
+                }
                 \App\Jobs\ProcessVideo::dispatch($video->id);
+            }
+
+            if ($request->hasFile('video_file') && $oldSourcePath) {
                 Storage::disk('public')->delete($oldSourcePath);
             }
 
@@ -132,7 +157,7 @@ class AdminVideoController extends Controller
                 Storage::disk('public')->delete($oldThumbnailPath);
             }
 
-            Log::info('Video updated', ['admin_id' => auth()->id(), 'video_id' => $video->id]);
+            Log::info('Video updated', ['admin_id' => auth()->id(), 'video_id' => $video->id, 'needs_reprocessing' => $needsReprocessing]);
 
             return redirect()->route('admin.videos.index')
                 ->with('success', 'ویدیو با موفقیت به‌روزرسانی شد.');
@@ -156,6 +181,9 @@ class AdminVideoController extends Controller
 
         if ($video->source_video_path) {
             Storage::disk('public')->delete($video->source_video_path);
+        }
+        if ($video->preview_video_path) {
+            Storage::disk('public')->delete($video->preview_video_path);
         }
         if ($video->thumbnail_path) {
             Storage::disk('public')->delete($video->thumbnail_path);
@@ -187,9 +215,36 @@ class AdminVideoController extends Controller
         return back()->with('success', 'وضعیت انتشار تغییر کرد.');
     }
 
+    public function processingStatus(Request $request)
+    {
+        $this->authorize('viewAny', Video::class);
+
+        $videoIds = $request->input('video_ids');
+
+        $videos = Video::query()
+            ->select('id', 'processing_status', 'thumbnail_path', 'updated_at')
+            ->when($videoIds, fn ($q, $ids) => $q->whereIn('id', (array) $ids))
+            ->latest('updated_at')
+            ->limit(50)
+            ->get();
+
+        return response()->json([
+            'videos' => $videos->map(fn ($v) => [
+                'id' => $v->id,
+                'processing_status' => $v->processing_status,
+                'cover_url' => $v->thumbnail_path ? asset('uploads/' . $v->thumbnail_path) : null,
+                'updated_at' => $v->updated_at->toIso8601String(),
+            ]),
+        ]);
+    }
+
     public function triggerProcessing(Video $video)
     {
         $this->authorize('update', $video);
+
+        if (in_array($video->processing_status, [Video::PROCESSING_PROCESSING, Video::PROCESSING_COMPLETED])) {
+            return back()->with('error', 'این ویدیو در حال پردازش است یا قبلاً پردازش شده.');
+        }
 
         $video->update(['processing_status' => Video::PROCESSING_PENDING]);
 

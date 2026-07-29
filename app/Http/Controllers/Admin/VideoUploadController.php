@@ -134,6 +134,24 @@ class VideoUploadController extends Controller
         ]);
     }
 
+    public function uploadCover(Request $request)
+    {
+        $this->authorize('create', Video::class);
+
+        $data = $request->validate([
+            'thumbnail' => 'required|file|mimes:jpg,jpeg,png,webp|max:10240',
+        ]);
+
+        $path = $request->file('thumbnail')->store('thumbnails', 'public');
+
+        Log::info('Cover uploaded', ['admin_id' => auth()->id(), 'path' => $path]);
+
+        return response()->json([
+            'success' => true,
+            'path' => $path,
+        ]);
+    }
+
     public function completeSession(Request $request, string $sessionId)
     {
         $sessionData = Cache::get('upload_session:' . $sessionId);
@@ -203,7 +221,10 @@ class VideoUploadController extends Controller
             'description' => 'nullable|string',
             'trainer_name' => 'nullable|string|max:255',
             'difficulty' => 'nullable|string|in:beginner,intermediate,advanced',
+            'goal' => 'nullable|string|max:255',
+            'equipment' => 'nullable|string|max:255',
             'is_free_preview' => 'nullable|boolean',
+            'preview_duration_seconds' => 'nullable|integer|in:60,120,180,240,300',
             'comments_enabled' => 'nullable|boolean',
             'published_at' => 'nullable|date',
             'sort_order' => 'nullable|integer|min:0',
@@ -212,6 +233,7 @@ class VideoUploadController extends Controller
             'package_ids' => 'nullable|array',
             'package_ids.*' => 'exists:packages,id',
             'episode_number' => 'nullable|integer|min:1',
+            'thumbnail_path' => 'nullable|string|max:255',
         ]);
 
         $videoData['source_video_path'] = $finalFilename;

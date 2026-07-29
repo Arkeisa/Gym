@@ -52,6 +52,7 @@ class Video extends Model
         'processing_status',
         'publication_status',
         'is_free_preview',
+        'preview_duration_seconds',
         'comments_enabled',
         'minimum_completion_percentage',
         'minimum_watch_seconds',
@@ -63,6 +64,7 @@ class Video extends Model
     protected $casts = [
         'duration_seconds' => 'integer',
         'is_free_preview' => 'boolean',
+        'preview_duration_seconds' => 'integer',
         'comments_enabled' => 'boolean',
         'minimum_completion_percentage' => 'decimal:2',
         'minimum_watch_seconds' => 'integer',

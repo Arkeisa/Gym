@@ -30,25 +30,8 @@
             <div class="lg:col-span-2 space-y-6">
 
                 {{-- Video Thumbnail / Player --}}
-                <div class="aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl relative group"
-                     x-data="{ playing: false }">
-                    @if($video->is_free_preview || auth()->check())
-                        <div x-show="!playing" class="absolute inset-0">
-                            <img src="{{ $video->thumbnail_url ?? '/images/video-placeholder.svg' }}" alt="{{ $video->title ?? 'ویدیو' }}" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                <button @click="playing = true" class="w-20 h-20 rounded-full bg-red-600/90 flex items-center justify-center hover:bg-red-500 transition-all shadow-2xl shadow-red-600/30 hover:scale-110 duration-300">
-                                    <svg class="w-8 h-8 text-white mr-[-3px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                        <div x-show="playing" x-cloak class="absolute inset-0 bg-black flex items-center justify-center">
-                            <div class="text-center text-white">
-                                <svg class="w-16 h-16 mx-auto mb-4 text-red-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <p class="text-lg font-medium">در حال بارگذاری...</p>
-                                <p class="text-sm text-gray-400 mt-1">لطفاً تا لود شدن کامل ویدیو صبر کنید</p>
-                            </div>
-                        </div>
-                    @else
+                <div class="aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl relative group">
+                    @if($playback['mode'] === 'locked')
                         <div class="absolute inset-0">
                             <img src="{{ $video->thumbnail_url ?? '/images/video-placeholder.svg' }}" alt="{{ $video->title ?? 'ویدیو' }}" class="w-full h-full object-cover opacity-30 blur-sm">
                             <div class="absolute inset-0 bg-black/70 flex items-center justify-center">
@@ -56,7 +39,7 @@
                                     <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-5 border border-red-500/20">
                                         <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                     </div>
-                                    <h3 class="text-xl font-bold text-white mb-2">برای تماشا باید اشتراک پکیج مربوطه را داشته باشید</h3>
+                                    <h3 class="text-xl font-bold text-white mb-2">{{ $playback['message'] ?? 'برای تماشا باید اشتراک پکیج مربوطه را داشته باشید' }}</h3>
                                     <p class="text-gray-400 text-sm mb-6">از طریق خرید اشتراک پکیج می‌توانید به این ویدیو دسترسی پیدا کنید.</p>
                                     @if($video->packages->isNotEmpty())
                                         <a href="{{ route('packages.show', $video->packages->first()->slug) }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-red-500 to-red-600 text-white font-bold hover:from-red-600 hover:to-red-700 transition-all shadow-lg shadow-red-600/20">
@@ -67,6 +50,28 @@
                                 </div>
                             </div>
                         </div>
+                    @elseif(in_array($playback['mode'], ['processing', 'failed']))
+                        <div class="absolute inset-0 flex items-center justify-center bg-black">
+                            <div class="text-center px-8">
+                                @if($playback['mode'] === 'processing')
+                                    <svg class="w-16 h-16 mx-auto mb-4 text-amber-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <p class="text-lg font-medium text-white">در حال پردازش</p>
+                                @else
+                                    <svg class="w-16 h-16 mx-auto mb-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                                    <p class="text-lg font-medium text-white">{{ $playback['message'] ?? 'پردازش ویدیو با خطا مواجه شد' }}</p>
+                                @endif
+                                <p class="text-sm text-gray-400 mt-1">{{ $playback['message'] ?? '' }}</p>
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ route('member.videos.play', $video->slug) }}" class="absolute inset-0 block">
+                            <img src="{{ $video->thumbnail_url ?? '/images/video-placeholder.svg' }}" alt="{{ $video->title ?? 'ویدیو' }}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/50 transition-all">
+                                <div class="w-20 h-20 rounded-full bg-red-600/90 flex items-center justify-center hover:bg-red-500 transition-all shadow-2xl shadow-red-600/30 hover:scale-110 duration-300">
+                                    <svg class="w-8 h-8 text-white mr-[-3px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </div>
+                            </div>
+                        </a>
                     @endif
                 </div>
 
@@ -89,7 +94,9 @@
                             {{ $video->formatted_duration }}
                         </span>
                         @endif
-                        @if($video->is_free_preview)
+                        @if($playback['badge'] ?? null)
+                            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/20">{{ $playback['badge'] }}</span>
+                        @elseif($video->is_free_preview)
                             <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/20">رایگان</span>
                         @endif
                     </div>

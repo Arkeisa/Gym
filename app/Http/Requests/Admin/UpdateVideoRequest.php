@@ -33,6 +33,7 @@ class UpdateVideoRequest extends FormRequest
             'video_file' => 'nullable|file|mimes:mp4,avi,mov,webm|max:' . (config('media.upload_max_bytes') / 1024),
             'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:10240',
             'is_free_preview' => 'nullable|boolean',
+            'preview_duration_seconds' => 'nullable|integer|in:60,120,180,240,300',
             'comments_enabled' => 'nullable|boolean',
             'published_at' => 'nullable|date',
             'sort_order' => 'nullable|integer|min:0',

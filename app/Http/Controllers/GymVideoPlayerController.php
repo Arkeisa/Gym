@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Video;
 use App\Models\VideoComment;
-use App\Services\VideoAccessService;
+use App\Services\VideoPlaybackService;
 use App\Services\VideoProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,14 +12,14 @@ use Illuminate\Support\Facades\Log;
 
 class GymVideoPlayerController extends Controller
 {
-    protected VideoAccessService $accessService;
+    protected VideoPlaybackService $playbackService;
     protected VideoProgressService $progressService;
 
     public function __construct(
-        VideoAccessService $accessService,
+        VideoPlaybackService $playbackService,
         VideoProgressService $progressService
     ) {
-        $this->accessService = $accessService;
+        $this->playbackService = $playbackService;
         $this->progressService = $progressService;
     }
 
@@ -27,12 +27,13 @@ class GymVideoPlayerController extends Controller
     {
         $user = Auth::user();
 
-        if (!$this->accessService->canPlay($user, $video)) {
-            abort(403, 'You do not have access to this video.');
+        $playback = $this->playbackService->resolve($video, $user);
+
+        if (in_array($playback['mode'], [VideoPlaybackService::MODE_LOCKED])) {
+            abort(403, $playback['message'] ?? 'شما به این ویدیو دسترسی ندارید.');
         }
 
-        $authorization = $this->accessService->authorizePlayback($user, $video);
-        $resumePosition = $this->progressService->getResumePosition($user, $video);
+        $resumePosition = $user ? $this->progressService->getResumePosition($user, $video) : 0;
 
         $comments = VideoComment::where('video_id', $video->id)
             ->with('user')
@@ -78,7 +79,7 @@ class GymVideoPlayerController extends Controller
         });
 
         return view('gym.videos.player', compact(
-            'video', 'authorization', 'resumePosition',
+            'video', 'playback', 'resumePosition',
             'comments', 'commentsData', 'commentsCount', 'relatedVideos'
         ));
     }
