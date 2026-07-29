@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Package;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class PaymentCompletionService
+{
+    protected PaymentService $paymentService;
+    protected SubscriptionService $subscriptionService;
+    protected CartService $cartService;
+
+    public function __construct(
+        PaymentService $paymentService,
+        SubscriptionService $subscriptionService,
+        CartService $cartService
+    ) {
+        $this->paymentService = $paymentService;
+        $this->subscriptionService = $subscriptionService;
+        $this->cartService = $cartService;
+    }
+
+    public function complete(Order $order, User $user, string $transactionReference, string $provider = 'test'): array
+    {
+        return DB::transaction(function () use ($order, $user, $transactionReference, $provider) {
+            $payment = $order->payments()->latest()->first();
+
+            if (!$payment) {
+                throw new \RuntimeException('هیچ پرداختی برای این سفارش یافت نشد.');
+            }
+
+            $payment = Payment::lockForUpdate()->find($payment->id);
+            $order = Order::lockForUpdate()->find($order->id);
+
+            if ($payment->status === 'paid') {
+                return [
+                    'success' => true,
+                    'already_completed' => true,
+                    'order' => $order,
+                    'payment' => $payment,
+                ];
+            }
+
+            if ($order->user_id !== $user->id) {
+                throw new \RuntimeException('سفارش متعلق به این کاربر نیست.');
+            }
+
+            if ($payment->user_id !== $user->id) {
+                throw new \RuntimeException('پرداخت متعلق به این کاربر نیست.');
+            }
+
+            if ($payment->status !== 'pending') {
+                throw new \RuntimeException('پرداخت در وضعیت قابل پردازش نیست.');
+            }
+
+            if ($order->status !== 'pending') {
+                throw new \RuntimeException('سفارش در وضعیت قابل پردازش نیست.');
+            }
+
+            $payment->update([
+                'status' => 'paid',
+                'provider_transaction_id' => $transactionReference,
+                'response_payload' => array_merge($payment->response_payload ?? [], [
+                    'completed_at' => now()->toIso8601String(),
+                    'driver' => $provider,
+                ]),
+                'paid_at' => now(),
+            ]);
+
+            $order->update(['status' => 'paid']);
+
+            $purchasedPackageIds = [];
+            $orderItems = $order->items;
+
+            foreach ($orderItems as $item) {
+                if (!$item->package_id) {
+                    continue;
+                }
+
+                $package = Package::find($item->package_id);
+                if (!$package) {
+                    continue;
+                }
+
+                $this->subscriptionService->activate($user, $package, $order, $payment);
+
+                $purchasedPackageIds[] = $package->id;
+            }
+
+            foreach ($purchasedPackageIds as $packageId) {
+                if ($this->cartService->hasItem($packageId)) {
+                    $this->cartService->removeItem($packageId);
+                }
+            }
+
+            return [
+                'success' => true,
+                'already_completed' => false,
+                'order' => $order->fresh(),
+                'payment' => $payment->fresh(),
+            ];
+        });
+    }
+
+    public function fail(Order $order, User $user, ?string $message = null): void
+    {
+        DB::transaction(function () use ($order, $user, $message) {
+            $payment = $order->payments()->latest()->first();
+
+            if (!$payment) {
+                return;
+            }
+
+            $payment = Payment::lockForUpdate()->find($payment->id);
+
+            if ($payment->user_id !== $user->id) {
+                throw new \RuntimeException('پرداخت متعلق به این کاربر نیست.');
+            }
+
+            if ($payment->status !== 'pending') {
+                return;
+            }
+
+            $this->paymentService->markFailed($payment, $message, 'test_fail');
+        });
+    }
+}

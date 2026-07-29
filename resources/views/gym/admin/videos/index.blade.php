@@ -1,0 +1,156 @@
+﻿@extends('gym.layouts.admin')
+
+@section('title', 'ویدیوها')
+
+@section('content')
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-white">ویدیوها</h1>
+            <p class="text-sm text-gray-400 mt-1">مدیریت ویدیوهای آموزشی</p>
+        </div>
+        <a href="{{ route('admin.videos.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 transition">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            آپلود ویدیو
+        </a>
+    </div>
+
+    <div class="rounded-xl bg-gray-800 border border-gray-700">
+        <div class="border-b border-gray-700 p-4">
+            <form method="GET" class="flex flex-wrap items-center gap-3">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="جستجو..."
+                    class="rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
+                <select name="published" class="rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
+                    <option value="">همه وضعیت‌ها</option>
+                    <option value="1" {{ request('published') === '1' ? 'selected' : '' }}>منتشر شده</option>
+                    <option value="0" {{ request('published') === '0' ? 'selected' : '' }}>پیش‌نویس</option>
+                </select>
+                <select name="processing_status" class="rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-sm text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
+                    <option value="">همه پردازش‌ها</option>
+                    <option value="pending" {{ request('processing_status') === 'pending' ? 'selected' : '' }}>در انتظار</option>
+                    <option value="processing" {{ request('processing_status') === 'processing' ? 'selected' : '' }}>در حال پردازش</option>
+                    <option value="completed" {{ request('processing_status') === 'completed' ? 'selected' : '' }}>تکمیل شده</option>
+                    <option value="failed" {{ request('processing_status') === 'failed' ? 'selected' : '' }}>خطا</option>
+                </select>
+                <button type="submit" class="rounded-lg bg-gray-700 px-4 py-2 text-sm font-medium text-gray-300 hover:bg-gray-600 transition">فیلتر</button>
+                @if(request()->hasAny(['search', 'published', 'processing_status']))
+                    <a href="{{ route('admin.videos.index') }}" class="text-sm text-gray-400 hover:text-gray-300">پاک کردن</a>
+                @endif
+            </form>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+                <thead class="border-b border-gray-700 bg-gray-900/50">
+                    <tr>
+                        <th class="px-6 py-3 font-medium text-gray-400">#</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">ویدیو</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">مدت زمان</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">وضعیت</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">پردازش</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">دسته‌بندی</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">تاریخ</th>
+                        <th class="px-6 py-3 text-right font-medium text-gray-400">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-700">
+                    @forelse($videos as $index => $video)
+                        <tr class="hover:bg-gray-700/50 transition">
+                            <td class="px-6 py-4 text-gray-500 text-xs">{{ $videos->firstItem() + $index }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-700">
+                                        @if($video->thumbnail_path)
+                                            <img src="{{ asset('uploads/' . $video->thumbnail_path) }}" class="h-full w-full object-cover" alt="{{ $video->title }}">
+                                        @else
+                                            <div class="flex h-full items-center justify-center text-gray-400">
+                                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-white">{{ $video->title }}</div>
+                                        @if($video->is_free_preview)
+                                            <span class="inline-flex items-center rounded-full bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-medium text-blue-400">پیش‌نمایش رایگان</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-gray-300 text-sm">{{ $video->formatted_duration ?? '---' }}</td>
+                            <td class="px-6 py-4">
+                                @php
+                                    $pubStatus = $video->publication_status ?? 'draft';
+                                @endphp
+                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium
+                                    {{ $pubStatus === 'published' ? 'bg-emerald-500/20 text-emerald-400' : '' }}
+                                    {{ $pubStatus === 'draft' ? 'bg-gray-600 text-gray-300' : '' }}
+                                    {{ $pubStatus === 'unpublished' ? 'bg-yellow-500/20 text-yellow-400' : '' }}">
+                                    {{ match($pubStatus) { 'published' => 'منتشر شده', 'draft' => 'پیش‌نویس', 'unpublished' => 'غیرمنتشر', default => 'نامشخص' } }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                @php
+                                    $procStatus = $video->processing_status ?? 'pending';
+                                @endphp
+                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium
+                                    {{ $procStatus === 'completed' ? 'bg-emerald-500/20 text-emerald-400' : '' }}
+                                    {{ $procStatus === 'processing' ? 'bg-blue-500/20 text-blue-400' : '' }}
+                                    {{ $procStatus === 'pending' ? 'bg-gray-600 text-gray-300' : '' }}
+                                    {{ $procStatus === 'failed' ? 'bg-red-500/20 text-red-400' : '' }}">
+                                    {{ match($procStatus) { 'completed' => 'تکمیل شده', 'processing' => 'در حال پردازش', 'pending' => 'در انتظار', 'failed' => 'خطا', default => 'نامشخص' } }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach($video->categories->take(2) as $cat)
+                                        <span class="inline-flex items-center rounded bg-gray-700 px-1.5 py-0.5 text-[10px] font-medium text-gray-300">{{ $cat->name }}</span>
+                                    @endforeach
+                                    @if($video->categories->count() > 2)
+                                        <span class="inline-flex items-center rounded bg-gray-700 px-1.5 py-0.5 text-[10px] font-medium text-gray-300">+{{ $video->categories->count() - 2 }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{{ \Morilog\Jalali\Jalalian::fromCarbon($video->created_at)->format('Y/m/d') }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.videos.edit', $video) }}" class="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700/50 transition">ویرایش</a>
+                                    <form action="{{ route('admin.videos.togglePublished', $video) }}" method="POST" class="inline">
+                                        @csrf @method('PATCH')
+                                        <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $video->publication_status === 'published' ? 'text-yellow-400 hover:bg-yellow-500/10' : 'text-emerald-400 hover:bg-emerald-500/10' }} transition">
+                                            {{ $video->publication_status === 'published' ? 'عدم انتشار' : 'انتشار' }}
+                                        </button>
+                                    </form>
+                                    @if($video->processing_status === 'failed')
+                                        <form action="{{ route('admin.videos.retryProcessing', $video) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-orange-400 hover:bg-orange-500/10 transition">تلاش مجدد</button>
+                                        </form>
+                                    @elseif($video->processing_status === 'pending')
+                                        <form action="{{ route('admin.videos.process', $video) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-blue-400 hover:bg-blue-500/10 transition">پردازش</button>
+                                        </form>
+                                    @endif
+                                    <form action="{{ route('admin.videos.destroy', $video) }}" method="POST" x-data @submit.prevent="if(confirm('آیا از حذف این ویدیو مطمئن هستید؟')) $el.submit()">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/10 transition">حذف</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-6 py-12 text-center text-sm text-gray-400">هیچ ویدیویی یافت نشد.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if(method_exists($videos, 'links'))
+            <div class="border-t border-gray-700 px-6 py-3">
+                {{ $videos->links() }}
+            </div>
+        @endif
+    </div>
+</div>
+@endsection

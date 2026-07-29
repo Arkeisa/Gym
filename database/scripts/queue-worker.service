@@ -1,0 +1,22 @@
+[Unit]
+Description=Laravel Queue Worker — video processing
+Documentation=https://laravel.com/docs/9.x/queues
+After=network.target
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=forge
+Group=forge
+WorkingDirectory=/home/forge/your-project
+ExecStart=/usr/bin/php /home/forge/your-project/artisan queue:work database --queue=videos,default --sleep=3 --tries=3 --timeout=3600 --rest=0.5 --max-jobs=100 --max-time=3600
+Restart=always
+RestartSec=3
+StandardOutput=append:/home/forge/your-project/storage/logs/queue-worker.log
+StandardError=append:/home/forge/your-project/storage/logs/queue-worker.log
+
+# Give the worker up to 3700s to finish its current job on stop
+TimeoutStopSec=3700
+
+[Install]
+WantedBy=multi-user.target

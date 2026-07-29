@@ -1,0 +1,81 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | General Application Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are used throughout the application.
+    |
+    */
+
+    'save' => 'ذخیره',
+    'cancel' => 'لغو',
+    'delete' => 'حذف',
+    'edit' => 'ویرایش',
+    'create' => 'ایجاد',
+    'search' => 'جستجو',
+    'filter' => 'فیلتر',
+    'reset' => 'بازنشانی',
+    'confirm' => 'تأیید',
+    'back' => 'بازگشت',
+    'loading' => 'در حال بارگذاری',
+    'no_data' => 'داده‌ای یافت نشد',
+    'yes' => 'بله',
+    'no' => 'خیر',
+    'actions' => 'عملیات',
+    'status' => 'وضعیت',
+    'active' => 'فعال',
+    'inactive' => 'غیرفعال',
+    'created_at' => 'تاریخ ایجاد',
+    'updated_at' => 'تاریخ به‌روزرسانی',
+    'details' => 'جزئیات',
+    'total' => 'مجموع',
+    'name' => 'نام',
+    'email' => 'ایمیل',
+    'phone' => 'تلفن',
+    'password' => 'رمز عبور',
+    'password_confirmation' => 'تأیید رمز عبور',
+    'login' => 'ورود',
+    'register' => 'ثبت‌نام',
+    'logout' => 'خروج',
+    'profile' => 'پروفایل',
+    'dashboard' => 'داشبورد',
+    'home' => 'خانه',
+    'about' => 'درباره ما',
+    'contact' => 'تماس با ما',
+    'packages' => 'پکیج‌ها',
+    'videos' => 'ویدیوها',
+    'orders' => 'سفارشات',
+    'payments' => 'پرداخت‌ها',
+    'subscriptions' => 'اشتراک‌ها',
+    'achievements' => 'افتخارات',
+    'leaderboard' => 'رتبه‌بندی',
+    'settings' => 'تنظیمات',
+    'users' => 'کاربران',
+    'roles' => 'نقش‌ها',
+    'reports' => 'گزارش‌ها',
+    'audit_logs' => 'لاگ فعالیت‌ها',
+    'theme' => 'پوسته',
+    'content' => 'محتوا',
+    'categories' => 'دسته‌بندی‌ها',
+    'tags' => 'برچسب‌ها',
+    'forms' => 'فرم‌ها',
+    'media' => 'رسانه',
+    'photos' => 'عکس‌ها',
+    'discounts' => 'تخفیف‌ها',
+    'manual_access' => 'دسترسی دستی',
+    'notifications' => 'اعلان‌ها',
+    'success' => 'عملیات با موفقیت انجام شد.',
+    'error' => 'خطایی رخ داده است.',
+    'not_authorized' => 'شما مجوز این عملیات را ندارید.',
+    'not_found' => 'موردی یافت نشد.',
+    'confirm_delete' => 'آیا از حذف این مورد اطمینان دارید?',
+    'welcome_back' => 'خوش آمدید',
+    'super_admin' => 'مدیر ارشد',
+    'admin' => 'مدیر',
+    'member' => 'عضو',
+
+];

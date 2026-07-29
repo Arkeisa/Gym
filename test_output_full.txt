@@ -1,0 +1,955 @@
+﻿Warning: TTY mode is not supported on Windows platform.
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\AdminTest[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can list users[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can list orders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can manage discounts[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can toggle discount[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can delete discount[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mnon admin gets 403 on admin routes[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlast admin cannot be demoted[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlast admin cannot be deleted[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can delete non admin user[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can delete extra admin[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2munauthenticated user cannot access admin routes[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Admin\PackageManagementTest[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can create package[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can update package[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can delete package[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can toggle featured[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mnon admin cannot manage packages[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Admin\VideoManagementTest[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can create video[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can update video[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can delete video[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can toggle published[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\AuthTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mregister with valid data returns token and 201[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mregister with invalid data returns 422[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mregister with duplicate email returns 422[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlogin with valid credentials returns token and 200[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlogin with wrong password returns 401[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlogin with nonexistent email returns 401[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlogout revokes token[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mme returns authenticated user[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mme without auth returns 401[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mupdate profile[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mchange password with correct current password[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mchange password with wrong current password returns 422[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mchange password without confirmation returns 422[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\DashboardRedirectTest[39m
+  [32;1mΓ£ô[39;22m[39m [2msuper admin redirects to admin dashboard[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin redirects to admin dashboard[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember redirects to member dashboard[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Gym\ProfilePhotosTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember can view photos page[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest cannot view photos page[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember can upload progress photo[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember can upload with metadata[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember can update profile[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember can view profile edit page[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest cannot upload photos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mupload requires image field[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Gym\PublicPageRenderTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mhome page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mabout page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlogin page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mregister page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mforgot password page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mterms page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlaws page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2maboutus page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpayment page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcontact page renders without error[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2m404 page renders for nonexistent route[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Gym\PublicPageTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mhome page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mabout page loads[22m[39m
+
+  [37;41;1m FAIL [39;49;22m[39m Tests\Feature\Gym\RouteAccessibilityTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mhome page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mabout page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlogin page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mregister page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mforgot password page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember dashboard requires auth[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember profile requires auth[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember orders requires auth[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember photos requires auth[22m[39m
+  [31;1mΓ¿»[39;22m[39m [2mauthenticated member can access dashboard[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mauthenticated member can access profile edit[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mauthenticated member can access orders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mauthenticated member can access photos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin dashboard requires auth[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember cannot access admin dashboard[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember cannot access admin packages[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember cannot access admin videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin dashboard[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin packages[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin subscriptions[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin theme[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin notifications[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msuper admin can access admin dashboard[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mold dashboard redirects to member dashboard[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mold profile complete redirects to profile edit[22m[39m
+
+  [37;41;1m FAIL [39;49;22m[39m Tests\Feature\Gym\SubscriptionTest[39m
+  [31;1mΓ¿»[39;22m[39m [2muser can view subscriptions[22m[39m
+  [31;1mΓ¿»[39;22m[39m [2muser can view subscription detail[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mexpired subscription is not active[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mactive subscription has days remaining[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Gym\VideoAccessTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember video requires auth[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo progress can be updated[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo can be completed[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Gym\VideoLibraryPageTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest video page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember video page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin video page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with zero videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpersian title renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mresult count renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfilter toolbar renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdesktop filter sidebar renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile filter button renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mempty state renders when no videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mempty state with filters renders correct message[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno raw json appears[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno debug output appears[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest sees only free preview videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember sees purchased package videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember sees manually granted videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember does not see unrelated videos as accessible[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mexpired subscription removes access[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdraft video is excluded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mprocessing video is excluded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfailed video is excluded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch by title[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch by trainer[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mempty search[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno result search[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpersian search[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcategory filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdifficulty filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mduration filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpackage filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfree preview filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2minvalid values handled safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2minvalid sort falls back safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort newest[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort options render in select[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpagination works[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch persists across pagination[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays title[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays duration[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays free badge[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays locked badge for member[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card shows category[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card shows trainer[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays difficulty badge[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlong persian title does not break markup[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcompact header exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdiscovery toolbar exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdesktop filter sidebar exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile filter drawer trigger exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mbreadcrumb exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort selector exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage has rtl dir[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage has fa lang[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcategories with count renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo link leads to show page[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlocked video links to packages[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfree video links to video show[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mactive filter chips render with filters[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mactive filter chip has remove action[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno active filters when none set[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfilters persist in query string[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch persists in query string[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort persists in query string[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no categories[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no packages[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no subscription[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no manual access[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads when cover image is missing[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads when duration is missing[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no watch history[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmultiple packages video renders safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch returns no results safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card component renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo empty state component renders for empty[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo empty state shows filter message when filters active[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile filter button exists in markup[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile drawer has apply button[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcategories are eager loaded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpagination limits results[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\HealthTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mhealth endpoint returns ok[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mhealth endpoint has correct structure[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\LocalizationTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mapplication locale is fa[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mnew user defaults to fa locale[22m[39m
+
+  [37;41;1m FAIL [39;49;22m[39m Tests\Feature\MiddlewareTest[39m
+  [32;1mΓ£ô[39;22m[39m [2munauthenticated user redirected to login from admin[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember redirected to member dashboard from admin[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin route[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msuper admin can access admin route[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2minactive member is blocked from member area[22m[39m
+  [31;1mΓ¿»[39;22m[39m [2mactive member can access member area[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest cannot access protected api routes[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember cannot access admin api routes[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin can access admin api routes[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlogin is rate limited[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mapi health endpoint returns ok[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mapi register requires valid data[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mapi login requires valid data[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember can update profile via put[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest cannot update profile[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\NotificationTest[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin unread count with no notifications[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mnon admin cannot access notification routes[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mnon admin cannot mark notification[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2munauthenticated user cannot access notification routes[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmark reviewed for nonexistent order returns 404[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OrderTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mcancel nonexistent order returns 404[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2munauthenticated user cannot checkout[22m[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\RoleMigrationTest[39m
+  [32;1mΓ£ô[39;22m[39m [2monly three roles exist[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mremoved roles do not exist[22m[39m
+
+  [2m---[22m
+
+  [31;1mΓÇó Tests\Feature\Gym\RouteAccessibilityTest [39;22m> [31;1mauthenticated member can access dashboard[39;22m
+[39;1m  Expected response status code [200] but received 500.
+  Failed asserting that 200 is identical to 500.
+  
+  
+  
+  The following exception occurred during the last request:
+  
+  ErrorException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php:22
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php(22): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\RouteAccessibilityTest.php(94): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\Gym\RouteAccessibilityTest->test_authenticated_member_can_access_dashboard()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\Gym\RouteAccessibilityTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  Next Spatie\LaravelIgnition\Exceptions\ViewException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php:50
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php(50): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\RouteAccessibilityTest.php(94): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\Gym\RouteAccessibilityTest->test_authenticated_member_can_access_dashboard()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\Gym\RouteAccessibilityTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  ----------------------------------------------------------------------------------
+  
+  Undefined variable $sub[39;22m
+
+  at [32mC:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\RouteAccessibilityTest.php[39m:[32m94[39m
+     90Γûò 
+     91Γûò     public function test_authenticated_member_can_access_dashboard(): void
+     92Γûò     {
+     93Γûò         $user = $this->createMember();
+  Γ₧£  94Γûò         $this->actingAs($user)->get(route('member.dashboard'))->assertOk();
+     95Γûò     }
+     96Γûò 
+     97Γûò     public function test_authenticated_member_can_access_profile_edit(): void
+     98Γûò     {
+
+  [33m1   [39m[39;1mC:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit[39;22m:[39;1m107[39;22m
+  [90m    PHPUnit\TextUI\Command::main()[39m
+
+  [31;1mΓÇó Tests\Feature\Gym\SubscriptionTest [39;22m> [31;1muser can view subscriptions[39;22m
+[39;1m  Expected response status code [200] but received 500.
+  Failed asserting that 200 is identical to 500.
+  
+  
+  
+  The following exception occurred during the last request:
+  
+  ErrorException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php:22
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php(22): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\SubscriptionTest.php(52): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\Gym\SubscriptionTest->test_user_can_view_subscriptions()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\Gym\SubscriptionTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  Next Spatie\LaravelIgnition\Exceptions\ViewException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php:50
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php(50): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\SubscriptionTest.php(52): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\Gym\SubscriptionTest->test_user_can_view_subscriptions()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\Gym\SubscriptionTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  ----------------------------------------------------------------------------------
+  
+  Undefined variable $sub[39;22m
+
+  at [32mC:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\SubscriptionTest.php[39m:[32m54[39m
+     50Γûò         ]);
+     51Γûò 
+     52Γûò         $response = $this->actingAs($user)->get(route('member.dashboard'));
+     53Γûò 
+  Γ₧£  54Γûò         $response->assertOk();
+     55Γûò     }
+     56Γûò 
+     57Γûò     public function test_user_can_view_subscription_detail(): void
+     58Γûò     {
+
+  [33m1   [39m[39;1mC:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit[39;22m:[39;1m107[39;22m
+  [90m    PHPUnit\TextUI\Command::main()[39m
+
+  [31;1mΓÇó Tests\Feature\Gym\SubscriptionTest [39;22m> [31;1muser can view subscription detail[39;22m
+[39;1m  Expected response status code [200] but received 500.
+  Failed asserting that 200 is identical to 500.
+  
+  
+  
+  The following exception occurred during the last request:
+  
+  ErrorException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php:22
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php(22): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\SubscriptionTest.php(76): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\Gym\SubscriptionTest->test_user_can_view_subscription_detail()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\Gym\SubscriptionTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  Next Spatie\LaravelIgnition\Exceptions\ViewException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php:50
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php(50): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\SubscriptionTest.php(76): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\Gym\SubscriptionTest->test_user_can_view_subscription_detail()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\Gym\SubscriptionTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  ----------------------------------------------------------------------------------
+  
+  Undefined variable $sub[39;22m
+
+  at [32mC:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\SubscriptionTest.php[39m:[32m78[39m
+     74Γûò         ]);
+     75Γûò 
+     76Γûò         $response = $this->actingAs($user)->get(route('member.dashboard'));
+     77Γûò 
+  Γ₧£  78Γûò         $response->assertOk();
+     79Γûò     }
+     80Γûò 
+     81Γûò     public function test_expired_subscription_is_not_active(): void
+     82Γûò     {
+
+  [33m1   [39m[39;1mC:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit[39;22m:[39;1m107[39;22m
+  [90m    PHPUnit\TextUI\Command::main()[39m
+
+  [31;1mΓÇó Tests\Feature\MiddlewareTest [39;22m> [31;1mactive member can access member area[39;22m
+[39;1m  Expected response status code [200] but received 500.
+  Failed asserting that 200 is identical to 500.
+  
+  
+  
+  The following exception occurred during the last request:
+  
+  ErrorException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php:22
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\storage\framework\views\17c6e9d1380eb44362880f23ee1d4a87aa4e8466.php(22): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\MiddlewareTest.php(79): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\MiddlewareTest->test_active_member_can_access_member_area()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\MiddlewareTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  Next Spatie\LaravelIgnition\Exceptions\ViewException: Undefined variable $sub in C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php:50
+  Stack trace:
+  #0 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(270): Illuminate\Foundation\Bootstrap\HandleExceptions->handleError(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #1 C:\Users\LUCIFER\Desktop\Gym Project\Gym\resources\views\member\dashboard\index.blade.php(50): Illuminate\Foundation\Bootstrap\HandleExceptions->Illuminate\Foundation\Bootstrap\{closure}(2, 'Undefined varia...', 'C:\\Users\\LUCIFE...', 22)
+  #2 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(109): require('C:\\Users\\LUCIFE...')
+  #3 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Filesystem\Filesystem.php(110): Illuminate\Filesystem\Filesystem::Illuminate\Filesystem\{closure}()
+  #4 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\PhpEngine.php(58): Illuminate\Filesystem\Filesystem->getRequire('C:\\Users\\LUCIFE...', Array)
+  #5 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Engines\CompilerEngine.php(70): Illuminate\View\Engines\PhpEngine->evaluatePath('C:\\Users\\LUCIFE...', Array)
+  #6 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(195): Illuminate\View\Engines\CompilerEngine->get('C:\\Users\\LUCIFE...', Array)
+  #7 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(178): Illuminate\View\View->getContents()
+  #8 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\View.php(147): Illuminate\View\View->renderContents()
+  #9 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(69): Illuminate\View\View->render()
+  #10 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Response.php(35): Illuminate\Http\Response->setContent(Object(Illuminate\View\View))
+  #11 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(906): Illuminate\Http\Response->__construct(Object(Illuminate\View\View), 200, Array)
+  #12 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(875): Illuminate\Routing\Router::toResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #13 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Routing\Router->prepareResponse(Object(Illuminate\Http\Request), Object(Illuminate\View\View))
+  #14 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+  #15 C:\Users\LUCIFER\Desktop\Gym Project\Gym\app\Http\Middleware\EnsureAccountActive.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #16 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): App\Http\Middleware\EnsureAccountActive->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #17 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\EnsureEmailIsVerified.php(30): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #18 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\EnsureEmailIsVerified->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #19 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #20 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #21 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(44): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #22 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #23 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken.php(78): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #24 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\VerifyCsrfToken->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #25 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\View\Middleware\ShareErrorsFromSession.php(49): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #26 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\View\Middleware\ShareErrorsFromSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #27 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(121): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #28 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Session\Middleware\StartSession.php(64): Illuminate\Session\Middleware\StartSession->handleStatefulRequest(Object(Illuminate\Http\Request), Object(Illuminate\Session\Store), Object(Closure))
+  #29 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Session\Middleware\StartSession->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #30 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse.php(37): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #31 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #32 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Cookie\Middleware\EncryptCookies.php(67): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #33 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Cookie\Middleware\EncryptCookies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #34 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #35 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(797): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #36 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(776): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+  #37 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(740): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+  #38 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Routing\Router.php(729): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+  #39 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(190): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+  #40 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(141): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+  #41 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #42 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #43 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #44 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #45 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(40): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #46 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #47 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #48 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #49 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(86): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #50 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #51 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\fruitcake\laravel-cors\src\HandleCors.php(38): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #52 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Fruitcake\Cors\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #53 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(39): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #54 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+  #55 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(116): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+  #56 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(165): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+  #57 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(134): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+  #58 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(556): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+  #59 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(324): Illuminate\Foundation\Testing\TestCase->call('GET', 'http://localhos...', Array, Array, Array, Array)
+  #60 C:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\MiddlewareTest.php(79): Illuminate\Foundation\Testing\TestCase->get('http://localhos...')
+  #61 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1617): Tests\Feature\MiddlewareTest->test_active_member_can_access_member_area()
+  #62 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(1223): PHPUnit\Framework\TestCase->runTest()
+  #63 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestResult.php(729): PHPUnit\Framework\TestCase->runBare()
+  #64 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestCase.php(973): PHPUnit\Framework\TestResult->run(Object(Tests\Feature\MiddlewareTest))
+  #65 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestCase->run(Object(PHPUnit\Framework\TestResult))
+  #66 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #67 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\Framework\TestSuite.php(685): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #68 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(651): PHPUnit\Framework\TestSuite->run(Object(PHPUnit\Framework\TestResult))
+  #69 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(146): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\Framework\TestSuite), Array, Array, true)
+  #70 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\src\TextUI\Command.php(99): PHPUnit\TextUI\Command->run(Array, true)
+  #71 C:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit(107): PHPUnit\TextUI\Command::main()
+  #72 {main}
+  
+  ----------------------------------------------------------------------------------
+  
+  Undefined variable $sub[39;22m
+
+  at [32mC:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\MiddlewareTest.php[39m:[32m80[39m
+     76Γûò         $user = User::factory()->create(['status' => 'active']);
+     77Γûò         $user->assignRole('member');
+     78Γûò 
+     79Γûò         $response = $this->actingAs($user)->get(route('member.dashboard'));
+  Γ₧£  80Γûò         $response->assertOk();
+     81Γûò     }
+     82Γûò 
+     83Γûò     // ΓöÇΓöÇΓöÇ Authentication Guard Tests ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+     84Γûò
+
+  [33m1   [39m[39;1mC:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit[39;22m:[39;1m107[39;22m
+  [90m    PHPUnit\TextUI\Command::main()[39m
+
+
+  [37;1mTests:  [39;22m[31;1m4 failed[39;22m[39m, [39m[32;1m194 passed[39;22m
+  [37;1mTime:   [39;22m[39m35.22s[39m
+
+

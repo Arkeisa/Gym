@@ -1,0 +1,1408 @@
+﻿Warning: TTY mode is not supported on Windows platform.
+
+  [37;41;1m FAIL [39;49;22m[39m Tests\Feature\Gym\VideoLibraryPageTest[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest video page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember video page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2madmin video page loads[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with zero videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpersian title renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mresult count renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfilter toolbar renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdesktop filter sidebar renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile filter button renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mempty state renders when no videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mempty state with filters renders correct message[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno raw json appears[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno debug output appears[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mguest sees only free preview videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember sees purchased package videos[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmember sees manually granted videos[22m[39m
+  [31;1mΓ¿»[39;22m[39m [2mmember does not see unrelated videos[22m[39m
+  [31;1mΓ¿»[39;22m[39m [2mexpired subscription removes access[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdraft video is excluded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mprocessing video is excluded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfailed video is excluded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch by title[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch by trainer[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mempty search[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno result search[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpersian search[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcategory filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdifficulty filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mduration filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpackage filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfree preview filter[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2minvalid values handled safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2minvalid sort falls back safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort newest[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort options render in select[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpagination works[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch persists across pagination[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays title[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays duration[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays free badge[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays locked badge for member[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card shows category[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card shows trainer[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card displays difficulty badge[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlong persian title does not break markup[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcompact header exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdiscovery toolbar exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mdesktop filter sidebar exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile filter drawer trigger exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mbreadcrumb exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort selector exists[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage has rtl dir[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage has fa lang[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcategories with count renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo link leads to show page[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mlocked video links to packages[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfree video links to video show[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mactive filter chips render with filters[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mactive filter chip has remove action[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mno active filters when none set[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mfilters persist in query string[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch persists in query string[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msort persists in query string[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no categories[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no packages[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no subscription[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no manual access[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads when cover image is missing[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads when duration is missing[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpage loads with no watch history[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmultiple packages video renders safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2msearch returns no results safely[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo card component renders[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo empty state component renders for empty[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mvideo empty state shows filter message when filters active[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile filter button exists in markup[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mmobile drawer has apply button[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mcategories are eager loaded[22m[39m
+  [32;1mΓ£ô[39;22m[39m [2mpagination limits results[22m[39m
+
+  [2m---[22m
+
+  [31;1mΓÇó Tests\Feature\Gym\VideoLibraryPageTest [39;22m> [31;1mmember does not see unrelated videos[39;22m
+[39;1m  Failed asserting that '<!DOCTYPE html>\n
+  [39;22m[39;1m<html lang="fa" dir="rtl">[39;22m[39;1m\n
+  [39;22m[39;1m<head>[39;22m[39;1m\n
+      [39;22m[39;1m<meta charset="UTF-8">[39;22m[39;1m\n
+      [39;22m[39;1m<meta name="viewport" content="width=device-width, initial-scale=1.0">[39;22m[39;1m\n
+      [39;22m[39;1m<meta name="csrf-token" content="YkD4ttjqXVGA4BegLTgCqVQO9HDvvTikgrhCfoa3">[39;22m[39;1m\n
+          [39;22m[39;1m<meta name="description" content="╪ó╪▒╪┤█î┘ê ┌⌐╪º┘à┘ä ┘ê█î╪»█î┘ê┘ç╪º█î ╪ó┘à┘ê╪▓╪┤█î ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬ - ┘ü█î┘ä╪¬╪▒ ┘ê ╪¼╪│╪¬╪¼┘ê ╪»╪▒ ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█îΓÇî┘ç╪º ┘ê ╪│╪╖┘ê╪¡ ┘à╪«╪¬┘ä┘ü">[39;22m[39;1m\n
+      [39;22m[39;1m<title>[39;22m[39;1m╪ó╪▒╪┤█î┘ê ┘ê█î╪»█î┘ê┘ç╪º█î ╪¬┘à╪▒█î┘å█î - ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬ - ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬[39;22m[39;1m</title>[39;22m[39;1m\n
+      [39;22m[39;1m<link rel="icon" type="image/x-icon" href="/favicon.ico">[39;22m[39;1m\n
+      [39;22m[39;1m<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">[39;22m[39;1m\n
+      [39;22m[39;1m<link rel="stylesheet" href="/css/app.css">[39;22m[39;1m\n
+      [39;22m[39;1m<style>[39;22m[39;1m\n
+      .video-card { opacity: 0; animation: videoCardEnter 0.4s ease forwards; }\n
+      .video-card:hover { z-index: 2; }\n
+      @keyframes videoCardEnter {\n
+          from { opacity: 0; transform: translateY(12px); }\n
+          to { opacity: 1; transform: translateY(0); }\n
+      }\n
+      .filter-chip-enter { animation: chipEnter 0.2s ease forwards; }\n
+      @keyframes chipEnter {\n
+          from { opacity: 0; transform: scale(0.9); }\n
+          to { opacity: 1; transform: scale(1); }\n
+      }\n
+      .page-header-enter { animation: headerEnter 0.4s ease forwards; }\n
+      @keyframes headerEnter {\n
+          from { opacity: 0; transform: translateY(-8px); }\n
+          to { opacity: 1; transform: translateY(0); }\n
+      }\n
+      .toolbar-enter { animation: toolbarEnter 0.35s ease 0.1s forwards; opacity: 0; }\n
+      @keyframes toolbarEnter {\n
+          from { opacity: 0; transform: translateY(6px); }\n
+          to { opacity: 1; transform: translateY(0); }\n
+      }\n
+      .sidebar-enter { animation: sidebarEnter 0.35s ease 0.15s forwards; opacity: 0; }\n
+      @keyframes sidebarEnter {\n
+          from { opacity: 0; transform: translateX(16px); }\n
+          to { opacity: 1; transform: translateX(0); }\n
+      }\n
+      .drawer-overlay { transition: opacity 0.3s ease; }\n
+      .drawer-panel { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }\n
+      .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }\n
+      .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }\n
+      @media (prefers-reduced-motion: reduce) {\n
+          .video-card, .filter-chip-enter, .page-header-enter, .toolbar-enter, .sidebar-enter { animation: none !important; opacity: 1 !important; }\n
+      }\n
+  [39;22m[39;1m</style>[39;22m[39;1m\n
+  [39;22m[39;1m</head>[39;22m[39;1m\n
+  [39;22m[39;1m<body class="font-vazir bg-gray-50 text-gray-900 antialiased">[39;22m[39;1m\n
+  \n
+      [39;22m[39;1m<div x-data="{ mobileNav: false }" class="min-h-screen flex flex-col">[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200">[39;22m[39;1m\n
+              [39;22m[39;1m<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="flex items-center justify-between h-16">[39;22m[39;1m\n
+                      \n
+                      [39;22m[39;1m<div class="flex items-center gap-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost/member/dashboard" class="flex items-center gap-3">[39;22m[39;1m\n
+                              [39;22m[39;1m<div class="w-9 h-9 bg-gradient-to-br from-red-500 to-red-600 rounded-lg flex items-center justify-center">[39;22m[39;1m\n
+                                  [39;22m[39;1m<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>[39;22m[39;1m\n
+                                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="text-lg font-bold text-gray-800 hidden sm:block">[39;22m[39;1m╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬[39;22m[39;1m</span>[39;22m[39;1m\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div class="hidden md:flex items-center gap-1">[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost"\n
+                             class="px-3 py-2 rounded-lg text-sm font-medium transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900">[39;22m[39;1m\n
+                              ╪¿╪º╪▓┌»╪┤╪¬ ╪¿┘ç ╪«╪º┘å┘ç\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost/member/dashboard"\n
+                             class="px-3 py-2 rounded-lg text-sm font-medium transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900">[39;22m[39;1m\n
+                              ╪»╪º╪┤╪¿┘ê╪▒╪»\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost/videos"\n
+                             class="px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-red-50 text-red-700">[39;22m[39;1m\n
+                              ┘ê█î╪»█î┘ê┘ç╪º\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div class="flex items-center gap-3">[39;22m[39;1m\n
+                          \n
+                          \n
+                                                  [39;22m[39;1m<div x-data="{ open: false }" class="relative">[39;22m[39;1m\n
+                              [39;22m[39;1m<button @click="open = !open" class="flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-gray-100 transition-colors">[39;22m[39;1m\n
+                                                                      [39;22m[39;1m<span class="w-8 h-8 rounded-full bg-gradient-to-br from-red-400 to-red-500 flex items-center justify-center text-white text-xs font-bold">[39;22m[39;1m\n
+                                          ┘à\n
+                                      [39;22m[39;1m</span>[39;22m[39;1m\n
+                                                                  [39;22m[39;1m<span class="hidden sm:block text-sm font-medium text-gray-700">[39;22m[39;1m┘à┘ç┘å╪»╪│ ┘ê╪¡█î╪» ┘ä╪º┘ç┘ê╪¬█î[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m<svg class="w-4 h-4 text-gray-500 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>[39;22m[39;1m\n
+                                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                              [39;22m[39;1m</button>[39;22m[39;1m\n
+                              [39;22m[39;1m<div x-show="open" x-cloak x-transition @click.outside="open = false" class="absolute left-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">[39;22m[39;1m\n
+                                  [39;22m[39;1m<div class="px-4 py-2 border-b border-gray-200">[39;22m[39;1m\n
+                                      [39;22m[39;1m<p class="text-sm font-medium text-gray-900">[39;22m[39;1m┘à┘ç┘å╪»╪│ ┘ê╪¡█î╪» ┘ä╪º┘ç┘ê╪¬█î ╪┤╪▒█î┘ü█î╪º┘å[39;22m[39;1m</p>[39;22m[39;1m\n
+                                      [39;22m[39;1m<p class="text-xs text-gray-500" dir="ltr">[39;22m[39;1mmember@test.com[39;22m[39;1m</p>[39;22m[39;1m\n
+                                  [39;22m[39;1m</div>[39;22m[39;1m\n
+                                  [39;22m[39;1m<a href="http://localhost/member/dashboard" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m╪»╪º╪┤╪¿┘ê╪▒╪»[39;22m[39;1m</a>[39;22m[39;1m\n
+                                  [39;22m[39;1m<a href="http://localhost/member/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m┘╛╪▒┘ê┘ü╪º█î┘ä[39;22m[39;1m</a>[39;22m[39;1m\n
+                                  [39;22m[39;1m<hr class="my-1 border-gray-200">[39;22m[39;1m\n
+                                  [39;22m[39;1m<form method="POST" action="http://localhost/logout">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="hidden" name="_token" value="YkD4ttjqXVGA4BegLTgCqVQO9HDvvTikgrhCfoa3">[39;22m[39;1m                                    [39;22m[39;1m<button type="submit" class="w-full text-right px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">[39;22m[39;1m╪«╪▒┘ê╪¼[39;22m[39;1m</button>[39;22m[39;1m\n
+                                  [39;22m[39;1m</form>[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                          \n
+                          \n
+                          [39;22m[39;1m<button @click="mobileNav = !mobileNav" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg x-show="!mobileNav" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                  [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>[39;22m[39;1m\n
+                              [39;22m[39;1m</svg>[39;22m[39;1m\n
+                              [39;22m[39;1m<svg x-show="mobileNav" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                  [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>[39;22m[39;1m\n
+                              [39;22m[39;1m</svg>[39;22m[39;1m\n
+                          [39;22m[39;1m</button>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                  [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div x-show="mobileNav" x-cloak x-transition class="md:hidden border-t border-gray-200 bg-white">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="px-4 py-3 space-y-1">[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m╪¿╪º╪▓┌»╪┤╪¬ ╪¿┘ç ╪«╪º┘å┘ç[39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost/member/dashboard" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m╪»╪º╪┤╪¿┘ê╪▒╪»[39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost/videos" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m┘ê█î╪»█î┘ê┘ç╪º[39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost/member/profile" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m┘╛╪▒┘ê┘ü╪º█î┘ä[39;22m[39;1m</a>[39;22m[39;1m\n
+                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</nav>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">[39;22m[39;1m\n
+              \n
+  \n
+  [39;22m[39;1m<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10" x-data="videoLibrary()" x-init="init()">[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div class="page-header-enter mb-6">[39;22m[39;1m\n
+          [39;22m[39;1m<nav class="flex items-center gap-2 text-xs text-gray-400 mb-4" aria-label="Breadcrumb">[39;22m[39;1m\n
+              [39;22m[39;1m<a href="http://localhost" class="hover:text-red-500 transition-colors">[39;22m[39;1m╪«╪º┘å┘ç[39;22m[39;1m</a>[39;22m[39;1m\n
+              [39;22m[39;1m<svg class="w-3.5 h-3.5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+              [39;22m[39;1m<span class="text-gray-600 font-medium">[39;22m[39;1m┘ê█î╪»█î┘ê┘ç╪º[39;22m[39;1m</span>[39;22m[39;1m\n
+          [39;22m[39;1m</nav>[39;22m[39;1m\n
+          [39;22m[39;1m<div class="flex items-end justify-between gap-4">[39;22m[39;1m\n
+              [39;22m[39;1m<div>[39;22m[39;1m\n
+                  [39;22m[39;1m<h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">[39;22m[39;1m╪ó╪▒╪┤█î┘ê ┘ê█î╪»█î┘ê┘ç╪º█î ╪¬┘à╪▒█î┘å█î[39;22m[39;1m</h1>[39;22m[39;1m\n
+                  [39;22m[39;1m<p class="text-sm text-gray-500 mt-1.5">[39;22m[39;1m╪¬┘à╪▒█î┘å ┘à┘å╪º╪│╪¿ ╪«┘ê╪» ╪▒╪º ╪¿╪▒ ╪º╪│╪º╪│ ┘ç╪»┘ü╪î ╪│╪╖╪¡╪î ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█î ┘ê ┘╛┌⌐█î╪¼ ┘╛█î╪»╪º ┌⌐┘å█î╪».[39;22m[39;1m</p>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m<span class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold border border-red-100 flex-shrink-0">[39;22m[39;1m\n
+                  █▓ ┘ê█î╪»█î┘ê\n
+              [39;22m[39;1m</span>[39;22m[39;1m\n
+          [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div class="toolbar-enter bg-white rounded-2xl border border-gray-100/80 shadow-sm p-3 sm:p-4 mb-6">[39;22m[39;1m\n
+          [39;22m[39;1m<form method="GET" action="http://localhost/videos" id="filterForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">[39;22m[39;1m\n
+              \n
+              [39;22m[39;1m<div class="relative flex-1 min-w-0">[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>[39;22m[39;1m\n
+                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                  [39;22m[39;1m<input type="text"\n
+                         name="search"\n
+                         value=""\n
+                         placeholder="╪¼╪│╪¬╪¼┘ê ╪»╪▒ ╪╣┘å┘ê╪º┘å╪î ┘à╪▒╪¿█î╪î ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█î..."\n
+                         class="w-full pr-11 pl-10 py-2.5 sm:py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-red-400 focus:ring-2 focus:ring-red-50 transition-all"\n
+                         aria-label="╪¼╪│╪¬╪¼┘ê█î ┘ê█î╪»█î┘ê"\n
+                         @keyup.enter="$el.closest('form').submit()">[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="relative flex-shrink-0">[39;22m[39;1m\n
+                  [39;22m[39;1m<select name="sort"\n
+                          class="appearance-none bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 sm:py-3 pr-9 pl-6 text-sm text-gray-700 font-medium focus:outline-none focus:border-red-400 focus:ring-2 focus:ring-red-50 transition-all cursor-pointer min-w-[160px]"\n
+                          onchange="this.closest('form').submit()"\n
+                          aria-label="┘à╪▒╪¬╪¿ΓÇî╪│╪º╪▓█î">[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="newest" >[39;22m[39;1m╪¼╪»█î╪»╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="oldest" >[39;22m[39;1m┘é╪»█î┘à█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="shortest" >[39;22m[39;1m┌⌐┘ê╪¬╪º┘çΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="longest" >[39;22m[39;1m╪╖┘ê┘ä╪º┘å█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="title_az" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (╪º┘ä┘ü-█î)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="title_za" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (█î-╪º┘ä┘ü)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="sort_order" selected>[39;22m[39;1m╪¬╪▒╪¬█î╪¿ ┘╛█î╪┤ΓÇî┘ü╪▒╪╢[39;22m[39;1m</option>[39;22m[39;1m\n
+                                      [39;22m[39;1m</select>[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<button type="button"\n
+                      @click="drawerOpen = true"\n
+                      class="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors flex-shrink-0"\n
+                      aria-label="┘ü█î┘ä╪¬╪▒┘ç╪º">[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>[39;22m[39;1m\n
+                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                  ┘ü█î┘ä╪¬╪▒┘ç╪º\n
+                              [39;22m[39;1m</button>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<span class="sm:hidden text-xs text-gray-400 text-center">[39;22m[39;1m\n
+                  █▓ ┘å╪¬█î╪¼┘ç\n
+              [39;22m[39;1m</span>[39;22m[39;1m\n
+  \n
+              \n
+                                                                      [39;22m[39;1m</form>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      \n
+      \n
+      [39;22m[39;1m<div class="flex gap-8">[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<aside class="hidden lg:block w-64 flex-shrink-0 sidebar-enter" aria-label="┘ü█î┘ä╪¬╪▒┘ç╪º">[39;22m[39;1m\n
+              [39;22m[39;1m<div class="sticky top-24 space-y-5 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1 pb-4 scrollbar-thin">[39;22m[39;1m\n
+                  [39;22m[39;1m<form method="GET" action="http://localhost/videos" id="desktopFilterForm" class="space-y-5">[39;22m[39;1m\n
+  \n
+                      \n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset class="bg-white rounded-xl border border-gray-100/80 p-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2 w-full">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                              ╪│╪╖╪¡ ╪»╪┤┘ê╪º╪▒█î\n
+                          [39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="space-y-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                  [39;22m[39;1m<input type="radio" name="difficulty" value="" checked class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                  [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                              [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="difficulty" value="beginner"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘à╪¿╪¬╪»█î[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="difficulty" value="intermediate"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘à╪¬┘ê╪│╪╖[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="difficulty" value="advanced"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘╛█î╪┤╪▒┘ü╪¬┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<fieldset class="bg-white rounded-xl border border-gray-100/80 p-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2 w-full">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                              ┘à╪»╪¬ ╪▓┘à╪º┘å\n
+                          [39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="space-y-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                  [39;22m[39;1m<input type="radio" name="duration" value="" checked class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                  [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                              [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="0-10"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m╪▓█î╪▒ █▒█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="10-20"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m█▒█░ ╪¬╪º █▓█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="20-60"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m█▓█░ ╪¬╪º █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="60+"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m╪¿╪º┘ä╪º█î █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset class="bg-white rounded-xl border border-gray-100/80 p-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2 w-full">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                              ┘╛█î╪┤ΓÇî┘å┘à╪º█î╪┤ ╪▒╪º█î┌»╪º┘å\n
+                          [39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group">[39;22m[39;1m\n
+                              [39;22m[39;1m<input type="checkbox"\n
+                                     name="free"\n
+                                     value="1"\n
+                                     \n
+                                     class="w-4 h-4 rounded border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0 transition-colors"\n
+                                     onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ü┘é╪╖ ┘ê█î╪»█î┘ê┘ç╪º█î ╪▒╪º█î┌»╪º┘å[39;22m[39;1m</span>[39;22m[39;1m\n
+                          [39;22m[39;1m</label>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                                      [39;22m[39;1m</form>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</aside>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<div class="flex-1 min-w-0">[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="hidden sm:flex items-center justify-between mb-5">[39;22m[39;1m\n
+                  [39;22m[39;1m<p class="text-sm text-gray-500">[39;22m[39;1m\n
+                      [39;22m[39;1m<span class="font-bold text-gray-800">[39;22m[39;1m█▓[39;22m[39;1m</span>[39;22m[39;1m ┘å╪¬█î╪¼┘ç\n
+                                      [39;22m[39;1m</p>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+                              [39;22m[39;1m<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" role="region" aria-label="┘å╪¬╪º█î╪¼ ┘ê█î╪»█î┘ê┘ç╪º">[39;22m[39;1m\n
+                                                                      [39;22m[39;1m<a href="http://localhost/packages"\n
+     class="video-card group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100/80 shadow-sm hover:shadow-xl hover:shadow-gray-200/60 transition-all duration-300 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2"\n
+     style="animation-delay: 0ms"\n
+     role="article"\n
+     aria-label="Unrelated Video"\n
+     tabindex="0">[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div class="relative aspect-video bg-gray-100 overflow-hidden">[39;22m[39;1m\n
+                      [39;22m[39;1m<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 via-gray-50 to-gray-200">[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="w-14 h-14 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>[39;22m[39;1m\n
+                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          \n
+          \n
+          [39;22m[39;1m<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">[39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+                      [39;22m[39;1m<div class="absolute inset-0 flex items-center justify-center">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="w-14 h-14 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-300 shadow-xl">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                          [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>[39;22m[39;1m\n
+                      [39;22m[39;1m</svg>[39;22m[39;1m\n
+                  [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          \n
+          \n
+          [39;22m[39;1m<div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm flex items-center gap-1">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                      ┘é┘ü┘ä ╪┤╪»┘ç\n
+                  [39;22m[39;1m</span>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m<div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+                      [39;22m[39;1m<span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm">[39;22m[39;1m\n
+                  10:00\n
+              [39;22m[39;1m</span>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      \n
+      \n
+      [39;22m[39;1m<div class="flex-1 p-4 flex flex-col">[39;22m[39;1m\n
+          [39;22m[39;1m<h3 class="font-bold text-gray-900 text-sm leading-relaxed line-clamp-2 group-hover:text-red-700 transition-colors duration-200">[39;22m[39;1m\n
+              Unrelated Video\n
+          [39;22m[39;1m</h3>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m<div class="mt-auto pt-3 flex items-center flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-gray-500">[39;22m[39;1m\n
+              \n
+              \n
+              \n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  [39;22m[39;1m</a>[39;22m[39;1m\n
+                                                                      [39;22m[39;1m<a href="http://localhost/videos/test-video-6a6871e44b49a"\n
+     class="video-card group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100/80 shadow-sm hover:shadow-xl hover:shadow-gray-200/60 transition-all duration-300 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2"\n
+     style="animation-delay: 50ms"\n
+     role="article"\n
+     aria-label="Free Video"\n
+     tabindex="0">[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div class="relative aspect-video bg-gray-100 overflow-hidden">[39;22m[39;1m\n
+                      [39;22m[39;1m<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 via-gray-50 to-gray-200">[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="w-14 h-14 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>[39;22m[39;1m\n
+                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          \n
+          \n
+          [39;22m[39;1m<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">[39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+                      [39;22m[39;1m<div class="absolute inset-0 flex items-center justify-center">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="w-14 h-14 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-300 shadow-xl shadow-black/10">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-6 h-6 text-red-600 mr-[-2px]" fill="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                          [39;22m[39;1m<path d="M8 5v14l11-7z"/>[39;22m[39;1m\n
+                      [39;22m[39;1m</svg>[39;22m[39;1m\n
+                  [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          \n
+          \n
+          [39;22m[39;1m<div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm">[39;22m[39;1m\n
+                      ┘╛█î╪┤ΓÇî┘å┘à╪º█î╪┤ ╪▒╪º█î┌»╪º┘å\n
+                  [39;22m[39;1m</span>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m<div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+                      [39;22m[39;1m<span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm">[39;22m[39;1m\n
+                  10:00\n
+              [39;22m[39;1m</span>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      \n
+      \n
+      [39;22m[39;1m<div class="flex-1 p-4 flex flex-col">[39;22m[39;1m\n
+          [39;22m[39;1m<h3 class="font-bold text-gray-900 text-sm leading-relaxed line-clamp-2 group-hover:text-red-700 transition-colors duration-200">[39;22m[39;1m\n
+              Free Video\n
+          [39;22m[39;1m</h3>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m<div class="mt-auto pt-3 flex items-center flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-gray-500">[39;22m[39;1m\n
+              \n
+              \n
+              \n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  [39;22m[39;1m</a>[39;22m[39;1m\n
+                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                  \n
+                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div x-show="drawerOpen"\n
+           x-cloak\n
+           x-transition:enter="transition ease-out duration-300"\n
+           x-transition:enter-start="opacity-0"\n
+           x-transition:enter-end="opacity-100"\n
+           x-transition:leave="transition ease-in duration-200"\n
+           x-transition:leave-start="opacity-100"\n
+           x-transition:leave-end="opacity-0"\n
+           class="fixed inset-0 z-50 lg:hidden"\n
+           role="dialog"\n
+           aria-modal="true"\n
+           aria-label="┘ü█î┘ä╪¬╪▒┘ç╪º"\n
+           @keydown.escape.window="drawerOpen = false">[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="drawerOpen = false" aria-hidden="true">[39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<div class="absolute inset-y-0 left-0 w-full max-w-sm bg-white shadow-2xl flex flex-col"\n
+               x-transition:enter="transition ease-out duration-300"\n
+               x-transition:enter-start="-translate-x-full"\n
+               x-transition:enter-end="translate-x-0"\n
+               x-transition:leave="transition ease-in duration-200"\n
+               x-transition:leave-start="translate-x-0"\n
+               x-transition:leave-end="-translate-x-full"\n
+               @click.stop>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">[39;22m[39;1m\n
+                  [39;22m[39;1m<h2 class="text-base font-bold text-gray-900 flex items-center gap-2">[39;22m[39;1m\n
+                      ┘ü█î┘ä╪¬╪▒┘ç╪º\n
+                                      [39;22m[39;1m</h2>[39;22m[39;1m\n
+                  [39;22m[39;1m<button type="button" @click="drawerOpen = false" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors" aria-label="╪¿╪│╪¬┘å ┘ü█î┘ä╪¬╪▒┘ç╪º">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                  [39;22m[39;1m</button>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">[39;22m[39;1m\n
+                  [39;22m[39;1m<form method="GET" action="http://localhost/videos" id="mobileFilterForm">[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div class="relative">[39;22m[39;1m\n
+                          [39;22m[39;1m<svg class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                              [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>[39;22m[39;1m\n
+                          [39;22m[39;1m</svg>[39;22m[39;1m\n
+                          [39;22m[39;1m<input type="text" name="search" value="" placeholder="╪¼╪│╪¬╪¼┘ê..." class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-red-400 transition-colors">[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div>[39;22m[39;1m\n
+                          [39;22m[39;1m<label class="text-xs font-bold text-gray-700 mb-2 block">[39;22m[39;1m┘à╪▒╪¬╪¿ΓÇî╪│╪º╪▓█î[39;22m[39;1m</label>[39;22m[39;1m\n
+                          [39;22m[39;1m<select name="sort" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-red-400 transition-colors">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="newest" >[39;22m[39;1m╪¼╪»█î╪»╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="oldest" >[39;22m[39;1m┘é╪»█î┘à█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="shortest" >[39;22m[39;1m┌⌐┘ê╪¬╪º┘çΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="longest" >[39;22m[39;1m╪╖┘ê┘ä╪º┘å█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="title_az" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (╪º┘ä┘ü-█î)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="title_za" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (█î-╪º┘ä┘ü)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="sort_order" selected>[39;22m[39;1m╪¬╪▒╪¬█î╪¿ ┘╛█î╪┤ΓÇî┘ü╪▒╪╢[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                      [39;22m[39;1m</select>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset>[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-2">[39;22m[39;1m╪│╪╖╪¡ ╪»╪┤┘ê╪º╪▒█î[39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="flex flex-wrap gap-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=\"\"]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-medium transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=beginner]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m┘à╪¿╪¬╪»█î[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=intermediate]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m┘à╪¬┘ê╪│╪╖[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=advanced]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m┘╛█î╪┤╪▒┘ü╪¬┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                                                          [39;22m[39;1m<input type="radio" name="difficulty" value="beginner"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="difficulty" value="intermediate"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="difficulty" value="advanced"  class="hidden">[39;22m[39;1m\n
+                                                          [39;22m[39;1m<input type="radio" name="difficulty" value="" checked class="hidden">[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<fieldset>[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-2">[39;22m[39;1m┘à╪»╪¬ ╪▓┘à╪º┘å[39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="flex flex-wrap gap-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=\"\"]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-medium transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=0-10]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m╪▓█î╪▒ █▒█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=10-20]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m█▒█░ ╪¬╪º █▓█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=20-60]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m█▓█░ ╪¬╪º █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=60+]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m╪¿╪º┘ä╪º█î █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                                                          [39;22m[39;1m<input type="radio" name="duration" value="0-10"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="duration" value="10-20"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="duration" value="20-60"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="duration" value="60+"  class="hidden">[39;22m[39;1m\n
+                                                          [39;22m[39;1m<input type="radio" name="duration" value="" checked class="hidden">[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset>[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-2">[39;22m[39;1m┘╛█î╪┤ΓÇî┘å┘à╪º█î╪┤ ╪▒╪º█î┌»╪º┘å[39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group">[39;22m[39;1m\n
+                              [39;22m[39;1m<input type="checkbox" name="free" value="1"  class="w-4 h-4 rounded border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0">[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ü┘é╪╖ ┘ê█î╪»█î┘ê┘ç╪º█î ╪▒╪º█î┌»╪º┘å[39;22m[39;1m</span>[39;22m[39;1m\n
+                          [39;22m[39;1m</label>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+                  [39;22m[39;1m</form>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="px-5 py-4 border-t border-gray-100 space-y-2">[39;22m[39;1m\n
+                  [39;22m[39;1m<button type="submit" form="mobileFilterForm" class="w-full py-3 rounded-xl bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors shadow-sm">[39;22m[39;1m\n
+                      ╪º╪╣┘à╪º┘ä ┘ü█î┘ä╪¬╪▒┘ç╪º\n
+                  [39;22m[39;1m</button>[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+  [39;22m[39;1m</section>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m</main>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<footer class="bg-gray-900 text-gray-400 mt-auto">[39;22m[39;1m\n
+              [39;22m[39;1m<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="flex flex-col sm:flex-row items-center justify-between gap-4">[39;22m[39;1m\n
+                      [39;22m[39;1m<div class="flex items-center gap-3">[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="w-8 h-8 bg-gradient-to-br from-red-500 to-red-600 rounded-lg flex items-center justify-center">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                  [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>[39;22m[39;1m\n
+                              [39;22m[39;1m</svg>[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                          [39;22m[39;1m<span class="text-sm font-medium text-white">[39;22m[39;1m╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬[39;22m[39;1m</span>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m<p class="text-xs text-gray-500">[39;22m[39;1m\n
+                          ┬⌐ 2026 ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬. ╪¬┘à╪º┘à█î ╪¡┘é┘ê┘é ┘à╪¡┘ü┘ê╪╕ ╪º╪│╪¬.\n
+                      [39;22m[39;1m</p>[39;22m[39;1m\n
+                  [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</footer>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      \n
+      [39;22m[39;1m<script defer src="/js/app.js">[39;22m[39;1m</script>[39;22m[39;1m\n
+      [39;22m[39;1m<script>[39;22m[39;1mdocument.addEventListener('DOMContentLoaded', function() { if (typeof processFlashMessages === 'function') processFlashMessages(); });[39;22m[39;1m</script>[39;22m[39;1m\n
+      [39;22m[39;1m<script>[39;22m[39;1m\n
+  function videoLibrary() {\n
+      return {\n
+          drawerOpen: false,\n
+          init() {\n
+              // Close drawer on route change (if form submits)\n
+              this.$watch('drawerOpen', (val) => {\n
+                  document.body.style.overflow = val ? 'hidden' : '';\n
+              });\n
+          }\n
+      };\n
+  }\n
+  [39;22m[39;1m</script>[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<style>[39;22m[39;1m\n
+          :root {\n
+              --m-bg: #f5f5f7;\n
+              --m-bg-subtle: #fafafa;\n
+              --m-surface: #ffffff;\n
+              --m-surface-elevated: #ffffff;\n
+              --m-surface-tinted: #fef2f2;\n
+              --m-border: #e5e7eb;\n
+              --m-border-subtle: #f3f4f6;\n
+              --m-border-active: #fca5a5;\n
+              --m-text: #111827;\n
+              --m-text-secondary: #4b5563;\n
+              --m-text-muted: #9ca3af;\n
+              --m-brand: #dc2626;\n
+              --m-brand-hover: #b91c1c;\n
+              --m-brand-light: #fef2f2;\n
+              --m-brand-glow: rgba(220, 38, 38, 0.06);\n
+              --m-success: #059669;\n
+              --m-success-light: #ecfdf5;\n
+              --m-warning: #d97706;\n
+              --m-warning-light: #fffbeb;\n
+              --m-info: #2563eb;\n
+              --m-info-light: #eff6ff;\n
+              --m-purple: #7c3aed;\n
+              --m-purple-light: #f5f3ff;\n
+              --m-shadow-sm: 0 1px 2px rgba(0,0,0,0.04);\n
+              --m-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);\n
+              --m-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);\n
+              --m-shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);\n
+              --m-shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.06), 0 8px 10px -6px rgba(0,0,0,0.04);\n
+              --m-radius-sm: 0.5rem;\n
+              --m-radius: 0.75rem;\n
+              --m-radius-lg: 1rem;\n
+              --m-radius-xl: 1.25rem;\n
+              --m-radius-2xl: 1.5rem;\n
+              --m-radius-full: 9999px;\n
+              --m-fast: 160ms;\n
+              --m-normal: 240ms;\n
+              --m-ease: cubic-bezier(0.4, 0, 0.2, 1);\n
+          }\n
+          @media (prefers-reduced-motion: reduce) {\n
+              *, *::before, *::after {\n
+                  animation-duration: 0.01ms !important;\n
+                  animation-iteration-count: 1 !important;\n
+                  transition-duration: 0.01ms !important;\n
+              }\n
+          }\n
+      [39;22m[39;1m</style>[39;22m[39;1m\n
+  [39;22m[39;1m</body>[39;22m[39;1m\n
+  [39;22m[39;1m</html>[39;22m[39;1m\n
+  ' does not contain "Unrelated Video".[39;22m
+
+  at [32mC:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\VideoLibraryPageTest.php[39m:[32m250[39m
+    246Γûò         $unrelatedVideo = $this->createPublishedVideo(['title' => 'Unrelated Video']);
+    247Γûò         $freeVideo = $this->createFreePreviewVideo(['title' => 'Free Video']);
+    248Γûò 
+    249Γûò         $response = $this->actingAs($user)->get(route('videos.index'));
+  Γ₧£ 250Γûò         $response->assertDontSee('Unrelated Video');
+    251Γûò         $response->assertSee('Free Video');
+    252Γûò     }
+    253Γûò 
+    254Γûò     public function test_expired_subscription_removes_access(): void
+
+  [33m1   [39m[39;1mC:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit[39;22m:[39;1m107[39;22m
+  [90m    PHPUnit\TextUI\Command::main()[39m
+
+  [31;1mΓÇó Tests\Feature\Gym\VideoLibraryPageTest [39;22m> [31;1mexpired subscription removes access[39;22m
+[39;1m  Failed asserting that '<!DOCTYPE html>\n
+  [39;22m[39;1m<html lang="fa" dir="rtl">[39;22m[39;1m\n
+  [39;22m[39;1m<head>[39;22m[39;1m\n
+      [39;22m[39;1m<meta charset="UTF-8">[39;22m[39;1m\n
+      [39;22m[39;1m<meta name="viewport" content="width=device-width, initial-scale=1.0">[39;22m[39;1m\n
+      [39;22m[39;1m<meta name="csrf-token" content="yJKGAODlkMXtCOtSfcOaYQFrmPyjMcIIdlELomPN">[39;22m[39;1m\n
+          [39;22m[39;1m<meta name="description" content="╪ó╪▒╪┤█î┘ê ┌⌐╪º┘à┘ä ┘ê█î╪»█î┘ê┘ç╪º█î ╪ó┘à┘ê╪▓╪┤█î ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬ - ┘ü█î┘ä╪¬╪▒ ┘ê ╪¼╪│╪¬╪¼┘ê ╪»╪▒ ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█îΓÇî┘ç╪º ┘ê ╪│╪╖┘ê╪¡ ┘à╪«╪¬┘ä┘ü">[39;22m[39;1m\n
+      [39;22m[39;1m<title>[39;22m[39;1m╪ó╪▒╪┤█î┘ê ┘ê█î╪»█î┘ê┘ç╪º█î ╪¬┘à╪▒█î┘å█î - ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬ - ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬[39;22m[39;1m</title>[39;22m[39;1m\n
+      [39;22m[39;1m<link rel="icon" type="image/x-icon" href="/favicon.ico">[39;22m[39;1m\n
+      [39;22m[39;1m<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">[39;22m[39;1m\n
+      [39;22m[39;1m<link rel="stylesheet" href="/css/app.css">[39;22m[39;1m\n
+      [39;22m[39;1m<style>[39;22m[39;1m\n
+      .video-card { opacity: 0; animation: videoCardEnter 0.4s ease forwards; }\n
+      .video-card:hover { z-index: 2; }\n
+      @keyframes videoCardEnter {\n
+          from { opacity: 0; transform: translateY(12px); }\n
+          to { opacity: 1; transform: translateY(0); }\n
+      }\n
+      .filter-chip-enter { animation: chipEnter 0.2s ease forwards; }\n
+      @keyframes chipEnter {\n
+          from { opacity: 0; transform: scale(0.9); }\n
+          to { opacity: 1; transform: scale(1); }\n
+      }\n
+      .page-header-enter { animation: headerEnter 0.4s ease forwards; }\n
+      @keyframes headerEnter {\n
+          from { opacity: 0; transform: translateY(-8px); }\n
+          to { opacity: 1; transform: translateY(0); }\n
+      }\n
+      .toolbar-enter { animation: toolbarEnter 0.35s ease 0.1s forwards; opacity: 0; }\n
+      @keyframes toolbarEnter {\n
+          from { opacity: 0; transform: translateY(6px); }\n
+          to { opacity: 1; transform: translateY(0); }\n
+      }\n
+      .sidebar-enter { animation: sidebarEnter 0.35s ease 0.15s forwards; opacity: 0; }\n
+      @keyframes sidebarEnter {\n
+          from { opacity: 0; transform: translateX(16px); }\n
+          to { opacity: 1; transform: translateX(0); }\n
+      }\n
+      .drawer-overlay { transition: opacity 0.3s ease; }\n
+      .drawer-panel { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }\n
+      .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }\n
+      .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }\n
+      @media (prefers-reduced-motion: reduce) {\n
+          .video-card, .filter-chip-enter, .page-header-enter, .toolbar-enter, .sidebar-enter { animation: none !important; opacity: 1 !important; }\n
+      }\n
+  [39;22m[39;1m</style>[39;22m[39;1m\n
+  [39;22m[39;1m</head>[39;22m[39;1m\n
+  [39;22m[39;1m<body class="font-vazir bg-gray-50 text-gray-900 antialiased">[39;22m[39;1m\n
+  \n
+      [39;22m[39;1m<div x-data="{ mobileNav: false }" class="min-h-screen flex flex-col">[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-200">[39;22m[39;1m\n
+              [39;22m[39;1m<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="flex items-center justify-between h-16">[39;22m[39;1m\n
+                      \n
+                      [39;22m[39;1m<div class="flex items-center gap-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost/member/dashboard" class="flex items-center gap-3">[39;22m[39;1m\n
+                              [39;22m[39;1m<div class="w-9 h-9 bg-gradient-to-br from-red-500 to-red-600 rounded-lg flex items-center justify-center">[39;22m[39;1m\n
+                                  [39;22m[39;1m<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>[39;22m[39;1m\n
+                                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="text-lg font-bold text-gray-800 hidden sm:block">[39;22m[39;1m╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬[39;22m[39;1m</span>[39;22m[39;1m\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div class="hidden md:flex items-center gap-1">[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost"\n
+                             class="px-3 py-2 rounded-lg text-sm font-medium transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900">[39;22m[39;1m\n
+                              ╪¿╪º╪▓┌»╪┤╪¬ ╪¿┘ç ╪«╪º┘å┘ç\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost/member/dashboard"\n
+                             class="px-3 py-2 rounded-lg text-sm font-medium transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900">[39;22m[39;1m\n
+                              ╪»╪º╪┤╪¿┘ê╪▒╪»\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                          [39;22m[39;1m<a href="http://localhost/videos"\n
+                             class="px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-red-50 text-red-700">[39;22m[39;1m\n
+                              ┘ê█î╪»█î┘ê┘ç╪º\n
+                          [39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div class="flex items-center gap-3">[39;22m[39;1m\n
+                          \n
+                          \n
+                                                  [39;22m[39;1m<div x-data="{ open: false }" class="relative">[39;22m[39;1m\n
+                              [39;22m[39;1m<button @click="open = !open" class="flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-gray-100 transition-colors">[39;22m[39;1m\n
+                                                                      [39;22m[39;1m<span class="w-8 h-8 rounded-full bg-gradient-to-br from-red-400 to-red-500 flex items-center justify-center text-white text-xs font-bold">[39;22m[39;1m\n
+                                          ╪┤\n
+                                      [39;22m[39;1m</span>[39;22m[39;1m\n
+                                                                  [39;22m[39;1m<span class="hidden sm:block text-sm font-medium text-gray-700">[39;22m[39;1m╪┤╪▒┘ê█î┘å ╪¬┘ç╪▒╪º┘å█î[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m<svg class="w-4 h-4 text-gray-500 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>[39;22m[39;1m\n
+                                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                              [39;22m[39;1m</button>[39;22m[39;1m\n
+                              [39;22m[39;1m<div x-show="open" x-cloak x-transition @click.outside="open = false" class="absolute left-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">[39;22m[39;1m\n
+                                  [39;22m[39;1m<div class="px-4 py-2 border-b border-gray-200">[39;22m[39;1m\n
+                                      [39;22m[39;1m<p class="text-sm font-medium text-gray-900">[39;22m[39;1m╪┤╪▒┘ê█î┘å ╪¬┘ç╪▒╪º┘å█î ╪╡┘ü┘ê█î[39;22m[39;1m</p>[39;22m[39;1m\n
+                                      [39;22m[39;1m<p class="text-xs text-gray-500" dir="ltr">[39;22m[39;1mmember@test.com[39;22m[39;1m</p>[39;22m[39;1m\n
+                                  [39;22m[39;1m</div>[39;22m[39;1m\n
+                                  [39;22m[39;1m<a href="http://localhost/member/dashboard" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m╪»╪º╪┤╪¿┘ê╪▒╪»[39;22m[39;1m</a>[39;22m[39;1m\n
+                                  [39;22m[39;1m<a href="http://localhost/member/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m┘╛╪▒┘ê┘ü╪º█î┘ä[39;22m[39;1m</a>[39;22m[39;1m\n
+                                  [39;22m[39;1m<hr class="my-1 border-gray-200">[39;22m[39;1m\n
+                                  [39;22m[39;1m<form method="POST" action="http://localhost/logout">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="hidden" name="_token" value="yJKGAODlkMXtCOtSfcOaYQFrmPyjMcIIdlELomPN">[39;22m[39;1m                                    [39;22m[39;1m<button type="submit" class="w-full text-right px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">[39;22m[39;1m╪«╪▒┘ê╪¼[39;22m[39;1m</button>[39;22m[39;1m\n
+                                  [39;22m[39;1m</form>[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                          \n
+                          \n
+                          [39;22m[39;1m<button @click="mobileNav = !mobileNav" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg x-show="!mobileNav" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                  [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>[39;22m[39;1m\n
+                              [39;22m[39;1m</svg>[39;22m[39;1m\n
+                              [39;22m[39;1m<svg x-show="mobileNav" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                  [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>[39;22m[39;1m\n
+                              [39;22m[39;1m</svg>[39;22m[39;1m\n
+                          [39;22m[39;1m</button>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                  [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div x-show="mobileNav" x-cloak x-transition class="md:hidden border-t border-gray-200 bg-white">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="px-4 py-3 space-y-1">[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m╪¿╪º╪▓┌»╪┤╪¬ ╪¿┘ç ╪«╪º┘å┘ç[39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost/member/dashboard" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m╪»╪º╪┤╪¿┘ê╪▒╪»[39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost/videos" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m┘ê█î╪»█î┘ê┘ç╪º[39;22m[39;1m</a>[39;22m[39;1m\n
+                      [39;22m[39;1m<a href="http://localhost/member/profile" class="block px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-red-50 hover:text-red-700 transition-colors">[39;22m[39;1m┘╛╪▒┘ê┘ü╪º█î┘ä[39;22m[39;1m</a>[39;22m[39;1m\n
+                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</nav>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">[39;22m[39;1m\n
+              \n
+  \n
+  [39;22m[39;1m<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10" x-data="videoLibrary()" x-init="init()">[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div class="page-header-enter mb-6">[39;22m[39;1m\n
+          [39;22m[39;1m<nav class="flex items-center gap-2 text-xs text-gray-400 mb-4" aria-label="Breadcrumb">[39;22m[39;1m\n
+              [39;22m[39;1m<a href="http://localhost" class="hover:text-red-500 transition-colors">[39;22m[39;1m╪«╪º┘å┘ç[39;22m[39;1m</a>[39;22m[39;1m\n
+              [39;22m[39;1m<svg class="w-3.5 h-3.5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+              [39;22m[39;1m<span class="text-gray-600 font-medium">[39;22m[39;1m┘ê█î╪»█î┘ê┘ç╪º[39;22m[39;1m</span>[39;22m[39;1m\n
+          [39;22m[39;1m</nav>[39;22m[39;1m\n
+          [39;22m[39;1m<div class="flex items-end justify-between gap-4">[39;22m[39;1m\n
+              [39;22m[39;1m<div>[39;22m[39;1m\n
+                  [39;22m[39;1m<h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">[39;22m[39;1m╪ó╪▒╪┤█î┘ê ┘ê█î╪»█î┘ê┘ç╪º█î ╪¬┘à╪▒█î┘å█î[39;22m[39;1m</h1>[39;22m[39;1m\n
+                  [39;22m[39;1m<p class="text-sm text-gray-500 mt-1.5">[39;22m[39;1m╪¬┘à╪▒█î┘å ┘à┘å╪º╪│╪¿ ╪«┘ê╪» ╪▒╪º ╪¿╪▒ ╪º╪│╪º╪│ ┘ç╪»┘ü╪î ╪│╪╖╪¡╪î ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█î ┘ê ┘╛┌⌐█î╪¼ ┘╛█î╪»╪º ┌⌐┘å█î╪».[39;22m[39;1m</p>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m<span class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold border border-red-100 flex-shrink-0">[39;22m[39;1m\n
+                  █▒ ┘ê█î╪»█î┘ê\n
+              [39;22m[39;1m</span>[39;22m[39;1m\n
+          [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div class="toolbar-enter bg-white rounded-2xl border border-gray-100/80 shadow-sm p-3 sm:p-4 mb-6">[39;22m[39;1m\n
+          [39;22m[39;1m<form method="GET" action="http://localhost/videos" id="filterForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">[39;22m[39;1m\n
+              \n
+              [39;22m[39;1m<div class="relative flex-1 min-w-0">[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>[39;22m[39;1m\n
+                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                  [39;22m[39;1m<input type="text"\n
+                         name="search"\n
+                         value=""\n
+                         placeholder="╪¼╪│╪¬╪¼┘ê ╪»╪▒ ╪╣┘å┘ê╪º┘å╪î ┘à╪▒╪¿█î╪î ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█î..."\n
+                         class="w-full pr-11 pl-10 py-2.5 sm:py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-red-400 focus:ring-2 focus:ring-red-50 transition-all"\n
+                         aria-label="╪¼╪│╪¬╪¼┘ê█î ┘ê█î╪»█î┘ê"\n
+                         @keyup.enter="$el.closest('form').submit()">[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="relative flex-shrink-0">[39;22m[39;1m\n
+                  [39;22m[39;1m<select name="sort"\n
+                          class="appearance-none bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 sm:py-3 pr-9 pl-6 text-sm text-gray-700 font-medium focus:outline-none focus:border-red-400 focus:ring-2 focus:ring-red-50 transition-all cursor-pointer min-w-[160px]"\n
+                          onchange="this.closest('form').submit()"\n
+                          aria-label="┘à╪▒╪¬╪¿ΓÇî╪│╪º╪▓█î">[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="newest" >[39;22m[39;1m╪¼╪»█î╪»╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="oldest" >[39;22m[39;1m┘é╪»█î┘à█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="shortest" >[39;22m[39;1m┌⌐┘ê╪¬╪º┘çΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="longest" >[39;22m[39;1m╪╖┘ê┘ä╪º┘å█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="title_az" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (╪º┘ä┘ü-█î)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="title_za" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (█î-╪º┘ä┘ü)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                              [39;22m[39;1m<option value="sort_order" selected>[39;22m[39;1m╪¬╪▒╪¬█î╪¿ ┘╛█î╪┤ΓÇî┘ü╪▒╪╢[39;22m[39;1m</option>[39;22m[39;1m\n
+                                      [39;22m[39;1m</select>[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<button type="button"\n
+                      @click="drawerOpen = true"\n
+                      class="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors flex-shrink-0"\n
+                      aria-label="┘ü█î┘ä╪¬╪▒┘ç╪º">[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>[39;22m[39;1m\n
+                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+                  ┘ü█î┘ä╪¬╪▒┘ç╪º\n
+                              [39;22m[39;1m</button>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<span class="sm:hidden text-xs text-gray-400 text-center">[39;22m[39;1m\n
+                  █▒ ┘å╪¬█î╪¼┘ç\n
+              [39;22m[39;1m</span>[39;22m[39;1m\n
+  \n
+              \n
+                                                                      [39;22m[39;1m</form>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      \n
+      \n
+      [39;22m[39;1m<div class="flex gap-8">[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<aside class="hidden lg:block w-64 flex-shrink-0 sidebar-enter" aria-label="┘ü█î┘ä╪¬╪▒┘ç╪º">[39;22m[39;1m\n
+              [39;22m[39;1m<div class="sticky top-24 space-y-5 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1 pb-4 scrollbar-thin">[39;22m[39;1m\n
+                  [39;22m[39;1m<form method="GET" action="http://localhost/videos" id="desktopFilterForm" class="space-y-5">[39;22m[39;1m\n
+  \n
+                      \n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset class="bg-white rounded-xl border border-gray-100/80 p-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2 w-full">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                              ╪│╪╖╪¡ ╪»╪┤┘ê╪º╪▒█î\n
+                          [39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="space-y-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                  [39;22m[39;1m<input type="radio" name="difficulty" value="" checked class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                  [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                              [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="difficulty" value="beginner"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘à╪¿╪¬╪»█î[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="difficulty" value="intermediate"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘à╪¬┘ê╪│╪╖[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="difficulty" value="advanced"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘╛█î╪┤╪▒┘ü╪¬┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<fieldset class="bg-white rounded-xl border border-gray-100/80 p-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2 w-full">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                              ┘à╪»╪¬ ╪▓┘à╪º┘å\n
+                          [39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="space-y-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                  [39;22m[39;1m<input type="radio" name="duration" value="" checked class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                  [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                              [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="0-10"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m╪▓█î╪▒ █▒█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="10-20"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m█▒█░ ╪¬╪º █▓█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="20-60"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m█▓█░ ╪¬╪º █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                      [39;22m[39;1m<input type="radio" name="duration" value="60+"  class="w-4 h-4 border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0" onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                      [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m╪¿╪º┘ä╪º█î █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</span>[39;22m[39;1m\n
+                                  [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                                              [39;22m[39;1m<fieldset class="bg-white rounded-xl border border-gray-100/80 p-4">[39;22m[39;1m\n
+                              [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2 w-full">[39;22m[39;1m\n
+                                  [39;22m[39;1m<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                                  ┘╛┌⌐█î╪¼\n
+                              [39;22m[39;1m</legend>[39;22m[39;1m\n
+                              [39;22m[39;1m<div class="space-y-2 max-h-40 overflow-y-auto">[39;22m[39;1m\n
+                                                                      [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                          [39;22m[39;1m<input type="checkbox"\n
+                                                 name="package[]"\n
+                                                 value="1"\n
+                                                 \n
+                                                 class="w-4 h-4 rounded border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0 transition-colors"\n
+                                                 onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                                          [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors truncate">[39;22m[39;1mExpired Plan[39;22m[39;1m</span>[39;22m[39;1m\n
+                                      [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m</div>[39;22m[39;1m\n
+                          [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset class="bg-white rounded-xl border border-gray-100/80 p-4">[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2 w-full">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                              ┘╛█î╪┤ΓÇî┘å┘à╪º█î╪┤ ╪▒╪º█î┌»╪º┘å\n
+                          [39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group">[39;22m[39;1m\n
+                              [39;22m[39;1m<input type="checkbox"\n
+                                     name="free"\n
+                                     value="1"\n
+                                     \n
+                                     class="w-4 h-4 rounded border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0 transition-colors"\n
+                                     onchange="this.closest('form').submit()">[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="text-[13px] text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ü┘é╪╖ ┘ê█î╪»█î┘ê┘ç╪º█î ╪▒╪º█î┌»╪º┘å[39;22m[39;1m</span>[39;22m[39;1m\n
+                          [39;22m[39;1m</label>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                                      [39;22m[39;1m</form>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</aside>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<div class="flex-1 min-w-0">[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="hidden sm:flex items-center justify-between mb-5">[39;22m[39;1m\n
+                  [39;22m[39;1m<p class="text-sm text-gray-500">[39;22m[39;1m\n
+                      [39;22m[39;1m<span class="font-bold text-gray-800">[39;22m[39;1m█▒[39;22m[39;1m</span>[39;22m[39;1m ┘å╪¬█î╪¼┘ç\n
+                                      [39;22m[39;1m</p>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+                              [39;22m[39;1m<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" role="region" aria-label="┘å╪¬╪º█î╪¼ ┘ê█î╪»█î┘ê┘ç╪º">[39;22m[39;1m\n
+                                                                      [39;22m[39;1m<a href="http://localhost/packages"\n
+     class="video-card group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100/80 shadow-sm hover:shadow-xl hover:shadow-gray-200/60 transition-all duration-300 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2"\n
+     style="animation-delay: 0ms"\n
+     role="article"\n
+     aria-label="Expired Plan Video"\n
+     tabindex="0">[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div class="relative aspect-video bg-gray-100 overflow-hidden">[39;22m[39;1m\n
+                      [39;22m[39;1m<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 via-gray-50 to-gray-200">[39;22m[39;1m\n
+                  [39;22m[39;1m<svg class="w-14 h-14 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>[39;22m[39;1m\n
+                      [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>[39;22m[39;1m\n
+                  [39;22m[39;1m</svg>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          \n
+          \n
+          [39;22m[39;1m<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">[39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+                      [39;22m[39;1m<div class="absolute inset-0 flex items-center justify-center">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="w-14 h-14 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-300 shadow-xl">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                          [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>[39;22m[39;1m\n
+                      [39;22m[39;1m</svg>[39;22m[39;1m\n
+                  [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          \n
+          \n
+          [39;22m[39;1m<div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm flex items-center gap-1">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                      ┘é┘ü┘ä ╪┤╪»┘ç\n
+                  [39;22m[39;1m</span>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m<div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+                      [39;22m[39;1m<span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-sm text-white text-[11px] font-medium shadow-sm">[39;22m[39;1m\n
+                  10:00\n
+              [39;22m[39;1m</span>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      \n
+      \n
+      [39;22m[39;1m<div class="flex-1 p-4 flex flex-col">[39;22m[39;1m\n
+          [39;22m[39;1m<h3 class="font-bold text-gray-900 text-sm leading-relaxed line-clamp-2 group-hover:text-red-700 transition-colors duration-200">[39;22m[39;1m\n
+              Expired Plan Video\n
+          [39;22m[39;1m</h3>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m<div class="mt-auto pt-3 flex items-center flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-gray-500">[39;22m[39;1m\n
+              \n
+              \n
+                              [39;22m[39;1m<span class="inline-flex items-center gap-1 text-red-500/80 font-medium">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                          [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>[39;22m[39;1m\n
+                      [39;22m[39;1m</svg>[39;22m[39;1m\n
+                      [39;22m[39;1m<span class="truncate max-w-[80px]">[39;22m[39;1mExpired Plan[39;22m[39;1m</span>[39;22m[39;1m\n
+                  [39;22m[39;1m</span>[39;22m[39;1m\n
+              \n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  [39;22m[39;1m</a>[39;22m[39;1m\n
+                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                  \n
+                                      [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<div x-show="drawerOpen"\n
+           x-cloak\n
+           x-transition:enter="transition ease-out duration-300"\n
+           x-transition:enter-start="opacity-0"\n
+           x-transition:enter-end="opacity-100"\n
+           x-transition:leave="transition ease-in duration-200"\n
+           x-transition:leave-start="opacity-100"\n
+           x-transition:leave-end="opacity-0"\n
+           class="fixed inset-0 z-50 lg:hidden"\n
+           role="dialog"\n
+           aria-modal="true"\n
+           aria-label="┘ü█î┘ä╪¬╪▒┘ç╪º"\n
+           @keydown.escape.window="drawerOpen = false">[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="drawerOpen = false" aria-hidden="true">[39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<div class="absolute inset-y-0 left-0 w-full max-w-sm bg-white shadow-2xl flex flex-col"\n
+               x-transition:enter="transition ease-out duration-300"\n
+               x-transition:enter-start="-translate-x-full"\n
+               x-transition:enter-end="translate-x-0"\n
+               x-transition:leave="transition ease-in duration-200"\n
+               x-transition:leave-start="translate-x-0"\n
+               x-transition:leave-end="-translate-x-full"\n
+               @click.stop>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">[39;22m[39;1m\n
+                  [39;22m[39;1m<h2 class="text-base font-bold text-gray-900 flex items-center gap-2">[39;22m[39;1m\n
+                      ┘ü█î┘ä╪¬╪▒┘ç╪º\n
+                                      [39;22m[39;1m</h2>[39;22m[39;1m\n
+                  [39;22m[39;1m<button type="button" @click="drawerOpen = false" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors" aria-label="╪¿╪│╪¬┘å ┘ü█î┘ä╪¬╪▒┘ç╪º">[39;22m[39;1m\n
+                      [39;22m[39;1m<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>[39;22m[39;1m</svg>[39;22m[39;1m\n
+                  [39;22m[39;1m</button>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">[39;22m[39;1m\n
+                  [39;22m[39;1m<form method="GET" action="http://localhost/videos" id="mobileFilterForm">[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div class="relative">[39;22m[39;1m\n
+                          [39;22m[39;1m<svg class="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                              [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>[39;22m[39;1m\n
+                          [39;22m[39;1m</svg>[39;22m[39;1m\n
+                          [39;22m[39;1m<input type="text" name="search" value="" placeholder="╪¼╪│╪¬╪¼┘ê..." class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm focus:outline-none focus:border-red-400 transition-colors">[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<div>[39;22m[39;1m\n
+                          [39;22m[39;1m<label class="text-xs font-bold text-gray-700 mb-2 block">[39;22m[39;1m┘à╪▒╪¬╪¿ΓÇî╪│╪º╪▓█î[39;22m[39;1m</label>[39;22m[39;1m\n
+                          [39;22m[39;1m<select name="sort" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-red-400 transition-colors">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="newest" >[39;22m[39;1m╪¼╪»█î╪»╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="oldest" >[39;22m[39;1m┘é╪»█î┘à█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="shortest" >[39;22m[39;1m┌⌐┘ê╪¬╪º┘çΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="longest" >[39;22m[39;1m╪╖┘ê┘ä╪º┘å█îΓÇî╪¬╪▒█î┘å[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="title_az" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (╪º┘ä┘ü-█î)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="title_za" >[39;22m[39;1m╪╣┘å┘ê╪º┘å (█î-╪º┘ä┘ü)[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<option value="sort_order" selected>[39;22m[39;1m╪¬╪▒╪¬█î╪¿ ┘╛█î╪┤ΓÇî┘ü╪▒╪╢[39;22m[39;1m</option>[39;22m[39;1m\n
+                                                      [39;22m[39;1m</select>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+                      \n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset>[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-2">[39;22m[39;1m╪│╪╖╪¡ ╪»╪┤┘ê╪º╪▒█î[39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="flex flex-wrap gap-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=\"\"]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-medium transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=beginner]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m┘à╪¿╪¬╪»█î[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=intermediate]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m┘à╪¬┘ê╪│╪╖[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=difficulty][value=advanced]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m┘╛█î╪┤╪▒┘ü╪¬┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                                                          [39;22m[39;1m<input type="radio" name="difficulty" value="beginner"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="difficulty" value="intermediate"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="difficulty" value="advanced"  class="hidden">[39;22m[39;1m\n
+                                                          [39;22m[39;1m<input type="radio" name="difficulty" value="" checked class="hidden">[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                      [39;22m[39;1m<fieldset>[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-2">[39;22m[39;1m┘à╪»╪¬ ╪▓┘à╪º┘å[39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="flex flex-wrap gap-2">[39;22m[39;1m\n
+                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=\"\"]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-red-500 text-white text-sm font-medium transition-colors">[39;22m[39;1m┘ç┘à┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=0-10]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m╪▓█î╪▒ █▒█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=10-20]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m█▒█░ ╪¬╪º █▓█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=20-60]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m█▓█░ ╪¬╪º █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                              [39;22m[39;1m<button type="button" onclick="document.querySelector('#mobileFilterForm input[name=duration][value=60+]').checked = true; document.getElementById('mobileFilterForm').submit();" class="px-4 py-2 rounded-xl bg-gray-100 text-gray-600 text-sm font-medium transition-colors">[39;22m[39;1m╪¿╪º┘ä╪º█î █╢█░ ╪»┘é█î┘é┘ç[39;22m[39;1m</button>[39;22m[39;1m\n
+                                                                                          [39;22m[39;1m<input type="radio" name="duration" value="0-10"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="duration" value="10-20"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="duration" value="20-60"  class="hidden">[39;22m[39;1m\n
+                                                              [39;22m[39;1m<input type="radio" name="duration" value="60+"  class="hidden">[39;22m[39;1m\n
+                                                          [39;22m[39;1m<input type="radio" name="duration" value="" checked class="hidden">[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+  \n
+                      \n
+                                              [39;22m[39;1m<fieldset>[39;22m[39;1m\n
+                              [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-2">[39;22m[39;1m┘╛┌⌐█î╪¼[39;22m[39;1m</legend>[39;22m[39;1m\n
+                              [39;22m[39;1m<div class="space-y-2 max-h-40 overflow-y-auto">[39;22m[39;1m\n
+                                                                      [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group py-0.5">[39;22m[39;1m\n
+                                          [39;22m[39;1m<input type="checkbox" name="package[]" value="1"  class="w-4 h-4 rounded border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0">[39;22m[39;1m\n
+                                          [39;22m[39;1m<span class="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1mExpired Plan[39;22m[39;1m</span>[39;22m[39;1m\n
+                                      [39;22m[39;1m</label>[39;22m[39;1m\n
+                                                              [39;22m[39;1m</div>[39;22m[39;1m\n
+                          [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+                      \n
+                      \n
+                      [39;22m[39;1m<fieldset>[39;22m[39;1m\n
+                          [39;22m[39;1m<legend class="text-xs font-bold text-gray-700 mb-2">[39;22m[39;1m┘╛█î╪┤ΓÇî┘å┘à╪º█î╪┤ ╪▒╪º█î┌»╪º┘å[39;22m[39;1m</legend>[39;22m[39;1m\n
+                          [39;22m[39;1m<label class="flex items-center gap-2.5 cursor-pointer group">[39;22m[39;1m\n
+                              [39;22m[39;1m<input type="checkbox" name="free" value="1"  class="w-4 h-4 rounded border-gray-300 text-red-500 focus:ring-red-400 focus:ring-offset-0">[39;22m[39;1m\n
+                              [39;22m[39;1m<span class="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">[39;22m[39;1m┘ü┘é╪╖ ┘ê█î╪»█î┘ê┘ç╪º█î ╪▒╪º█î┌»╪º┘å[39;22m[39;1m</span>[39;22m[39;1m\n
+                          [39;22m[39;1m</label>[39;22m[39;1m\n
+                      [39;22m[39;1m</fieldset>[39;22m[39;1m\n
+                  [39;22m[39;1m</form>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+              \n
+              [39;22m[39;1m<div class="px-5 py-4 border-t border-gray-100 space-y-2">[39;22m[39;1m\n
+                  [39;22m[39;1m<button type="submit" form="mobileFilterForm" class="w-full py-3 rounded-xl bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors shadow-sm">[39;22m[39;1m\n
+                      ╪º╪╣┘à╪º┘ä ┘ü█î┘ä╪¬╪▒┘ç╪º\n
+                  [39;22m[39;1m</button>[39;22m[39;1m\n
+                              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</div>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+  [39;22m[39;1m</section>[39;22m[39;1m\n
+  \n
+          [39;22m[39;1m</main>[39;22m[39;1m\n
+  \n
+          \n
+          [39;22m[39;1m<footer class="bg-gray-900 text-gray-400 mt-auto">[39;22m[39;1m\n
+              [39;22m[39;1m<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">[39;22m[39;1m\n
+                  [39;22m[39;1m<div class="flex flex-col sm:flex-row items-center justify-between gap-4">[39;22m[39;1m\n
+                      [39;22m[39;1m<div class="flex items-center gap-3">[39;22m[39;1m\n
+                          [39;22m[39;1m<div class="w-8 h-8 bg-gradient-to-br from-red-500 to-red-600 rounded-lg flex items-center justify-center">[39;22m[39;1m\n
+                              [39;22m[39;1m<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">[39;22m[39;1m\n
+                                  [39;22m[39;1m<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>[39;22m[39;1m\n
+                              [39;22m[39;1m</svg>[39;22m[39;1m\n
+                          [39;22m[39;1m</div>[39;22m[39;1m\n
+                          [39;22m[39;1m<span class="text-sm font-medium text-white">[39;22m[39;1m╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬[39;22m[39;1m</span>[39;22m[39;1m\n
+                      [39;22m[39;1m</div>[39;22m[39;1m\n
+                      [39;22m[39;1m<p class="text-xs text-gray-500">[39;22m[39;1m\n
+                          ┬⌐ 2026 ╪¿╪º╪┤┌»╪º┘ç ┘é╪»╪▒╪¬. ╪¬┘à╪º┘à█î ╪¡┘é┘ê┘é ┘à╪¡┘ü┘ê╪╕ ╪º╪│╪¬.\n
+                      [39;22m[39;1m</p>[39;22m[39;1m\n
+                  [39;22m[39;1m</div>[39;22m[39;1m\n
+              [39;22m[39;1m</div>[39;22m[39;1m\n
+          [39;22m[39;1m</footer>[39;22m[39;1m\n
+      [39;22m[39;1m</div>[39;22m[39;1m\n
+  \n
+      \n
+      \n
+      [39;22m[39;1m<script defer src="/js/app.js">[39;22m[39;1m</script>[39;22m[39;1m\n
+      [39;22m[39;1m<script>[39;22m[39;1mdocument.addEventListener('DOMContentLoaded', function() { if (typeof processFlashMessages === 'function') processFlashMessages(); });[39;22m[39;1m</script>[39;22m[39;1m\n
+      [39;22m[39;1m<script>[39;22m[39;1m\n
+  function videoLibrary() {\n
+      return {\n
+          drawerOpen: false,\n
+          init() {\n
+              // Close drawer on route change (if form submits)\n
+              this.$watch('drawerOpen', (val) => {\n
+                  document.body.style.overflow = val ? 'hidden' : '';\n
+              });\n
+          }\n
+      };\n
+  }\n
+  [39;22m[39;1m</script>[39;22m[39;1m\n
+  \n
+      \n
+      [39;22m[39;1m<style>[39;22m[39;1m\n
+          :root {\n
+              --m-bg: #f5f5f7;\n
+              --m-bg-subtle: #fafafa;\n
+              --m-surface: #ffffff;\n
+              --m-surface-elevated: #ffffff;\n
+              --m-surface-tinted: #fef2f2;\n
+              --m-border: #e5e7eb;\n
+              --m-border-subtle: #f3f4f6;\n
+              --m-border-active: #fca5a5;\n
+              --m-text: #111827;\n
+              --m-text-secondary: #4b5563;\n
+              --m-text-muted: #9ca3af;\n
+              --m-brand: #dc2626;\n
+              --m-brand-hover: #b91c1c;\n
+              --m-brand-light: #fef2f2;\n
+              --m-brand-glow: rgba(220, 38, 38, 0.06);\n
+              --m-success: #059669;\n
+              --m-success-light: #ecfdf5;\n
+              --m-warning: #d97706;\n
+              --m-warning-light: #fffbeb;\n
+              --m-info: #2563eb;\n
+              --m-info-light: #eff6ff;\n
+              --m-purple: #7c3aed;\n
+              --m-purple-light: #f5f3ff;\n
+              --m-shadow-sm: 0 1px 2px rgba(0,0,0,0.04);\n
+              --m-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);\n
+              --m-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);\n
+              --m-shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);\n
+              --m-shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.06), 0 8px 10px -6px rgba(0,0,0,0.04);\n
+              --m-radius-sm: 0.5rem;\n
+              --m-radius: 0.75rem;\n
+              --m-radius-lg: 1rem;\n
+              --m-radius-xl: 1.25rem;\n
+              --m-radius-2xl: 1.5rem;\n
+              --m-radius-full: 9999px;\n
+              --m-fast: 160ms;\n
+              --m-normal: 240ms;\n
+              --m-ease: cubic-bezier(0.4, 0, 0.2, 1);\n
+          }\n
+          @media (prefers-reduced-motion: reduce) {\n
+              *, *::before, *::after {\n
+                  animation-duration: 0.01ms !important;\n
+                  animation-iteration-count: 1 !important;\n
+                  transition-duration: 0.01ms !important;\n
+              }\n
+          }\n
+      [39;22m[39;1m</style>[39;22m[39;1m\n
+  [39;22m[39;1m</body>[39;22m[39;1m\n
+  [39;22m[39;1m</html>[39;22m[39;1m\n
+  ' does not contain "Expired Plan Video".[39;22m
+
+  at [32mC:\Users\LUCIFER\Desktop\Gym Project\Gym\tests\Feature\Gym\VideoLibraryPageTest.php[39m:[32m271[39m
+    267Γûò         $video = $this->createPublishedVideo(['title' => 'Expired Plan Video']);
+    268Γûò         $video->packages()->attach($package->id);
+    269Γûò 
+    270Γûò         $response = $this->actingAs($user)->get(route('videos.index'));
+  Γ₧£ 271Γûò         $response->assertDontSee('Expired Plan Video');
+    272Γûò     }
+    273Γûò 
+    274Γûò     public function test_draft_video_is_excluded(): void
+    275Γûò     {
+
+  [33m1   [39m[39;1mC:\Users\LUCIFER\Desktop\Gym Project\Gym\vendor\phpunit\phpunit\phpunit[39;22m:[39;1m107[39;22m
+  [90m    PHPUnit\TextUI\Command::main()[39m
+
+
+  [37;1mTests:  [39;22m[31;1m2 failed[39;22m[39m, [39m[32;1m78 passed[39;22m
+  [37;1mTime:   [39;22m[39m11.28s[39m
+
+
