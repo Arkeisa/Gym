@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePackageRequest;
 use App\Http\Requests\Admin\UpdatePackageRequest;
 use App\Models\Package;
+use App\Models\VideoCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -35,7 +36,9 @@ class AdminPackageController extends Controller
     {
         $this->authorize('create', Package::class);
 
-        return view('gym.admin.packages.create');
+        $categories = VideoCategory::where('is_active', true)->orderBy('sort_order')->get();
+
+        return view('gym.admin.packages.create', compact('categories'));
     }
 
     public function store(StorePackageRequest $request)
@@ -54,7 +57,14 @@ class AdminPackageController extends Controller
 
         unset($data['thumbnail'], $data['banner']);
 
+        $categoryIds = $data['category_ids'] ?? [];
+        unset($data['category_ids']);
+
         $package = Package::create($data);
+
+        if (!empty($categoryIds)) {
+            $package->categories()->sync($categoryIds);
+        }
 
         return redirect()->route('admin.packages.index')
             ->with('success', 'پکیج با موفقیت ایجاد شد.');
@@ -73,7 +83,10 @@ class AdminPackageController extends Controller
     {
         $this->authorize('update', $package);
 
-        return view('gym.admin.packages.edit', compact('package'));
+        $categories = VideoCategory::where('is_active', true)->orderBy('sort_order')->get();
+        $packageCategoryIds = $package->categories()->pluck('video_categories.id')->toArray();
+
+        return view('gym.admin.packages.edit', compact('package', 'categories', 'packageCategoryIds'));
     }
 
     public function update(UpdatePackageRequest $request, Package $package)
@@ -93,6 +106,14 @@ class AdminPackageController extends Controller
         }
 
         unset($data['thumbnail'], $data['banner']);
+
+        if (array_key_exists('category_ids', $data)) {
+            $categoryIds = $data['category_ids'] ?? [];
+            unset($data['category_ids']);
+            $package->categories()->sync($categoryIds);
+        } else {
+            unset($data['category_ids']);
+        }
 
         $package->update($data);
 

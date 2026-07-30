@@ -52,6 +52,26 @@
 
         <div class="rounded-xl bg-gray-800 border border-gray-700">
             <div class="border-b border-gray-700 px-6 py-4">
+                <h2 class="text-lg font-semibold text-white">دسته‌بندی‌های پکیج</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    @foreach($categories as $cat)
+                        <label class="flex items-center gap-2 cursor-pointer rounded-lg border border-gray-600 p-3 hover:border-red-500/50 transition-colors {{ in_array(old('category_ids', []), [$cat->id]) ? 'border-red-500/50 bg-red-500/5' : '' }}">
+                            <input type="checkbox" name="category_ids[]" value="{{ $cat->id }}"
+                                {{ in_array($cat->id, old('category_ids', [])) ? 'checked' : '' }}
+                                class="w-4 h-4 text-red-600 focus:ring-red-500 border-gray-600 rounded bg-gray-900">
+                            <span class="text-sm text-gray-300">{{ $cat->name }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('category_ids')<p class="mt-2 text-xs text-red-400">{{ $message }}</p>@enderror
+                @error('category_ids.*')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+            </div>
+        </div>
+
+        <div class="rounded-xl bg-gray-800 border border-gray-700">
+            <div class="border-b border-gray-700 px-6 py-4">
                 <h2 class="text-lg font-semibold text-white">قیمت و مدت</h2>
             </div>
             <div class="grid grid-cols-1 gap-5 p-6 sm:grid-cols-2">

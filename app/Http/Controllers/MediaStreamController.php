@@ -31,27 +31,6 @@ class MediaStreamController extends Controller
         return $this->streamFile($path, $this->getMimeType($path));
     }
 
-    public function preview(Video $video)
-    {
-        $user = Auth::user();
-        $resolution = $this->playbackService->resolve($video, $user);
-
-        if ($resolution['mode'] !== VideoPlaybackService::MODE_PREVIEW) {
-            if ($resolution['mode'] === VideoPlaybackService::MODE_LOCKED) {
-                abort(403, 'پیش‌نمایش برای این ویدیو فعال نیست.');
-            }
-            abort(403, 'شما به پیش‌نمایش دسترسی ندارید.');
-        }
-
-        $path = public_path('uploads/' . $resolution['path']);
-
-        if (!file_exists($path)) {
-            abort(404, 'فایل پیش‌نمایش یافت نشد.');
-        }
-
-        return $this->streamFile($path, $this->getMimeType($path));
-    }
-
     protected function streamFile(string $path, string $contentType)
     {
         $fileSize = filesize($path);

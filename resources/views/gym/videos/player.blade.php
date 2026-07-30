@@ -40,7 +40,7 @@
 
                     @php $mode = $playback['mode'] ?? 'unavailable'; @endphp
 
-                    @if(in_array($mode, ['full_hls', 'full_progressive', 'preview']))
+                    @if(in_array($mode, ['full_hls', 'full_progressive']))
                         <video x-ref="videoPlayer"
                                class="w-full h-full"
                                poster="{{ $video->thumbnail_url ?? '/images/video-placeholder.svg' }}"
@@ -52,39 +52,13 @@
                                @canplay="onCanPlay()"
                                @click="togglePlay()"
                                playsinline>
-                            @if($mode === 'preview')
-                                <source src="{{ route('media.preview', $video) }}" type="video/mp4">
-                            @elseif($mode === 'full_hls')
+                            @if($mode === 'full_hls')
                                 <source src="{{ route('media.stream', $video) }}" type="video/mp4">
                             @else
                                 <source src="{{ route('media.stream', $video) }}" type="video/mp4">
                             @endif
                             ویدیو پشتیبانی نمی‌شود یا فرمت نامعتبر است.
                         </video>
-
-                        {{-- Preview badge --}}
-                        @if($mode === 'preview' && ($playback['badge'] ?? null))
-                            <div class="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-lg bg-emerald-500/90 text-white text-xs font-bold shadow-lg">
-                                {{ $playback['badge'] }}
-                            </div>
-                        @endif
-
-                        {{-- Preview ended overlay --}}
-                        <div x-show="previewEnded" x-cloak class="absolute inset-0 bg-gray-900/95 flex items-center justify-center z-20">
-                            <div class="text-center px-8">
-                                <div class="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-5">
-                                    <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
-                                </div>
-                                <h3 class="text-xl font-bold text-white mb-2">پیش‌نمایش به پایان رسید</h3>
-                                <p class="text-gray-400 text-sm mb-6">برای تماشای کامل ویدیو باید اشتراک پکیج مربوطه را داشته باشید.</p>
-                                @if($video->packages->isNotEmpty())
-                                    <a href="{{ route('packages.show', $video->packages->first()->slug) }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-red-500 to-red-600 text-white font-bold hover:from-red-600 hover:to-red-700 transition-all shadow-lg">
-                                        خرید اشتراک
-                                        <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
 
                         {{-- Error overlay --}}
                         <div x-show="playerError" x-cloak class="absolute inset-0 bg-gray-900 flex items-center justify-center z-20">
@@ -101,7 +75,7 @@
                         </div>
 
                         {{-- Custom Controls --}}
-                        <div x-show="!previewEnded && !playerError"
+                        <div x-show="!playerError"
                              class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-4 pb-4 pt-16 transition-opacity"
                              :class="controlsVisible ? 'opacity-100' : 'opacity-0'"
                              @mouseenter="controlsVisible = true">
@@ -237,9 +211,9 @@
                 <div class="bg-gray-900 px-4 sm:px-8 py-6">
                     <div class="max-w-4xl">
                         <div class="flex flex-wrap items-center gap-2 mb-3">
-                            @if($video->categories->isNotEmpty())
-                                <span class="px-3 py-1 rounded-lg bg-red-500/10 text-red-400 text-xs font-medium">{{ $video->categories->first()->name }}</span>
-                            @endif
+                            @foreach($video->categories as $cat)
+                                <a href="{{ route('videos.index', ['category' => $cat->slug]) }}" class="px-3 py-1 rounded-lg bg-red-500/10 text-red-400 text-xs font-medium hover:bg-red-500/20 transition-colors">{{ $cat->name }}</a>
+                            @endforeach
                             <span class="px-3 py-1 rounded-lg text-xs font-bold
                                 {{ ($video->difficulty ?? 'beginner') === 'beginner' ? 'bg-emerald-500/10 text-emerald-400' : (($video->difficulty ?? '') === 'intermediate' ? 'bg-red-500/10 text-red-400' : 'bg-red-500/10 text-red-400') }}">
                                 {{ ($video->difficulty ?? 'beginner') === 'beginner' ? 'مبتدی' : (($video->difficulty ?? '') === 'intermediate' ? 'متوسط' : 'پیشرفته') }}
@@ -290,9 +264,13 @@
                         @auth
                         <div class="mb-8">
                             <div class="flex items-start gap-3">
+                                @if(auth()->user()->profile_photo_url)
+                                    <img src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->displayName }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0 shadow-lg shadow-red-600/20">
+                                @else
                                 <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-lg shadow-red-600/20">
-                                    {{ mb_substr(auth()->user()->name ?? 'ک', 0, 1) }}
+                                    {{ mb_substr(auth()->user()->displayName, 0, 1) }}
                                 </div>
+                                @endif
                                 <div class="flex-1">
                                     <textarea x-model="newComment"
                                               @keydown.enter.meta="submitComment()"
@@ -333,16 +311,21 @@
                             </template>
 
                             <template x-for="comment in comments" :key="comment.id">
-                                <div class="flex items-start gap-3 p-4 rounded-xl bg-gray-800/30 border border-white/5 hover:border-white/10 transition-colors group">
-                                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
-                                         :class="comment.user_color || 'bg-gradient-to-br from-red-400 to-red-600'"
-                                         x-text="comment.user_initial"></div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex items-center justify-between gap-2 mb-1">
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-sm font-bold text-white" x-text="comment.user_name"></span>
-                                                <span class="text-xs text-gray-500" x-text="comment.time_ago"></span>
-                                            </div>
+                                    <div class="flex items-start gap-3 p-4 rounded-xl bg-gray-800/30 border border-white/5 hover:border-white/10 transition-colors group">
+                                        <template x-if="comment.user?.profile_photo_url">
+                                            <img :src="comment.user.profile_photo_url" :alt="comment.user.display_name" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                                        </template>
+                                        <template x-if="!comment.user?.profile_photo_url">
+                                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                                             :class="comment.user_color || 'bg-gradient-to-br from-red-400 to-red-600'"
+                                             x-text="comment.user_initial"></div>
+                                        </template>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between gap-2 mb-1">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-sm font-bold text-white" x-text="comment.user?.display_name || comment.user_name || 'کاربر'"></span>
+                                                    <span class="text-xs text-gray-500" x-text="comment.time_ago"></span>
+                                                </div>
                                             @if(auth()->check() && auth()->user()->isAdmin())
                                             <div class="relative" x-data="{ open: false }">
                                                 <button @click="open = !open" class="w-7 h-7 rounded-lg flex items-center justify-center text-gray-500 hover:text-white hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100">
@@ -386,61 +369,84 @@
 
             {{-- Playlist Sidebar --}}
             <div class="w-full xl:w-96 bg-gray-900 border-t xl:border-t-0 xl:border-r border-gray-800 max-h-[85vh] overflow-y-auto scrollbar-hide flex-shrink-0">
-                <div class="p-4">
-                    <h3 class="text-white font-bold text-sm mb-4 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                        لیست پخش
-                    </h3>
+                <div class="p-4 space-y-6">
 
-                    <div class="space-y-2">
-                        @forelse($relatedVideos ?? [] as $index => $related)
-                            <a href="{{ route('member.videos.play', $related->slug ?? $related->id) }}"
-                               class="flex items-center gap-3 p-2 rounded-xl transition-colors group {{ ($related->id ?? 0) === ($video->id ?? -1) ? 'bg-white/5 ring-2 ring-red-500' : 'hover:bg-white/5' }}">
-                                <div class="w-28 h-16 rounded-lg overflow-hidden bg-gray-800 flex-shrink-0 relative">
-                                    <img src="{{ $related->thumbnail_url ?? '/images/video-placeholder.svg' }}" alt="{{ $related->title }}" class="w-full h-full object-cover">
-                                    <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
-                                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                    </div>
-                                    <span class="absolute bottom-0.5 left-0.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px]">{{ $related->formatted_duration ?? '??:??' }}</span>
-                                    @if(!($related->is_free_preview) && !(auth()->check() && in_array($related->id, auth()->user()->accessiblePackageIds() ?? [])))
-                                        <span class="absolute top-0.5 right-0.5 w-4 h-4 rounded bg-black/75 flex items-center justify-center">
-                                            <svg class="w-2.5 h-2.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                        </span>
-                                    @endif
-                                    @if(($related->id ?? 0) === ($video->id ?? -1))
-                                        <div class="absolute inset-0 bg-red-500/10 flex items-center justify-center">
-                                            <div class="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
-                                                <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
-                                            </div>
+                    {{-- Package Episodes --}}
+                    @if($packageEpisodes->isNotEmpty())
+                    <div>
+                        <h3 class="text-white font-bold text-sm mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                            قسمت‌های این مجموعه
+                        </h3>
+                        <div class="space-y-2">
+                            @foreach($packageEpisodes as $index => $related)
+                                <a href="{{ route('member.videos.play', $related->slug ?? $related->id) }}"
+                                   class="flex items-center gap-3 p-2 rounded-xl transition-colors group {{ ($related->id ?? 0) === ($video->id ?? -1) ? 'bg-white/5 ring-2 ring-red-500' : 'hover:bg-white/5' }}">
+                                    <div class="w-28 h-16 rounded-lg overflow-hidden bg-gray-800 flex-shrink-0 relative">
+                                        <img src="{{ $related->thumbnail_url ?? '/images/video-placeholder.svg' }}" alt="{{ $related->title }}" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+                                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                         </div>
-                                    @endif
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-1">
-                                        <span class="text-[10px] font-bold text-gray-500 bg-white/5 px-1.5 py-0.5 rounded" x-text="'{{ $index + 1 }}'"></span>
-                                        <h4 class="text-sm font-medium line-clamp-2 {{ ($related->id ?? 0) === ($video->id ?? -1) ? 'text-red-400' : 'text-gray-300 group-hover:text-white' }} transition-colors">{{ $related->title }}</h4>
-                                    </div>
-                                    <span class="text-xs text-gray-500 mt-1 block">{{ $related->categories->first()->name ?? 'بدون دسته‌بندی' }}</span>
-                                </div>
-                            </a>
-                        @empty
-                            @foreach(['تکنیک پرس سینه', 'تمرینات پا و ران', 'برنامه هفتگی بدنسازی', 'حرکات اصلاحی ورزشی', 'آموزش تغذیه'] as $i => $title)
-                                <a href="{{ route('videos.index') }}" class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors group">
-                                    <div class="w-28 h-16 rounded-lg overflow-hidden bg-gray-800 flex-shrink-0 relative flex items-center justify-center">
-                                        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
-                                        <span class="absolute bottom-0.5 left-0.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px]">{{ rand(5, 25) }}:{{ sprintf('%02d', rand(0, 59)) }}</span>
+                                        <span class="absolute bottom-0.5 left-0.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px]">{{ $related->formatted_duration ?? '??:??' }}</span>
+                                        @if(!(auth()->check() && in_array($related->id, auth()->user()->accessiblePackageIds() ?? [])))
+                                            <span class="absolute top-0.5 right-0.5 w-4 h-4 rounded bg-black/75 flex items-center justify-center">
+                                                <svg class="w-2.5 h-2.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                            </span>
+                                        @endif
+                                        @if(($related->id ?? 0) === ($video->id ?? -1))
+                                            <div class="absolute inset-0 bg-red-500/10 flex items-center justify-center">
+                                                <div class="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center">
+                                                    <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
                                     <div class="flex-1 min-w-0">
                                         <div class="flex items-center gap-2 mb-1">
-                                            <span class="text-[10px] font-bold text-gray-500 bg-white/5 px-1.5 py-0.5 rounded">{{ $i + 1 }}</span>
-                                            <h4 class="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">{{ $title }}</h4>
+                                            @php $epNum = $related->packages->first()?->pivot?->episode_number; @endphp
+                                            <span class="text-[10px] font-bold text-gray-500 bg-white/5 px-1.5 py-0.5 rounded">{{ $epNum ?? ($index + 1) }}</span>
+                                            <h4 class="text-sm font-medium line-clamp-2 {{ ($related->id ?? 0) === ($video->id ?? -1) ? 'text-red-400' : 'text-gray-300 group-hover:text-white' }} transition-colors">{{ $related->title }}</h4>
                                         </div>
-                                        <span class="text-xs text-gray-500 mt-1 block">بدون دسته‌بندی</span>
+                                        <span class="text-xs text-gray-500 mt-1 block">{{ $related->categories->first()->name ?? 'بدون دسته‌بندی' }}</span>
                                     </div>
                                 </a>
                             @endforeach
-                        @endforelse
+                        </div>
                     </div>
+                    @endif
+
+                    {{-- Related Videos --}}
+                    @if($relatedVideos->isNotEmpty())
+                    <div>
+                        <h3 class="text-white font-bold text-sm mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                            ویدیوهای مرتبط
+                        </h3>
+                        <div class="space-y-2">
+                            @foreach($relatedVideos as $related)
+                                <a href="{{ route('member.videos.play', $related->slug ?? $related->id) }}"
+                                   class="flex items-center gap-3 p-2 rounded-xl transition-colors group hover:bg-white/5">
+                                    <div class="w-28 h-16 rounded-lg overflow-hidden bg-gray-800 flex-shrink-0 relative">
+                                        <img src="{{ $related->thumbnail_url ?? '/images/video-placeholder.svg' }}" alt="{{ $related->title }}" class="w-full h-full object-cover">
+                                        <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+                                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                        <span class="absolute bottom-0.5 left-0.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px]">{{ $related->formatted_duration ?? '??:??' }}</span>
+                                        @if(!(auth()->check() && in_array($related->id, auth()->user()->accessiblePackageIds() ?? [])))
+                                            <span class="absolute top-0.5 right-0.5 w-4 h-4 rounded bg-black/75 flex items-center justify-center">
+                                                <svg class="w-2.5 h-2.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <h4 class="text-sm font-medium line-clamp-2 text-gray-300 group-hover:text-white transition-colors">{{ $related->title }}</h4>
+                                        <span class="text-xs text-gray-500 mt-1 block">{{ $related->categories->first()->name ?? 'بدون دسته‌بندی' }}</span>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -463,7 +469,6 @@ function videoPlayer() {
         controlsVisible: true,
         controlsTimeout: null,
         resumePosition: {{ $resumePosition ?? 0 }},
-        previewEnded: false,
         playerError: false,
 
         init() {
@@ -480,7 +485,7 @@ function videoPlayer() {
 
             document.addEventListener('keydown', (e) => {
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-                if (this.previewEnded || this.playerError) return;
+                if (this.playerError) return;
                 switch(e.key) {
                     case ' ':
                     case 'k':
@@ -520,7 +525,7 @@ function videoPlayer() {
         },
 
         togglePlay() {
-            if (this.previewEnded || this.playerError) return;
+            if (this.playerError) return;
             const video = this.$refs.videoPlayer;
             if (!video) return;
             if (video.paused) {
@@ -533,14 +538,14 @@ function videoPlayer() {
         },
 
         skip(seconds) {
-            if (this.previewEnded || this.playerError) return;
+            if (this.playerError) return;
             const video = this.$refs.videoPlayer;
             if (!video) return;
             video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + seconds));
         },
 
         seek(event) {
-            if (this.previewEnded || this.playerError) return;
+            if (this.playerError) return;
             const video = this.$refs.videoPlayer;
             if (!video || !video.duration) return;
             const rect = event.currentTarget.getBoundingClientRect();
@@ -558,9 +563,6 @@ function videoPlayer() {
 
         onEnded() {
             this.playing = false;
-            @if(($playback['mode'] ?? '') === 'preview')
-                this.previewEnded = true;
-            @endif
         },
 
         onCanPlay() {
@@ -665,12 +667,14 @@ function videoComments(videoId, commentsEnabled) {
                     ];
                     data.data.forEach(comment => {
                         const user = comment.user || {};
-                        const initial = (user.name || 'ک').substring(0, 1);
+                        const displayName = user.display_name || user.name || 'کاربر';
+                        const initial = displayName.charAt(0);
                         const colorIndex = (user.id || 0) % colors.length;
                         this.comments.push({
                             id: comment.id,
                             body: comment.body,
-                            user_name: user.name || 'کاربر',
+                            user: user,
+                            user_name: displayName,
                             user_initial: initial,
                             user_color: colors[colorIndex],
                             time_ago: comment.time_ago || 'اکنون'
@@ -710,12 +714,14 @@ function videoComments(videoId, commentsEnabled) {
                         'bg-gradient-to-br from-amber-400 to-amber-600',
                         'bg-gradient-to-br from-cyan-400 to-cyan-600',
                     ];
-                    const initial = (user.name || '{{ auth()->user()->name ?? "ک" }}').substring(0, 1);
+                    const displayName = user.display_name || user.name || '{{ auth()->user()->displayName ?? "کاربر" }}';
+                    const initial = displayName.charAt(0);
                     const colorIndex = (user.id || 0) % colors.length;
                     this.comments.unshift({
                         id: data.comment.id,
                         body: data.comment.body,
-                        user_name: user.name || '{{ auth()->user()->name ?? "کاربر" }}',
+                        user: user,
+                        user_name: displayName,
                         user_initial: initial,
                         user_color: colors[colorIndex],
                         time_ago: 'اکنون'

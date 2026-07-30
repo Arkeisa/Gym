@@ -60,7 +60,11 @@ class AdminVideoController extends Controller
             $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', 'public');
         }
 
+        $data['uploader_id'] = auth()->id();
+
         unset($data['video_file'], $data['thumbnail']);
+
+        unset($data['trainer_name']);
 
         $video = Video::create($data);
 
@@ -106,8 +110,6 @@ class AdminVideoController extends Controller
 
         $oldSourcePath = $video->source_video_path;
         $oldThumbnailPath = $video->thumbnail_path;
-        $oldIsFreePreview = $video->is_free_preview;
-        $oldPreviewDuration = $video->preview_duration_seconds;
 
         $needsReprocessing = false;
 
@@ -123,21 +125,7 @@ class AdminVideoController extends Controller
 
             unset($data['video_file'], $data['thumbnail']);
 
-            $previewJustEnabled = !$oldIsFreePreview && ($data['is_free_preview'] ?? false);
-            $durationChanged = isset($data['preview_duration_seconds']) && (int) $data['preview_duration_seconds'] !== (int) $oldPreviewDuration;
-
-            if ($previewJustEnabled || $durationChanged) {
-                $needsReprocessing = true;
-            }
-
-            $previewNowDisabled = $oldIsFreePreview && isset($data['is_free_preview']) && !$data['is_free_preview'];
-
             $video->update($data);
-
-            if ($previewNowDisabled && $video->preview_video_path) {
-                Storage::disk('public')->delete($video->preview_video_path);
-                $video->update(['preview_video_path' => null]);
-            }
 
             $video->categories()->sync($request->input('category_ids', []));
             $this->syncPackagesWithEpisode($video, $request);
@@ -181,9 +169,6 @@ class AdminVideoController extends Controller
 
         if ($video->source_video_path) {
             Storage::disk('public')->delete($video->source_video_path);
-        }
-        if ($video->preview_video_path) {
-            Storage::disk('public')->delete($video->preview_video_path);
         }
         if ($video->thumbnail_path) {
             Storage::disk('public')->delete($video->thumbnail_path);

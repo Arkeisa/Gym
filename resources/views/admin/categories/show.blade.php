@@ -27,24 +27,20 @@
     </div>
 
     <div class="rounded-xl bg-gray-800 border border-gray-700 p-5">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
                 <span class="text-sm font-medium text-gray-400">عنوان</span>
                 <p class="mt-1 text-white font-semibold">{{ $category->name }}</p>
             </div>
             <div>
-                <span class="text-sm font-medium text-gray-400">نامک ( Slug )</span>
-                <p class="mt-1 text-white font-mono text-sm">{{ $category->slug }}</p>
-            </div>
-            <div>
-                <span class="text-sm font-medium text-gray-400">دسته والد</span>
-                <div class="mt-1">
-                    @if($category->parent)
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400">{{ $category->parent->name }}</span>
+                <span class="text-sm font-medium text-gray-400">وضعیت</span>
+                <p class="mt-1">
+                    @if($category->is_active)
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400">فعال</span>
                     @else
-                        <span class="text-gray-500 text-sm">ندارد (ریشه)</span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-500/10 text-gray-400">غیرفعال</span>
                     @endif
-                </div>
+                </p>
             </div>
         </div>
         @if($category->description)

@@ -361,7 +361,7 @@ class TestPaymentFlowTest extends TestCase
     {
         $user = $this->createMember();
         $package = Package::factory()->create(['is_active' => true, 'price' => 50000]);
-        $video = Video::factory()->create(['is_free_preview' => false]);
+        $video = Video::factory()->create();
         $package->videos()->attach($video->id, ['episode_number' => 1]);
 
         $this->addToCart($user, $package);

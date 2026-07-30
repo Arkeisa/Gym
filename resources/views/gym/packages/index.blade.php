@@ -26,28 +26,35 @@
     </div>
 </section>
 
-{{-- Filter Tabs --}}
+{{-- Category Filter --}}
 <section class="py-6 border-b border-white/5 sticky top-16 lg:top-20 z-30 bg-[var(--gp-canvas)]/80 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div x-data="{ activeFilter: '{{ request('filter', 'all') }}' }" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-            <button @click="activeFilter = 'all'" :class="activeFilter === 'all' ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'" class="px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                همه بسته‌ها
-            </button>
-            <button @click="activeFilter = 'strength'" :class="activeFilter === 'strength' ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'" class="px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                قدرتی
-            </button>
-            <button @click="activeFilter = 'fat-loss'" :class="activeFilter === 'fat-loss' ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'" class="px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                چربی‌سوزی
-            </button>
-            <button @click="activeFilter = 'bulk'" :class="activeFilter === 'bulk' ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'" class="px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                حجمی
-            </button>
-            <button @click="activeFilter = 'home'" :class="activeFilter === 'home' ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10'" class="px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                خانگی
-            </button>
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <a href="{{ route('packages.index') }}"
+               class="px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all {{ !request('category') ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10' }}">
+                همه
+            </a>
+            @foreach($categories as $cat)
+                <a href="{{ route('packages.index', ['category' => $cat->slug]) }}"
+                   class="px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all {{ request('category') === $cat->slug ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10' }}">
+                    {{ $cat->name }}
+                </a>
+            @endforeach
         </div>
     </div>
 </section>
+
+{{-- Category Description --}}
+@if($selectedCategory && $selectedCategory->description)
+<section class="py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-[#181b22] rounded-2xl border border-white/5 p-6">
+            <h2 class="text-lg font-bold text-white mb-2">{{ $selectedCategory->name }}</h2>
+            <p class="text-gray-400 text-sm leading-relaxed">{{ $selectedCategory->description }}</p>
+        </div>
+    </div>
+</section>
+@endif
 
 {{-- Packages Grid --}}
 <section class="py-12">
@@ -121,7 +128,7 @@
                                 </span>
                                 <span class="flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                    {{ $package->videos_count ?? $package->videos()->count() }} ویدیو
+                                    {{ $package->videos_count ?? 0 }} ویدیو
                                 </span>
                             </div>
 

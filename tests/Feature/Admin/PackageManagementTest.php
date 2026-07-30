@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Package;
 use App\Models\User;
+use App\Models\VideoCategory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,6 +39,7 @@ class PackageManagementTest extends TestCase
     public function test_admin_can_create_package(): void
     {
         $admin = $this->createAdmin();
+        $cat = VideoCategory::create(['name' => 'Test Category']);
 
         $response = $this->actingAs($admin)
             ->postJson(route('admin.packages.store'), [
@@ -46,6 +48,7 @@ class PackageManagementTest extends TestCase
                 'price' => 99.99,
                 'duration_days' => 30,
                 'is_active' => true,
+                'category_ids' => [$cat->id],
             ]);
 
         $response->assertRedirect();

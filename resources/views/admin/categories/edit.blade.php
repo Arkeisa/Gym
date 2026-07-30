@@ -22,34 +22,15 @@
             @csrf
             @method('PUT')
             <div class="space-y-4">
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-1">عنوان</label>
-                        <input type="text" name="name" value="{{ old('name', $category->name) }}" required class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="عنوان دسته‌بندی...">
-                        @error('name')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-1">نامک ( Slug )</label>
-                        <input type="text" name="slug" value="{{ old('slug', $category->slug) }}" required class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="my-category-slug">
-                        @error('slug')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
-                    </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-1">عنوان</label>
+                    <input type="text" name="name" value="{{ old('name', $category->name) }}" required class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="عنوان دسته‌بندی...">
+                    @error('name')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-400 mb-1">توضیحات</label>
                     <textarea name="description" rows="3" class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="توضیحات دسته‌بندی...">{{ old('description', $category->description) }}</textarea>
                     @error('description')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-1">دسته والد</label>
-                    <select name="parent_id" class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
-                        <option value="">بدون والد (ریشه)</option>
-                        @foreach($parentCategories as $parent)
-                            @if($parent->id !== $category->id)
-                                <option value="{{ $parent->id }}" {{ old('parent_id', $category->parent_id) == $parent->id ? 'selected' : '' }}>{{ $parent->name }}</option>
-                            @endif
-                        @endforeach
-                    </select>
-                    @error('parent_id')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
                 </div>
             </div>
             <div class="mt-6 flex justify-end gap-3">

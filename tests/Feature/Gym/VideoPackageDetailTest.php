@@ -32,7 +32,6 @@ class VideoPackageDetailTest extends TestCase
         $video = Video::factory()->create([
             'title' => 'Squat Form',
             'publication_status' => 'published',
-            'is_free_preview' => true,
         ]);
         $video->packages()->attach($package->id, ['episode_number' => 3]);
 
@@ -50,7 +49,6 @@ class VideoPackageDetailTest extends TestCase
             'title' => 'Test Video',
             'duration_seconds' => 3661,
             'publication_status' => 'published',
-            'is_free_preview' => true,
         ]);
         $video->packages()->attach($package->id);
 
@@ -60,20 +58,19 @@ class VideoPackageDetailTest extends TestCase
         $response->assertSee('Test Video');
     }
 
-    public function test_guest_sees_videos_with_free_preview(): void
+    public function test_guest_sees_locked_videos_in_package(): void
     {
         $package = Package::factory()->create(['is_active' => true, 'slug' => 'guest-pkg']);
         $video = Video::factory()->create([
-            'title' => 'Free Preview',
+            'title' => 'Locked Content',
             'publication_status' => 'published',
-            'is_free_preview' => true,
         ]);
         $video->packages()->attach($package->id);
 
         $response = $this->get(route('packages.show', $package->slug));
 
         $response->assertStatus(200);
-        $response->assertSee('Free Preview');
+        $response->assertSee('Locked Content');
     }
 
     public function test_member_without_access_sees_locked_videos(): void
@@ -83,7 +80,6 @@ class VideoPackageDetailTest extends TestCase
         $video = Video::factory()->create([
             'title' => 'Locked Content',
             'publication_status' => 'published',
-            'is_free_preview' => false,
         ]);
         $video->packages()->attach($package->id);
 
@@ -93,19 +89,4 @@ class VideoPackageDetailTest extends TestCase
         $response->assertSee('Locked Content');
     }
 
-    public function test_free_preview_video_label_shown(): void
-    {
-        $package = Package::factory()->create(['is_active' => true, 'slug' => 'free-label']);
-        $video = Video::factory()->create([
-            'title' => 'Free Video',
-            'publication_status' => 'published',
-            'is_free_preview' => true,
-        ]);
-        $video->packages()->attach($package->id);
-
-        $response = $this->get(route('packages.show', $package->slug));
-
-        $response->assertStatus(200);
-        $response->assertSee('Free Video');
-    }
 }

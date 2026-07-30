@@ -44,7 +44,6 @@ class PackageAccessService
 
     public function canAccessVideo(User $user, $video): bool
     {
-        if ($video->is_free_preview) return true;
         $packageIds = $video->packages->pluck('id')->all();
         if (empty($packageIds)) return true;
         $accessible = $this->getAccessiblePackageIds($user);

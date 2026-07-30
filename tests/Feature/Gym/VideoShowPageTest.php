@@ -26,15 +26,14 @@ class VideoShowPageTest extends TestCase
         return $user->fresh();
     }
 
-    private function createFreeVideo(): Video
+    private function createPublicVideo(): Video
     {
         return Video::create([
-            'title' => 'Free Preview Video',
-            'slug' => 'free-preview-video',
-            'short_description' => 'A free video for testing',
+            'title' => 'Public Video',
+            'slug' => 'public-video',
+            'short_description' => 'A public video for testing',
             'publication_status' => 'published',
             'processing_status' => 'completed',
-            'is_free_preview' => true,
             'duration_seconds' => 300,
         ]);
     }
@@ -55,7 +54,6 @@ class VideoShowPageTest extends TestCase
             'short_description' => 'A premium video',
             'publication_status' => 'published',
             'processing_status' => 'completed',
-            'is_free_preview' => false,
             'duration_seconds' => 600,
         ]);
 
@@ -64,9 +62,9 @@ class VideoShowPageTest extends TestCase
         return $video;
     }
 
-    public function test_guest_can_view_free_preview_video(): void
+    public function test_guest_can_view_public_video_page(): void
     {
-        $video = $this->createFreeVideo();
+        $video = $this->createPublicVideo();
 
         $response = $this->get(route('videos.show', $video->slug));
 
@@ -125,7 +123,7 @@ class VideoShowPageTest extends TestCase
 
     public function test_homepage_video_link_uses_valid_route(): void
     {
-        $video = $this->createFreeVideo();
+        $video = $this->createPaidVideo();
 
         $url = route('videos.show', $video->slug);
 
@@ -135,7 +133,7 @@ class VideoShowPageTest extends TestCase
 
     public function test_video_show_route_resolves_by_slug(): void
     {
-        $video = $this->createFreeVideo();
+        $video = $this->createPaidVideo();
 
         $this->assertStringNotContainsString((string) $video->id, route('videos.show', $video->slug));
         $this->assertStringContainsString($video->slug, route('videos.show', $video->slug));
@@ -143,7 +141,7 @@ class VideoShowPageTest extends TestCase
 
     public function test_video_show_with_id_fails(): void
     {
-        $video = $this->createFreeVideo();
+        $video = $this->createPaidVideo();
 
         $response = $this->get('/videos/' . $video->id);
         $response->assertStatus(404);
@@ -210,4 +208,6 @@ class VideoShowPageTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+
 }

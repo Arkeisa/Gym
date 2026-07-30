@@ -1,7 +1,7 @@
 @props(['video', 'userAccess' => false, 'watchHistory' => null, 'index' => 0])
 
 @php
-    $isAccessible = $userAccess || $video->is_free_preview;
+    $isAccessible = $userAccess;
     $watchedPercent = $watchHistory ? (float)($watchHistory->highest_watched_percentage ?? 0) : 0;
     $isCompleted = $watchHistory && $watchHistory->completed_at;
     $difficultyLabels = ['beginner' => 'مبتدی', 'intermediate' => 'متوسط', 'advanced' => 'پیشرفته'];
@@ -13,7 +13,7 @@
     $delay = min($index * 50, 400);
 @endphp
 
-<a href="{{ $isAccessible ? route('videos.show', $video->slug) : route('packages.index') }}"
+<a href="{{ route('videos.show', $video->slug) }}"
    class="video-card group relative flex flex-col bg-[#181b22] rounded-2xl overflow-hidden border border-white/5 hover:border-white/10 hover:shadow-xl hover:shadow-black/20 transition-all duration-300 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111214]"
    style="animation-delay: {{ $delay }}ms"
    role="article"
@@ -61,11 +61,7 @@
 
         {{-- Badges --}}
         <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-            @if($video->is_free_preview)
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm">
-                    پیش‌نمایش رایگان
-                </span>
-            @elseif(!$isAccessible)
+            @if(!$isAccessible)
                 <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm flex items-center gap-1 border border-white/10">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                     قفل شده
@@ -113,12 +109,13 @@
                 </span>
             @endif
 
-            @if($video->trainer_name)
+            @php $trainerName = $video->trainer_display_name; @endphp
+            @if($trainerName)
                 <span class="inline-flex items-center gap-1">
                     <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
-                    <span class="truncate max-w-[80px]">{{ $video->trainer_name }}</span>
+                    <span class="truncate max-w-[80px]">{{ $trainerName }}</span>
                 </span>
             @endif
 

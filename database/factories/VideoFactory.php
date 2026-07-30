@@ -17,7 +17,6 @@ class VideoFactory extends Factory
             'thumbnail_path' => null,
             'duration_seconds' => $this->faker->numberBetween(300, 3600),
             'difficulty' => $this->faker->randomElement(['beginner', 'intermediate', 'advanced']),
-            'is_free_preview' => $this->faker->boolean(20),
             'publication_status' => 'published',
             'processing_status' => 'completed',
             'sort_order' => 0,

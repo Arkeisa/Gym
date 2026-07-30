@@ -42,6 +42,8 @@ class UpdatePackageRequest extends FormRequest
             ],
             'is_active' => 'nullable|boolean',
             'benefits' => 'nullable|array',
+            'category_ids' => 'nullable|array',
+            'category_ids.*' => 'integer|exists:video_categories,id',
             'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:10240',
             'banner' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:10240',
         ];
@@ -75,6 +77,9 @@ class UpdatePackageRequest extends FormRequest
             'homepage_order.unique' => 'این جایگاه قبلاً توسط یک پکیج ویژه دیگر استفاده شده است.',
             'is_active.boolean' => 'وضعیت فعال باید true یا false باشد.',
             'benefits.array' => 'مزایا باید آرایه باشند.',
+            'category_ids.array' => 'دسته‌بندی‌ها باید آرایه باشند.',
+            'category_ids.*.integer' => 'دسته‌بندی نامعتبر است.',
+            'category_ids.*.exists' => 'دسته‌بندی انتخاب شده وجود ندارد.',
             'thumbnail.file' => 'تصویر بندانگشتی معتبر نیست.',
             'thumbnail.mimes' => 'فرمت تصویر بندانگشتی معتبر نیست.',
             'thumbnail.max' => 'حجم کاور نمی‌تواند بیشتر از ۱۰ مگابایت باشد.',

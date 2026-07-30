@@ -33,9 +33,9 @@
                     <tr>
                         <th class="px-6 py-4 text-right font-semibold text-gray-400">#</th>
                         <th class="px-6 py-4 text-right font-semibold text-gray-400">نام</th>
-                        <th class="px-6 py-4 text-right font-semibold text-gray-400">نامک</th>
-                        <th class="px-6 py-4 text-right font-semibold text-gray-400">دسته والد</th>
+                        <th class="px-6 py-4 text-right font-semibold text-gray-400">وضعیت</th>
                         <th class="px-6 py-4 text-right font-semibold text-gray-400">ویدیوها</th>
+                        <th class="px-6 py-4 text-right font-semibold text-gray-400">پکیج‌ها</th>
                         <th class="px-6 py-4 text-right font-semibold text-gray-400">ترتیب</th>
                         <th class="px-6 py-4 text-center font-semibold text-gray-400">عملیات</th>
                     </tr>
@@ -45,17 +45,20 @@
                         <tr class="hover:bg-gray-700/50 transition">
                             <td class="px-6 py-4 text-gray-500">{{ $index + 1 }}</td>
                             <td class="px-6 py-4">
-                                <div class="flex items-center gap-2">
-                                    @if($category->parent)
-                                        <span class="text-gray-500">└─</span>
-                                    @endif
-                                    <span class="font-semibold text-white">{{ $category->name }}</span>
-                                </div>
+                                <span class="font-semibold text-white">{{ $category->name }}</span>
                             </td>
-                            <td class="px-6 py-4 text-gray-400 font-mono text-xs" dir="ltr">{{ $category->slug }}</td>
-                            <td class="px-6 py-4 text-gray-400">{{ $category->parent->name ?? '—' }}</td>
+                            <td class="px-6 py-4">
+                                @if($category->is_active)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400">فعال</span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-500/10 text-gray-400">غیرفعال</span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-400">{{ $category->videos_count ?? 0 }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/10 text-purple-400">{{ $category->packages_count ?? 0 }}</span>
                             </td>
                             <td class="px-6 py-4 text-gray-500">{{ $category->sort_order }}</td>
                             <td class="px-6 py-4">

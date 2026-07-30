@@ -223,8 +223,6 @@ class VideoUploadController extends Controller
             'difficulty' => 'nullable|string|in:beginner,intermediate,advanced',
             'goal' => 'nullable|string|max:255',
             'equipment' => 'nullable|string|max:255',
-            'is_free_preview' => 'nullable|boolean',
-            'preview_duration_seconds' => 'nullable|integer|in:60,120,180,240,300',
             'comments_enabled' => 'nullable|boolean',
             'published_at' => 'nullable|date',
             'sort_order' => 'nullable|integer|min:0',

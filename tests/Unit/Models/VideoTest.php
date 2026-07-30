@@ -56,30 +56,6 @@ class VideoTest extends TestCase
         $this->assertEquals('Published', $published->first()->title);
     }
 
-    public function test_video_free_preview_scope(): void
-    {
-        Video::create([
-            'title' => 'Free Preview',
-            'slug' => 'free-preview-video',
-            'is_free_preview' => true,
-            'publication_status' => 'published',
-            'duration_seconds' => 120,
-        ]);
-
-        Video::create([
-            'title' => 'Premium Only',
-            'slug' => 'premium-only-video',
-            'is_free_preview' => false,
-            'publication_status' => 'published',
-            'duration_seconds' => 300,
-        ]);
-
-        $freeVideos = Video::freePreview()->get();
-
-        $this->assertCount(1, $freeVideos);
-        $this->assertEquals('Free Preview', $freeVideos->first()->title);
-    }
-
     public function test_video_duration_formatted(): void
     {
         $video = Video::create([

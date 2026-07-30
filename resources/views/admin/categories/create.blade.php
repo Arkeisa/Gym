@@ -28,11 +28,6 @@
                             @error('name')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">slug</label>
-                            <input type="text" name="slug" value="{{ old('slug') }}" class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500" dir="ltr" placeholder="auto-generated">
-                            @error('slug')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
                             <label class="block text-sm font-medium text-gray-400 mb-1">توضیحات</label>
                             <textarea name="description" rows="3" class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500">{{ old('description') }}</textarea>
                             @error('description')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
@@ -47,16 +42,6 @@
                         <h2 class="text-lg font-semibold text-white">تنظیمات</h2>
                     </div>
                     <div class="p-6 space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-400 mb-1">دسته والد</label>
-                            <select name="parent_id" class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500">
-                                <option value="">بدون والد (دسته اصلی)</option>
-                                @foreach($parentCategories as $cat)
-                                    <option value="{{ $cat->id }}" {{ old('parent_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('parent_id')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
-                        </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-400 mb-1">ترتیب نمایش</label>
                             <input type="number" name="sort_order" value="{{ old('sort_order', 0) }}" min="0" class="w-full rounded-lg bg-gray-900 border border-gray-600 px-3 py-2 text-sm text-white focus:border-red-500 focus:ring-1 focus:ring-red-500" dir="ltr">

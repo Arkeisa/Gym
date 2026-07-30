@@ -70,9 +70,6 @@
                                     </div>
                                     <div>
                                         <div class="font-medium text-white">{{ $video->title }}</div>
-                                        @if($video->is_free_preview)
-                                            <span class="inline-flex items-center rounded-full bg-blue-500/20 px-1.5 py-0.5 text-[10px] font-medium text-blue-400">پیش‌نمایش رایگان</span>
-                                        @endif
                                     </div>
                                 </div>
                             </td>

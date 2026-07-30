@@ -44,7 +44,6 @@ class VideoAccessTest extends TestCase
             'title' => 'Premium Workout',
             'slug' => 'premium-workout',
             'publication_status' => 'published',
-            'is_free_preview' => false,
             'duration_seconds' => 600,
         ]);
 
@@ -63,7 +62,6 @@ class VideoAccessTest extends TestCase
             'title' => 'Progress Video',
             'slug' => 'progress-video',
             'publication_status' => 'published',
-            'is_free_preview' => true,
             'duration_seconds' => 300,
         ]);
 
@@ -88,7 +86,6 @@ class VideoAccessTest extends TestCase
             'title' => 'Completable Video',
             'slug' => 'completable-video',
             'publication_status' => 'published',
-            'is_free_preview' => true,
             'duration_seconds' => 300,
         ]);
 

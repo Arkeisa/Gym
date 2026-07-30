@@ -42,7 +42,6 @@ class VideoCommentTest extends TestCase
             'slug' => 'free-test-video',
             'publication_status' => 'published',
             'processing_status' => 'completed',
-            'is_free_preview' => true,
             'duration_seconds' => 300,
             'comments_enabled' => true,
         ]);
@@ -55,7 +54,6 @@ class VideoCommentTest extends TestCase
             'slug' => 'paid-test-video',
             'publication_status' => 'published',
             'processing_status' => 'completed',
-            'is_free_preview' => false,
             'duration_seconds' => 600,
             'comments_enabled' => true,
         ]);

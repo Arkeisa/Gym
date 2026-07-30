@@ -12,9 +12,7 @@ class VideoCategory extends Model
 
     protected $fillable = [
         'tenant_id',
-        'parent_id',
         'name',
-        'slug',
         'description',
         'image_path',
         'sort_order',
@@ -35,7 +33,7 @@ class VideoCategory extends Model
         });
 
         static::updating(function (VideoCategory $category) {
-            if ($category->isDirty('name') && !$category->isDirty('slug')) {
+            if (empty($category->slug)) {
                 $category->slug = static::generateUniqueSlug($category->name, $category->id);
             }
         });
@@ -82,6 +80,11 @@ class VideoCategory extends Model
     public function videos()
     {
         return $this->belongsToMany(Video::class, 'category_video', 'category_id', 'video_id');
+    }
+
+    public function packages()
+    {
+        return $this->belongsToMany(Package::class, 'category_package', 'category_id', 'package_id');
     }
 
     public function tenant()

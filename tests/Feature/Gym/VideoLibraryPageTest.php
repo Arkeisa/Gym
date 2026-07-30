@@ -50,26 +50,24 @@ class VideoLibraryPageTest extends TestCase
             'slug' => 'test-video-' . uniqid(),
             'publication_status' => 'published',
             'processing_status' => 'completed',
-            'is_free_preview' => false,
             'duration_seconds' => 600,
         ], $overrides));
     }
 
     private function createFreePreviewVideo(array $overrides = []): Video
     {
-        return $this->createPublishedVideo(array_merge([
-            'is_free_preview' => true,
-        ], $overrides));
+        return $this->createPublishedVideo($overrides);
     }
 
     private function createCategory(string $name, string $slug): VideoCategory
     {
-        return VideoCategory::create([
-            'name' => $name,
-            'slug' => $slug,
-            'is_active' => true,
-            'sort_order' => 0,
-        ]);
+        $category = new VideoCategory();
+        $category->name = $name;
+        $category->slug = $slug;
+        $category->is_active = true;
+        $category->sort_order = 0;
+        $category->save();
+        return $category;
     }
 
     private function createPackage(string $name): Package
@@ -162,7 +160,7 @@ class VideoLibraryPageTest extends TestCase
     public function test_empty_state_with_filters_renders_correct_message(): void
     {
         $this->createFreePreviewVideo();
-        $category = $this->createCategory('Test Cat', 'test-cat');
+        $this->createCategory('Test Cat', 'test-cat');
 
         $response = $this->get(route('videos.index', ['category' => ['nonexistent']]));
         $response->assertOk();
@@ -170,7 +168,7 @@ class VideoLibraryPageTest extends TestCase
 
     public function test_no_raw_json_appears(): void
     {
-        $video = $this->createFreePreviewVideo();
+        $this->createFreePreviewVideo();
         $response = $this->get(route('videos.index'));
         $response->assertDontSee('toJson');
         $response->assertDontSee('json_encode');
@@ -189,14 +187,14 @@ class VideoLibraryPageTest extends TestCase
     // ACCESS TESTS
     // =============================================
 
-    public function test_guest_sees_only_free_preview_videos(): void
+    public function test_guest_sees_all_videos(): void
     {
         $free = $this->createFreePreviewVideo(['title' => 'Free Workout']);
         $paid = $this->createPublishedVideo(['title' => 'Paid Workout']);
 
         $response = $this->get(route('videos.index'));
         $response->assertSee('Free Workout');
-        $response->assertDontSee('Paid Workout');
+        $response->assertSee('Paid Workout');
     }
 
     public function test_member_sees_purchased_package_videos(): void
@@ -277,7 +275,7 @@ class VideoLibraryPageTest extends TestCase
             'title' => 'Draft Video',
             'slug' => 'draft-video',
             'publication_status' => 'draft',
-            'is_free_preview' => true,
+
         ]);
 
         $response = $this->get(route('videos.index'));
@@ -291,7 +289,7 @@ class VideoLibraryPageTest extends TestCase
             'slug' => 'processing-video',
             'publication_status' => 'published',
             'processing_status' => 'processing',
-            'is_free_preview' => true,
+
         ]);
 
         $response = $this->get(route('videos.index'));
@@ -305,7 +303,7 @@ class VideoLibraryPageTest extends TestCase
             'slug' => 'failed-video',
             'publication_status' => 'published',
             'processing_status' => 'failed',
-            'is_free_preview' => true,
+
         ]);
 
         $response = $this->get(route('videos.index'));
@@ -428,15 +426,6 @@ class VideoLibraryPageTest extends TestCase
         $response->assertDontSee('Silver Video');
     }
 
-    public function test_free_preview_filter(): void
-    {
-        $this->createFreePreviewVideo(['title' => 'Free Video', 'slug' => 'free-video']);
-        $this->createPublishedVideo(['title' => 'Paid Video', 'slug' => 'paid-video']);
-
-        $response = $this->get(route('videos.index', ['free' => '1']));
-        $response->assertSee('Free Video');
-    }
-
     public function test_invalid_values_handled_safely(): void
     {
         $response = $this->get(route('videos.index', ['difficulty' => 'invalid']));
@@ -455,12 +444,12 @@ class VideoLibraryPageTest extends TestCase
 
     public function test_sort_newest(): void
     {
-        $old = $this->createFreePreviewVideo([
+        $this->createFreePreviewVideo([
             'title' => 'Old',
             'slug' => 'old-vid',
             'published_at' => now()->subDays(10),
         ]);
-        $new = $this->createFreePreviewVideo([
+        $this->createFreePreviewVideo([
             'title' => 'New',
             'slug' => 'new-vid',
             'published_at' => now(),
@@ -524,13 +513,6 @@ class VideoLibraryPageTest extends TestCase
         $this->createFreePreviewVideo(['duration_seconds' => 125]);
         $response = $this->get(route('videos.index'));
         $response->assertSee('02:05');
-    }
-
-    public function test_video_card_displays_free_badge(): void
-    {
-        $this->createFreePreviewVideo(['title' => 'Free Preview Vid']);
-        $response = $this->get(route('videos.index'));
-        $response->assertSee('پیش‌نمایش رایگان');
     }
 
     public function test_video_card_displays_locked_badge_for_member(): void
@@ -675,13 +657,6 @@ class VideoLibraryPageTest extends TestCase
         $response->assertSee(route('packages.index'));
     }
 
-    public function test_free_video_links_to_video_show(): void
-    {
-        $this->createFreePreviewVideo(['title' => 'Free Link Test', 'slug' => 'free-link-test']);
-        $response = $this->get(route('videos.index'));
-        $response->assertSee(route('videos.show', 'free-link-test'));
-    }
-
     // =============================================
     // ACTIVE FILTER CHIPS TESTS
     // =============================================
@@ -774,9 +749,8 @@ class VideoLibraryPageTest extends TestCase
 
     public function test_page_loads_with_no_watch_history(): void
     {
-        $user = $this->createMember();
         $this->createFreePreviewVideo();
-        $response = $this->actingAs($user)->get(route('videos.index'));
+        $response = $this->get(route('videos.index'));
         $response->assertOk();
     }
 

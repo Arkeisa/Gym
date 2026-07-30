@@ -62,8 +62,6 @@ class ProcessVideo implements ShouldQueue
                 throw new \RuntimeException('Duration extraction failed or returned zero');
             }
 
-            $this->generatePreview($video);
-
             $video->update(['processing_status' => Video::PROCESSING_COMPLETED]);
 
             Log::info('Video processing completed', ['video_id' => $video->id]);
@@ -96,105 +94,6 @@ class ProcessVideo implements ShouldQueue
         Log::info('Duration extracted', ['video_id' => $video->id, 'duration_seconds' => $duration]);
     }
 
-    private function generatePreview(Video $video): void
-    {
-        if (!$video->source_video_path) {
-            return;
-        }
-
-        $isPreviewEnabled = $video->is_free_preview && $video->preview_duration_seconds;
-
-        if (!$isPreviewEnabled) {
-            if ($video->preview_video_path) {
-                $oldPreview = Storage::disk('public')->path($video->preview_video_path);
-                if (file_exists($oldPreview)) {
-                    unlink($oldPreview);
-                }
-                $video->update(['preview_video_path' => null]);
-                Log::info('Preview removed (not enabled)', ['video_id' => $video->id]);
-            }
-            return;
-        }
-
-        $ffmpegBinary = config('services.ffmpeg.path', 'ffmpeg');
-
-        try {
-            $versionCheck = new Process([$ffmpegBinary, '-version']);
-            $versionCheck->setTimeout(5);
-            $versionCheck->run();
-
-            if (!$versionCheck->isSuccessful()) {
-                Log::info('FFmpeg not available, skipping preview generation', ['video_id' => $video->id]);
-                return;
-            }
-        } catch (\Exception $e) {
-            Log::info('FFmpeg not available, skipping preview generation', ['video_id' => $video->id]);
-            return;
-        }
-
-        $sourcePath = Storage::disk('public')->path($video->source_video_path);
-
-        if (!file_exists($sourcePath)) {
-            Log::warning('Source video not found for preview generation', ['video_id' => $video->id]);
-            return;
-        }
-
-        $previewFilename = 'previews/' . $video->id . '_preview.mp4';
-        $previewFullPath = Storage::disk('public')->path($previewFilename);
-
-        Storage::disk('public')->makeDirectory('previews');
-
-        try {
-            $duration = min($video->preview_duration_seconds, $video->duration_seconds ?: PHP_INT_MAX);
-
-            $process = new Process([
-                $ffmpegBinary,
-                '-i', $sourcePath,
-                '-t', (string) $duration,
-                '-c:v', 'libx264',
-                '-preset', 'fast',
-                '-crf', '28',
-                '-c:a', 'aac',
-                '-b:a', '64k',
-                '-y',
-                $previewFullPath,
-            ]);
-
-            $process->setTimeout(120);
-            $process->run();
-
-            if (!$process->isSuccessful()) {
-                throw new \RuntimeException('Preview generation failed: ' . $process->getErrorOutput());
-            }
-
-            if (!file_exists($previewFullPath) || filesize($previewFullPath) === 0) {
-                throw new \RuntimeException('Preview file was not created or is empty');
-            }
-
-            $actualDuration = $this->getFileDuration($previewFullPath);
-            if ($actualDuration !== null && $actualDuration < 1) {
-                unlink($previewFullPath);
-                throw new \RuntimeException('Preview has invalid duration: ' . $actualDuration . 's');
-            }
-
-            $video->update(['preview_video_path' => $previewFilename]);
-
-            Log::info('Preview generated', [
-                'video_id' => $video->id,
-                'path' => $previewFilename,
-                'duration_seconds' => $duration,
-                'actual_duration' => $actualDuration,
-            ]);
-        } catch (\Exception $e) {
-            if (file_exists($previewFullPath)) {
-                unlink($previewFullPath);
-            }
-            $video->update(['preview_video_path' => null]);
-            Log::warning('Preview generation exception', ['video_id' => $video->id, 'error' => $e->getMessage()]);
-            throw $e;
-        }
-    }
-
     private function getFileDuration(string $path): ?int
     {
         $ffprobeBinary = config('services.ffprobe.path', 'ffprobe');
@@ -219,7 +118,7 @@ class ProcessVideo implements ShouldQueue
                 return (int) round((float) $output['format']['duration']);
             }
         } catch (\Exception $e) {
-            Log::warning('Failed to check preview duration', ['path' => $path, 'error' => $e->getMessage()]);
+            Log::warning('Failed to get video duration', ['path' => $path, 'error' => $e->getMessage()]);
         }
 
         return null;

@@ -123,10 +123,6 @@
         </div>
         <div class="p-6 space-y-4">
             <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-400">پیش‌نمایش رایگان</span>
-                <span class="text-sm {{ $video->is_free_preview ? 'text-emerald-400' : 'text-gray-500' }}">{{ $video->is_free_preview ? 'فعال' : 'غیرفعال' }}</span>
-            </div>
-            <div class="flex items-center justify-between">
                 <span class="text-sm text-gray-400">ترتیب نمایش</span>
                 <span class="text-sm text-white">{{ $video->sort_order }}</span>
             </div>

@@ -116,6 +116,11 @@ class Package extends Model
         return $this->videos();
     }
 
+    public function categories()
+    {
+        return $this->belongsToMany(VideoCategory::class, 'category_package', 'package_id', 'category_id');
+    }
+
     public function manualGrants()
     {
         return $this->hasMany(ManualAccessGrant::class);

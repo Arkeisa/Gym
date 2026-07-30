@@ -134,9 +134,6 @@
                                     <h4 class="font-medium text-white text-sm truncate">{{ $video->title }}</h4>
                                     <div class="flex items-center gap-2 mt-1">
                                         <span class="text-xs text-gray-500">{{ $video->formatted_duration ?? 'مدت نامشخص' }}</span>
-                                        @if($video->is_free_preview)
-                                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-medium">رایگان</span>
-                                        @endif
                                         @if(!$access['canWatch'] && auth()->check())
                                             <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[10px] font-medium">قفل</span>
                                         @endif

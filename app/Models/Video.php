@@ -36,6 +36,7 @@ class Video extends Model
 
     protected $fillable = [
         'tenant_id',
+        'uploader_id',
         'title',
         'slug',
         'short_description',
@@ -46,13 +47,10 @@ class Video extends Model
         'equipment',
         'duration_seconds',
         'thumbnail_path',
-        'preview_video_path',
         'source_video_path',
         'hls_master_path',
         'processing_status',
         'publication_status',
-        'is_free_preview',
-        'preview_duration_seconds',
         'comments_enabled',
         'minimum_completion_percentage',
         'minimum_watch_seconds',
@@ -63,8 +61,7 @@ class Video extends Model
 
     protected $casts = [
         'duration_seconds' => 'integer',
-        'is_free_preview' => 'boolean',
-        'preview_duration_seconds' => 'integer',
+
         'comments_enabled' => 'boolean',
         'minimum_completion_percentage' => 'decimal:2',
         'minimum_watch_seconds' => 'integer',
@@ -120,6 +117,11 @@ class Video extends Model
         return $this->belongsTo(Tenant::class);
     }
 
+    public function uploader()
+    {
+        return $this->belongsTo(User::class, 'uploader_id');
+    }
+
     public function categories()
     {
         return $this->belongsToMany(VideoCategory::class, 'category_video', 'video_id', 'category_id');
@@ -157,11 +159,6 @@ class Video extends Model
             ->orWhere('processing_status', self::PROCESSING_PENDING);
     }
 
-    public function scopeFreePreview(Builder $query): Builder
-    {
-        return $query->where('is_free_preview', true);
-    }
-
     public function scopeForPackage(Builder $query, int $packageId): Builder
     {
         return $query->whereHas('packages', function ($q) use ($packageId) {
@@ -187,5 +184,10 @@ class Video extends Model
     public function getDurationFormattedAttribute(): ?string
     {
         return $this->formatted_duration;
+    }
+
+    public function getTrainerDisplayNameAttribute(): ?string
+    {
+        return $this->uploader?->displayName ?? $this->trainer_name ?? 'مربی باشگاه';
     }
 }

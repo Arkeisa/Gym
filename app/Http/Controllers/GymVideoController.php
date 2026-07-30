@@ -89,7 +89,7 @@ class GymVideoController extends Controller
             // Allow guests to see the show page for locked videos (with purchase CTA)
         }
 
-        $video->load(['categories', 'packages']);
+        $video->load(['categories', 'packages', 'uploader.profile']);
         $resumePosition = auth()->check() ? $this->progressService->getResumePosition(Auth::user(), $video) : null;
 
         $watchHistory = auth()->check() ? Auth::user()->watchHistories()
@@ -103,7 +103,13 @@ class GymVideoController extends Controller
 
         $commentsCount = VideoComment::where('video_id', $video->id)->count();
 
-        return view('gym.videos.show', compact('video', 'resumePosition', 'watchHistory', 'comments', 'commentsCount', 'playback'));
+        $packageEpisodes = $this->loadPackageEpisodes($video);
+        $relatedVideos = $this->loadRelatedVideos($video);
+
+        return view('gym.videos.show', compact(
+            'video', 'resumePosition', 'watchHistory', 'comments', 'commentsCount',
+            'playback', 'packageEpisodes', 'relatedVideos'
+        ));
     }
 
     public function related(Video $video)
@@ -121,16 +127,14 @@ class GymVideoController extends Controller
         if (Auth::check()) {
             $accessiblePackageIds = Auth::user()->accessiblePackageIds();
             if (!empty($accessiblePackageIds)) {
-                $query->where(function ($q) use ($accessiblePackageIds) {
-                    $q->whereHas('packages', function ($pq) use ($accessiblePackageIds) {
-                        $pq->whereIn('packages.id', $accessiblePackageIds);
-                    })->orWhere('is_free_preview', true);
+                $query->whereHas('packages', function ($pq) use ($accessiblePackageIds) {
+                    $pq->whereIn('packages.id', $accessiblePackageIds);
                 });
             } else {
-                $query->where('is_free_preview', true);
+                $query->whereRaw('1=0');
             }
         } else {
-            $query->where('is_free_preview', true);
+            $query->whereRaw('1=0');
         }
 
         $related = $query->with(['categories'])
@@ -152,15 +156,11 @@ class GymVideoController extends Controller
             'package' => ['nullable', 'array'],
             'package.*' => ['integer', 'exists:packages,id'],
             'sort' => ['nullable', 'string', Rule::in(array_keys($this->validSorts))],
-            'free' => ['nullable', 'boolean'],
         ]);
     }
 
     protected function applyAccessScope($query): void
     {
-        if (!Auth::check()) {
-            $query->where('is_free_preview', true);
-        }
     }
 
     protected function applyFilters($query, array $validated): void
@@ -195,11 +195,7 @@ class GymVideoController extends Controller
             });
         }
 
-        if (isset($validated['free']) && $validated['free']) {
-            $query->where('is_free_preview', true);
-        }
     }
-
     protected function getActiveFilters(array $validated): array
     {
         $filters = [];
@@ -259,15 +255,50 @@ class GymVideoController extends Controller
             }
         }
 
-        if (!empty($validated['free'])) {
-            $filters[] = [
-                'key' => 'free',
-                'label' => 'پیش‌نمایش رایگان',
-                'value' => '1',
-            ];
+        return $filters;
+    }
+
+    protected function loadPackageEpisodes(Video $video): \Illuminate\Support\Collection
+    {
+        $packageIds = $video->packages->pluck('id');
+
+        if ($packageIds->isEmpty()) {
+            return collect();
         }
 
-        return $filters;
+        $hasMultiVideoPackage = Package::whereIn('id', $packageIds)
+            ->whereHas('videos', fn ($q) => $q->published()->ready())
+            ->get()
+            ->contains(fn ($p) => $p->videos()->published()->ready()->count() > 1);
+
+        if (!$hasMultiVideoPackage) {
+            return collect();
+        }
+
+        return Video::published()->ready()
+            ->where('id', '!=', $video->id)
+            ->whereHas('packages', fn ($q) => $q->whereIn('packages.id', $packageIds))
+            ->with(['categories', 'packages' => fn ($q) => $q->whereIn('packages.id', $packageIds)])
+            ->get()
+            ->sortBy(fn ($v) => $v->packages->first()?->pivot?->episode_number ?? 999)
+            ->values();
+    }
+
+    protected function loadRelatedVideos(Video $video): \Illuminate\Support\Collection
+    {
+        $categoryIds = $video->categories->pluck('id');
+
+        if ($categoryIds->isEmpty()) {
+            return collect();
+        }
+
+        return Video::published()->ready()
+            ->where('id', '!=', $video->id)
+            ->whereHas('categories', fn ($q) => $q->whereIn('video_categories.id', $categoryIds))
+            ->with('categories')
+            ->inRandomOrder()
+            ->limit(6)
+            ->get();
     }
 
     protected function getAvailablePackages()

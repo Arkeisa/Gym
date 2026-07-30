@@ -147,9 +147,6 @@
             @if(request('duration'))
                 <input type="hidden" name="duration" value="{{ request('duration') }}">
             @endif
-            @if(request('free'))
-                <input type="hidden" name="free" value="1">
-            @endif
         </form>
     </div>
 
@@ -290,23 +287,6 @@
                         </fieldset>
                     @endif
 
-                    {{-- Free Preview --}}
-                    <fieldset class="bg-[#181b22] rounded-xl border border-white/5 p-4">
-                        <legend class="text-xs font-bold text-gray-300 mb-3 flex items-center gap-2 w-full">
-                            <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                            پیش‌نمایش رایگان
-                        </legend>
-                        <label class="flex items-center gap-2.5 cursor-pointer group">
-                            <input type="checkbox"
-                                   name="free"
-                                   value="1"
-                                   {{ request('free') ? 'checked' : '' }}
-                                   class="w-4 h-4 rounded border-white/20 bg-white/5 text-red-500 focus:ring-red-500/30 focus:ring-offset-0 transition-colors"
-                                   onchange="this.closest('form').submit()">
-                            <span class="text-[13px] text-gray-400 group-hover:text-white transition-colors">فقط ویدیوهای رایگان</span>
-                        </label>
-                    </fieldset>
-
                     {{-- Reset --}}
                     @if($hasFilters)
                         <a href="{{ route('videos.index') }}"
@@ -338,7 +318,7 @@
                     @foreach($videos as $index => $video)
                         @php
                             $videoPackageIds = $video->packages->pluck('id')->toArray();
-                            $hasAccess = $video->is_free_preview || !empty(array_intersect($accessiblePackageIds, $videoPackageIds));
+                            $hasAccess = !empty(array_intersect($accessiblePackageIds, $videoPackageIds));
                             $wh = $isLoggedIn ? auth()->user()->watchHistories()->where('video_id', $video->id)->first() : null;
                         @endphp
                         <x-video-card :video="$video" :userAccess="$hasAccess" :watchHistory="$wh" :index="$index" />
@@ -507,13 +487,6 @@
                         </fieldset>
                     @endif
 
-                    <fieldset>
-                        <legend class="text-xs font-bold text-gray-300 mb-2">پیش‌نمایش رایگان</legend>
-                        <label class="flex items-center gap-2.5 cursor-pointer group">
-                            <input type="checkbox" name="free" value="1" {{ request('free') ? 'checked' : '' }} class="w-4 h-4 rounded border-white/20 bg-white/5 text-red-500 focus:ring-red-500/30 focus:ring-offset-0">
-                            <span class="text-sm text-gray-400 group-hover:text-white transition-colors">فقط ویدیوهای رایگان</span>
-                        </label>
-                    </fieldset>
                 </form>
             </div>
 

@@ -19,8 +19,7 @@ class AdminCategoryController extends Controller
     {
         $this->authorize('viewAny', VideoCategory::class);
 
-        $categories = VideoCategory::with('parent', 'children')
-            ->withCount('videos')
+        $categories = VideoCategory::withCount(['videos', 'packages'])
             ->orderBy('sort_order')
             ->get();
 
@@ -31,11 +30,7 @@ class AdminCategoryController extends Controller
     {
         $this->authorize('create', VideoCategory::class);
 
-        $parentCategories = VideoCategory::whereNull('parent_id')
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.categories.create', compact('parentCategories'));
+        return view('admin.categories.create');
     }
 
     public function store(StoreCategoryRequest $request)
@@ -52,7 +47,7 @@ class AdminCategoryController extends Controller
     {
         $this->authorize('view', $category);
 
-        $category->load(['parent', 'children', 'videos']);
+        $category->load(['videos']);
 
         return view('admin.categories.show', compact('category'));
     }
@@ -61,12 +56,7 @@ class AdminCategoryController extends Controller
     {
         $this->authorize('update', $category);
 
-        $parentCategories = VideoCategory::whereNull('parent_id')
-            ->where('id', '!=', $category->id)
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.categories.edit', compact('category', 'parentCategories'));
+        return view('admin.categories.edit', compact('category'));
     }
 
     public function update(UpdateCategoryRequest $request, VideoCategory $category)

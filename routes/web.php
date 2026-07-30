@@ -52,7 +52,6 @@ Route::delete('/videos/{video}/comments/{comment}', [VideoCommentController::cla
 |--------------------------------------------------------------------------
 */
 Route::get('/media/video/{video}/stream', [MediaStreamController::class, 'stream'])->name('media.stream');
-Route::get('/media/video/{video}/preview', [MediaStreamController::class, 'preview'])->name('media.preview');
 
 /*
 |--------------------------------------------------------------------------

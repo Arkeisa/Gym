@@ -19,7 +19,6 @@ class VideoResource extends JsonResource
             'duration_seconds' => $this->duration_seconds,
             'duration_formatted' => $this->duration_formatted,
             'difficulty' => $this->difficulty,
-            'is_free_preview' => $this->is_free_preview,
             'is_featured' => $this->is_featured,
             'is_active' => $this->is_active,
             'is_published' => $this->is_published,

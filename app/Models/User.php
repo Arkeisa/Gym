@@ -33,6 +33,11 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $appends = [
+        'display_name',
+        'profile_photo_url',
+    ];
+
     protected $casts = [
         'email_verified_at' => 'datetime',
         'last_login_at' => 'datetime',

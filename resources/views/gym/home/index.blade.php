@@ -157,7 +157,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($popularVideos as $video)
                 @php
-                    $isFree = $video->is_free_preview || $video->packages->isEmpty();
+                    $isFree = $video->packages->isEmpty();
                     $hasAccess = false;
                     $firstPackageSlug = null;
                     if (auth()->check() && !$isFree) {

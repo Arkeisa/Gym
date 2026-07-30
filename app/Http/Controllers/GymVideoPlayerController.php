@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Package;
 use App\Models\Video;
 use App\Models\VideoComment;
 use App\Services\VideoPlaybackService;
@@ -35,6 +36,8 @@ class GymVideoPlayerController extends Controller
 
         $resumePosition = $user ? $this->progressService->getResumePosition($user, $video) : 0;
 
+        $video->load(['categories', 'packages', 'uploader.profile']);
+
         $comments = VideoComment::where('video_id', $video->id)
             ->with('user')
             ->latest()
@@ -42,22 +45,13 @@ class GymVideoPlayerController extends Controller
 
         $commentsCount = VideoComment::where('video_id', $video->id)->count();
 
-        $relatedVideos = Video::published()->ready()
-            ->where('id', '!=', $video->id)
-            ->where(function ($q) use ($video) {
-                $q->whereHas('packages', fn($q2) => $q2->whereIn('packages.id', $video->packages->pluck('id')))
-                  ->orWhereHas('categories', fn($q2) => $q2->whereIn('video_categories.id', $video->categories->pluck('id')));
-            })
-            ->with(['categories'])
-            ->inRandomOrder()
-            ->limit(8)
-            ->get();
-
-        $video->load(['categories', 'packages']);
+        $packageEpisodes = $this->loadPackageEpisodes($video);
+        $relatedVideos = $this->loadRelatedVideos($video);
 
         $commentsData = $comments->map(function ($comment) {
             $user = $comment->user;
-            $initial = mb_substr($user->name ?? 'ک', 0, 1);
+            $displayName = $user->displayName ?? 'کاربر';
+            $initial = mb_substr($displayName, 0, 1);
             $colors = [
                 'bg-gradient-to-br from-red-400 to-red-600',
                 'bg-gradient-to-br from-blue-400 to-blue-600',
@@ -71,7 +65,8 @@ class GymVideoPlayerController extends Controller
             return [
                 'id' => $comment->id,
                 'body' => $comment->body,
-                'user_name' => $user->name ?? 'کاربر',
+                'user' => $user,
+                'user_name' => $displayName,
                 'user_initial' => $initial,
                 'user_color' => $colors[$colorIndex],
                 'time_ago' => $comment->created_at ? $comment->created_at->diffForHumans() : 'اکنون',
@@ -80,20 +75,62 @@ class GymVideoPlayerController extends Controller
 
         return view('gym.videos.player', compact(
             'video', 'playback', 'resumePosition',
-            'comments', 'commentsData', 'commentsCount', 'relatedVideos'
+            'comments', 'commentsData', 'commentsCount',
+            'packageEpisodes', 'relatedVideos'
         ));
+    }
+
+    protected function loadPackageEpisodes(Video $video): \Illuminate\Support\Collection
+    {
+        $packageIds = $video->packages->pluck('id');
+
+        if ($packageIds->isEmpty()) {
+            return collect();
+        }
+
+        $hasMultiVideoPackage = Package::whereIn('id', $packageIds)
+            ->whereHas('videos', fn ($q) => $q->published()->ready())
+            ->get()
+            ->contains(fn ($p) => $p->videos()->published()->ready()->count() > 1);
+
+        if (!$hasMultiVideoPackage) {
+            return collect();
+        }
+
+        return Video::published()->ready()
+            ->where('id', '!=', $video->id)
+            ->whereHas('packages', fn ($q) => $q->whereIn('packages.id', $packageIds))
+            ->with(['categories', 'packages' => fn ($q) => $q->whereIn('packages.id', $packageIds)])
+            ->get()
+            ->sortBy(fn ($v) => $v->packages->first()?->pivot?->episode_number ?? 999)
+            ->values();
+    }
+
+    protected function loadRelatedVideos(Video $video): \Illuminate\Support\Collection
+    {
+        $categoryIds = $video->categories->pluck('id');
+
+        if ($categoryIds->isEmpty()) {
+            return collect();
+        }
+
+        return Video::published()->ready()
+            ->where('id', '!=', $video->id)
+            ->whereHas('categories', fn ($q) => $q->whereIn('video_categories.id', $categoryIds))
+            ->with('categories')
+            ->inRandomOrder()
+            ->limit(8)
+            ->get();
     }
 
     public function manifest(Video $video)
     {
         $user = Auth::user();
 
-        if (!$this->accessService->canPlay($user, $video)) {
-            abort(403);
-        }
+        $resolution = $this->playbackService->resolve($video, $user);
 
-        if ($video->is_free_preview) {
-            abort(403, 'Free preview videos do not have HLS streaming.');
+        if (!in_array($resolution['mode'], [VideoPlaybackService::MODE_FULL_HLS])) {
+            abort(403);
         }
 
         if (!$video->hls_master_path) {
