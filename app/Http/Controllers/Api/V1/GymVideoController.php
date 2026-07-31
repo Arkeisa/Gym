@@ -38,7 +38,7 @@ class GymVideoController extends Controller
         }
 
         $videos = $query->withCount('watchHistories')
-            ->orderBy('sort_order')
+            ->orderBy('created_at', 'desc')
             ->paginate($request->get('per_page', 12))
             ->withQueryString();
 

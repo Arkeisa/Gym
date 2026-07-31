@@ -82,7 +82,7 @@
                     @endif
                 </div>
                 <div class="text-left">
-                    <p class="text-sm font-bold text-white">{{ number_format($item->price, 0) }} تومان</p>
+                    <p class="text-sm font-bold text-white">{{ formatToman($item->price) }}</p>
                     @if($item->discount_percentage)
                     <p class="text-xs text-emerald-400">تخفیف {{ $item->discount_percentage }}%</p>
                     @endif
@@ -98,24 +98,24 @@
         <div class="space-y-3">
             <div class="flex justify-between text-sm">
                 <span class="text-gray-400">جمع اقلام</span>
-                <span class="text-white">{{ number_format($order->subtotal, 0) }} تومان</span>
+                <span class="text-white">{{ formatToman($order->subtotal) }}</span>
             </div>
             @if($order->discount_amount && $order->discount_amount > 0)
             <div class="flex justify-between text-sm">
                 <span class="text-emerald-400">تخفیف {{ $order->discount_code ? '(' . $order->discount_code . ')' : '' }}</span>
-                <span class="text-emerald-400">-{{ number_format($order->discount_amount, 0) }} تومان</span>
+                <span class="text-emerald-400">-{{ formatToman($order->discount_amount) }}</span>
             </div>
             @endif
             @if($order->delivery_cost && $order->delivery_cost > 0)
             <div class="flex justify-between text-sm">
                 <span class="text-gray-400">هزینه ارسال</span>
-                <span class="text-white">{{ number_format($order->delivery_cost, 0) }} تومان</span>
+                <span class="text-white">{{ formatToman($order->delivery_cost) }}</span>
             </div>
             @endif
             <hr class="border-white/5">
             <div class="flex justify-between">
                 <span class="text-white font-bold">جمع پرداخت شده</span>
-                <span class="text-red-400 font-bold text-lg">{{ number_format($order->final_total, 0) }} تومان</span>
+                <span class="text-red-400 font-bold text-lg">{{ formatToman($order->final_total) }}</span>
             </div>
         </div>
     </div>

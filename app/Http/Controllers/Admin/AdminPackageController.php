@@ -7,8 +7,10 @@ use App\Http\Requests\Admin\StorePackageRequest;
 use App\Http\Requests\Admin\UpdatePackageRequest;
 use App\Models\Package;
 use App\Models\VideoCategory;
+use App\Services\MediaDeletionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AdminPackageController extends Controller
 {
@@ -97,31 +99,41 @@ class AdminPackageController extends Controller
         $oldThumbnail = $package->thumbnail_path;
         $oldBanner = $package->banner_path;
 
-        if ($request->hasFile('thumbnail')) {
-            $data['thumbnail_path'] = $request->file('thumbnail')->store('packages/thumbnails', 'public');
+        DB::beginTransaction();
+        try {
+            if ($request->hasFile('thumbnail')) {
+                $data['thumbnail_path'] = $request->file('thumbnail')->store('packages/thumbnails', 'public');
+            }
+
+            if ($request->hasFile('banner')) {
+                $data['banner_path'] = $request->file('banner')->store('packages/banners', 'public');
+            }
+
+            unset($data['thumbnail'], $data['banner']);
+
+            if (array_key_exists('category_ids', $data)) {
+                $categoryIds = $data['category_ids'] ?? [];
+                unset($data['category_ids']);
+                $package->categories()->sync($categoryIds);
+            } else {
+                unset($data['category_ids']);
+            }
+
+            $package->update($data);
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Package update failed', ['package_id' => $package->id, 'error' => $e->getMessage()]);
+            return back()->withInput()->withErrors(['update' => 'خطا در به‌روزرسانی پکیج.']);
         }
 
-        if ($request->hasFile('banner')) {
-            $data['banner_path'] = $request->file('banner')->store('packages/banners', 'public');
-        }
-
-        unset($data['thumbnail'], $data['banner']);
-
-        if (array_key_exists('category_ids', $data)) {
-            $categoryIds = $data['category_ids'] ?? [];
-            unset($data['category_ids']);
-            $package->categories()->sync($categoryIds);
-        } else {
-            unset($data['category_ids']);
-        }
-
-        $package->update($data);
-
+        $deletionService = app(MediaDeletionService::class);
         if (isset($data['thumbnail_path']) && $oldThumbnail) {
-            Storage::disk('public')->delete($oldThumbnail);
+            $deletionService->deletePublicFile($oldThumbnail);
         }
         if (isset($data['banner_path']) && $oldBanner) {
-            Storage::disk('public')->delete($oldBanner);
+            $deletionService->deletePublicFile($oldBanner);
         }
 
         return redirect()->route('admin.packages.index')
@@ -132,14 +144,11 @@ class AdminPackageController extends Controller
     {
         $this->authorize('delete', $package);
 
-        if ($package->thumbnail_path) {
-            Storage::disk('public')->delete($package->thumbnail_path);
-        }
-        if ($package->banner_path) {
-            Storage::disk('public')->delete($package->banner_path);
-        }
-
+        $package->categories()->detach();
+        $package->videos()->detach();
         $package->delete();
+
+        Log::info('Package deleted', ['admin_id' => auth()->id(), 'package_id' => $package->id]);
 
         return redirect()->route('admin.packages.index')
             ->with('success', 'پکیج با موفقیت حذف شد.');

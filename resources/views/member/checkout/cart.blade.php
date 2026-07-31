@@ -88,7 +88,7 @@
                 <div class="bg-[#181b22] rounded-2xl border border-white/5 p-6">
                     <button type="submit" :disabled="loading"
                         class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                        <span x-show="!loading">پرداخت {{ number_format($subtotal, 0) }} تومان</span>
+                        <span x-show="!loading">پرداخت {{ formatToman($subtotal) }}</span>
                         <span x-show="loading" class="flex items-center gap-2">
                             <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
                             در حال اتصال به درگاه...
@@ -110,7 +110,7 @@
                     @foreach($items as $item)
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-400 truncate flex-1 mr-2">{{ $item['name'] }}</span>
-                            <span class="text-white font-medium flex-shrink-0">{{ number_format($item['price'], 0) }}</span>
+                            <span class="text-white font-medium flex-shrink-0">{{ formatTomanPlain($item['price']) }}</span>
                         </div>
                     @endforeach
                 </div>

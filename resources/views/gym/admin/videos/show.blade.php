@@ -36,6 +36,17 @@
                 <span class="text-sm text-gray-400">وضعیت پردازش:</span>
                 <span class="mr-2 text-sm text-white">{{ $video->processing_status }}</span>
             </div>
+            <div>
+                <span class="text-sm text-gray-400">نوع دسترسی:</span>
+                @if($video->is_free)
+                    <span class="mr-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-500/20 text-emerald-400">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        رایگان
+                    </span>
+                @else
+                    <span class="mr-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-400">پولی</span>
+                @endif
+            </div>
             @if($video->formatted_duration)
             <div>
                 <span class="text-sm text-gray-400">مدت زمان:</span>
@@ -122,10 +133,6 @@
             <h2 class="text-lg font-semibold text-white">تنظیمات</h2>
         </div>
         <div class="p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-400">ترتیب نمایش</span>
-                <span class="text-sm text-white">{{ $video->sort_order }}</span>
-            </div>
         </div>
     </div>
 

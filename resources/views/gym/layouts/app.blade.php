@@ -9,9 +9,14 @@
     <title>@yield('title', 'باشگاه ورزشی')</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">
+    <script>document.documentElement.classList.add('js-enabled');</script>
+    <noscript><style>.js-enabled [data-hero-motion-item] { opacity: 1 !important; }</style></noscript>
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
     <style>
         [x-cloak] { display: none !important; }
+        @media (prefers-reduced-motion: reduce) {
+            [data-hero-motion-item] { opacity: 1 !important; transform: none !important; filter: none !important; }
+        }
         html, body { background: #111214; color: #f3f4f6; }
         a { color: #f3f4f6; text-decoration: none; }
         button { color: inherit; background: transparent; border: none; padding: 0; margin: 0; font: inherit; cursor: pointer; }
@@ -27,7 +32,7 @@
     <nav x-data="publicHeader()" x-init="init()"
          :class="scrolled ? 'is-scrolled' : ''"
          class="site-header fixed top-0 inset-x-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="gym-public-shell">
             <div class="flex items-center justify-between h-16 lg:h-20">
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="flex items-center gap-3">
@@ -158,7 +163,7 @@
 
     {{-- Footer --}}
     <footer class="bg-gray-950 text-gray-300 mt-20 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="gym-public-shell py-16">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                 {{-- Brand --}}
                 <div class="lg:col-span-1">
@@ -240,7 +245,7 @@
 
         {{-- Copyright --}}
         <div class="border-t border-white/5">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="gym-public-shell py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p class="text-sm text-gray-500">
                     © {{ date('Y') }} باشگاه قدرت. تمامی حقوق محفوظ است.
                 </p>
@@ -252,6 +257,7 @@
     </footer>
 
     <script defer src="{{ mix('js/app.js') }}"></script>
+    <script defer src="{{ mix('js/homepage.js') }}"></script>
     <script>document.addEventListener('DOMContentLoaded', function() { if (typeof processFlashMessages === 'function') processFlashMessages(); });</script>
 
     <script>

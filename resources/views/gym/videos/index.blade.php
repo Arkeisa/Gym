@@ -45,13 +45,12 @@
         'longest' => 'طولانی‌ترین',
         'title_az' => 'عنوان (الف-ی)',
         'title_za' => 'عنوان (ی-الف)',
-        'sort_order' => 'ترتیب پیش‌فرض',
+        'newest_first' => 'جدیدترین (پیش‌فرض)',
     ];
     $activeFilterCount = count($activeFilters ?? []);
-    $currentSort = $validated['sort'] ?? 'sort_order';
+    $currentSort = $validated['sort'] ?? 'newest_first';
     $hasFilters = $activeFilterCount > 0;
     $isLoggedIn = auth()->check();
-    $accessiblePackageIds = $isLoggedIn ? auth()->user()->accessiblePackageIds() : [];
 @endphp
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10" x-data="videoLibrary()" x-init="init()">
@@ -317,11 +316,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" role="region" aria-label="نتایج ویدیوها">
                     @foreach($videos as $index => $video)
                         @php
-                            $videoPackageIds = $video->packages->pluck('id')->toArray();
-                            $hasAccess = !empty(array_intersect($accessiblePackageIds, $videoPackageIds));
+                            $cv = $cardData[$video->id] ?? [];
                             $wh = $isLoggedIn ? auth()->user()->watchHistories()->where('video_id', $video->id)->first() : null;
                         @endphp
-                        <x-video-card :video="$video" :userAccess="$hasAccess" :watchHistory="$wh" :index="$index" />
+                        <x-video-card :video="$video" :cardView="$cv" :userAccess="$cv['isAccessible'] ?? false" :watchHistory="$wh" :index="$index" />
                     @endforeach
                 </div>
 
@@ -426,7 +424,7 @@
                         <label class="text-xs font-bold text-gray-300 mb-2 block">مرتب‌سازی</label>
                         <select name="sort" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-gray-300 focus:outline-none focus:border-red-500/50 transition-colors">
                             @foreach($sortLabels as $value => $label)
-                                <option value="{{ $value }}" {{ ($validated['sort'] ?? 'sort_order') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                <option value="{{ $value }}" {{ ($validated['sort'] ?? 'newest_first') === $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -135,7 +135,7 @@
                             {{-- Price & CTA --}}
                             <div class="flex items-center justify-between pt-3 border-t border-white/5">
                                 <div>
-                                    <span class="text-lg font-black text-red-400">{{ number_format($package->price ?? 0) }}</span>
+                                    <span class="text-lg font-black text-red-400">{{ formatTomanPlain($package->price ?? 0) }}</span>
                                     <span class="text-[10px] text-gray-500 mr-0.5">تومان</span>
                                 </div>
                                 <a href="{{ route('packages.show', $package->slug ?? $package->id) }}" class="relative z-20 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-medium hover:bg-red-700 transition-all" onclick="event.stopPropagation();">

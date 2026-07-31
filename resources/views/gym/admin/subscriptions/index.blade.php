@@ -55,7 +55,7 @@
                             </td>
                             <td class="px-6 py-4">
                                 <div class="font-medium text-white">{{ $subscription->package->name ?? 'N/A' }}</div>
-                                <div class="text-xs text-gray-400">${{ number_format($subscription->package->price ?? 0, 2) }}</div>
+                                <div class="text-xs text-gray-400">{{ formatToman($subscription->package->price ?? 0) }}</div>
                             </td>
                             <td class="px-6 py-4">
                                 @php

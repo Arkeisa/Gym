@@ -19,7 +19,6 @@ class VideoFactory extends Factory
             'difficulty' => $this->faker->randomElement(['beginner', 'intermediate', 'advanced']),
             'publication_status' => 'published',
             'processing_status' => 'completed',
-            'sort_order' => 0,
         ];
     }
 }

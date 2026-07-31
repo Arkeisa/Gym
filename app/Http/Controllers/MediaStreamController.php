@@ -18,7 +18,7 @@ class MediaStreamController extends Controller
         $user = Auth::user();
         $resolution = $this->playbackService->resolve($video, $user);
 
-        if (!in_array($resolution['mode'], [VideoPlaybackService::MODE_FULL_HLS, VideoPlaybackService::MODE_FULL_PROGRESSIVE])) {
+        if (!in_array($resolution['mode'], [VideoPlaybackService::MODE_FULL_HLS, VideoPlaybackService::MODE_FULL_PROGRESSIVE, VideoPlaybackService::MODE_FULL_FREE])) {
             abort(403, 'شما به این ویدیو دسترسی ندارید.');
         }
 

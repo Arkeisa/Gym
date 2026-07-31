@@ -137,6 +137,8 @@
             </div>
         </div>
 
+        @include('gym.admin.videos._pricing', ['isFreeDefault' => false, 'priceDefault' => ''])
+
         <div class="rounded-xl bg-gray-800 border border-gray-700">
             <div class="border-b border-gray-700 px-6 py-4">
                 <h2 class="text-lg font-semibold text-white">جزئیات</h2>
@@ -170,19 +172,7 @@
                     @error('equipment') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
                 </div>
 
-                <div>
-                    <label for="sort_order" class="block text-sm font-medium text-gray-300">ترتیب نمایش</label>
-                    <input type="number" name="sort_order" id="sort_order" value="{{ old('sort_order', 0) }}" min="0"
-                        class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none" dir="ltr">
-                    @error('sort_order') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
-                </div>
 
-                <div>
-                    <label for="published_at" class="block text-sm font-medium text-gray-300">تاریخ انتشار</label>
-                    <input type="datetime-local" name="published_at" id="published_at" value="{{ old('published_at') }}"
-                        class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none" dir="ltr">
-                    @error('published_at') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
-                </div>
             </div>
         </div>
 
@@ -219,7 +209,7 @@
                                 class="h-4 w-4 rounded border-gray-600 text-red-600 focus:ring-red-500 bg-gray-700">
                             <div>
                                 <span class="text-sm font-medium text-gray-300">{{ $package->name }}</span>
-                                <span class="ml-2 text-xs text-gray-400">{{ number_format($package->price) }} تومان</span>
+                                <span class="ml-2 text-xs text-gray-400">{{ formatToman($package->price) }}</span>
                             </div>
                         </label>
                     @endforeach

@@ -36,7 +36,7 @@
                         <span class="text-sm font-medium text-white">{{ $order->items->first()->package_name ?? $order->items->first()->title ?? '-' }}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="text-sm font-semibold text-white">{{ number_format($order->final_total, 0) }} تومان</span>
+                        <span class="text-sm font-semibold text-white">{{ formatToman($order->final_total) }}</span>
                     </td>
                     <td class="px-6 py-4">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
@@ -93,7 +93,7 @@
             </div>
             <div class="flex items-center justify-between mt-3">
                 <span class="text-xs text-gray-500">{{ \Morilog\Jalali\Jalalian::fromCarbon($order->created_at)->format('Y/m/d') }}</span>
-                <span class="text-sm font-bold text-white">{{ number_format($order->final_total, 0) }} تومان</span>
+                <span class="text-sm font-bold text-white">{{ formatToman($order->final_total) }}</span>
             </div>
         </a>
         @endforeach

@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\VideoCategory;
+use App\Services\MediaDeletionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AdminCategoryController extends Controller
 {
@@ -73,7 +75,11 @@ class AdminCategoryController extends Controller
     {
         $this->authorize('delete', $category);
 
+        $category->videos()->detach();
+        $category->packages()->detach();
         $category->delete();
+
+        Log::info('Category deleted', ['category_id' => $category->id, 'name' => $category->name]);
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'دسته‌بندی با موفقیت حذف شد.');

@@ -11,6 +11,15 @@ class StoreVideoRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('price')) {
+            $this->merge([
+                'price' => normalizePrice($this->input('price')),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -25,8 +34,8 @@ class StoreVideoRequest extends FormRequest
             'video_file' => 'nullable|file|mimes:mp4,avi,mov,webm|max:' . (config('media.upload_max_bytes') / 1024),
             'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:10240',
             'comments_enabled' => 'nullable|boolean',
-            'published_at' => 'nullable|date',
-            'sort_order' => 'nullable|integer|min:0',
+            'is_free' => 'nullable|boolean',
+            'price' => 'nullable|numeric|min:0|max:9999999999.99',
             'category_ids' => 'nullable|array',
             'category_ids.*' => 'exists:video_categories,id',
             'package_ids' => 'nullable|array',

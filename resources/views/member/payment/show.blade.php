@@ -34,7 +34,7 @@
                         <div class="flex items-center gap-3">
                             <span class="text-gray-400">{{ $item['name'] }}</span>
                         </div>
-                        <span class="text-white font-medium">{{ number_format($item['price'], 0) }} تومان</span>
+                        <span class="text-white font-medium">{{ formatToman($item['price']) }}</span>
                     </div>
                 @endforeach
             </div>
@@ -45,7 +45,7 @@
                 </div>
                 <div class="flex justify-between mt-2">
                     <span class="text-white font-bold">جمع کل</span>
-                    <span class="text-red-400 font-bold text-xl">{{ number_format($subtotal, 0) }} <span class="text-xs font-medium text-gray-500">تومان</span></span>
+                    <span class="text-red-400 font-bold text-xl">{{ formatToman($subtotal) }}</span>
                 </div>
             </div>
         </div>

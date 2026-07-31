@@ -172,7 +172,7 @@
                     {{-- Purchase Card --}}
                     <div class="bg-[#181b22] rounded-2xl border border-white/5 overflow-hidden">
                         <div class="p-8 text-center">
-                            <div class="text-4xl font-black text-white mb-6">{{ number_format($package->price ?? 0) }} <span class="text-lg text-gray-500">تومان</span></div>
+                            <div class="text-4xl font-black text-white mb-6">{{ formatTomanPlain($package->price ?? 0) }} <span class="text-lg text-gray-500">تومان</span></div>
 
                             @auth
                                 @if(auth()->user()->hasAccessToPackage($package->id))

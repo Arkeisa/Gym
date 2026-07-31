@@ -4,11 +4,11 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\Video;
-use App\Services\PackageAccessService;
+use App\Services\VideoPlaybackService;
 
 class VideoPolicy
 {
-    public function __construct(private PackageAccessService $packageAccessService) {}
+    public function __construct(private VideoPlaybackService $playbackService) {}
 
     public function viewAny(User $user): bool
     {
@@ -37,6 +37,8 @@ class VideoPolicy
 
     public function play(User $user, Video $video): bool
     {
-        return $this->packageAccessService->userCanAccess($user, $video);
+        return $this->playbackService->isPlayable(
+            $this->playbackService->resolve($video, $user)
+        );
     }
 }

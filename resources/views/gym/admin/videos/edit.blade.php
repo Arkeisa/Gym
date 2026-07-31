@@ -11,7 +11,7 @@
         <h1 class="text-2xl font-bold text-white">ویرایش ویدیو</h1>
     </div>
 
-    <form action="{{ route('admin.videos.update', $video) }}" method="POST" enctype="multipart/form-data" x-data="videoForm()">
+    <form action="{{ route('admin.videos.update', $video) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -23,14 +23,13 @@
                 <div>
                     <label for="title" class="block text-sm font-medium text-gray-300">عنوان <span class="text-red-500">*</span></label>
                     <input type="text" name="title" id="title" value="{{ old('title', $video->title) }}" required
-                        class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
-                        @input="slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')">
+                        class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
                     @error('title') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="slug" class="block text-sm font-medium text-gray-300">نامک</label>
-                    <input type="text" name="slug" id="slug" x-model="slug" value="{{ old('slug', $video->slug) }}"
+                    <input type="text" name="slug" id="slug" value="{{ old('slug', $video->slug) }}"
                         class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
                     @error('slug') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
                 </div>
@@ -71,12 +70,16 @@
                         <p class="text-xs text-gray-400">تصویر جدیدی انتخاب کنید تا جایگزین شود</p>
                     </div>
                 </div>
-                <div class="mt-4">
+                <div class="mt-4 flex items-center gap-3">
                     <input type="file" name="thumbnail" accept="image/*"
                         class="block w-full text-sm text-gray-400 file:mr-4 file:rounded-lg file:border-0 file:bg-red-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-red-700 hover:file:bg-red-500/20">
-                        <p class="mt-1 text-xs text-gray-400">خالی بگذارید تا کاور فعلی حفظ شود. توصیه: ۱۲۸۰×۷۲۰ پیکسل، حداکثر ۱۰ مگابایت</p>
-                    @error('thumbnail') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
+                    @if($video->thumbnail_path)
+                        <a href="{{ route('admin.videos.destroyCover', $video) }}"
+                           onclick="return confirm('آیا از حذف کاور مطمئن هستید؟')"
+                           class="shrink-0 rounded-lg bg-red-600/20 px-3 py-2 text-xs font-medium text-red-400 hover:bg-red-600/30 transition">حذف کاور</a>
+                    @endif
                 </div>
+                @error('thumbnail') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
             </div>
         </div>
 
@@ -114,6 +117,8 @@
             </div>
         </div>
 
+        @include('gym.admin.videos._pricing', ['isFreeDefault' => $video->is_free, 'priceDefault' => $video->price])
+
         <div class="rounded-xl bg-gray-800 border border-gray-700">
             <div class="border-b border-gray-700 px-6 py-4">
                 <h2 class="text-lg font-semibold text-white">جزئیات</h2>
@@ -143,21 +148,6 @@
                     <input type="text" name="equipment" id="equipment" value="{{ old('equipment', $video->equipment) }}"
                         class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
                     @error('equipment') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label for="sort_order" class="block text-sm font-medium text-gray-300">ترتیب نمایش</label>
-                    <input type="number" name="sort_order" id="sort_order" value="{{ old('sort_order', $video->sort_order) }}" min="0"
-                        class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none" dir="ltr">
-                    @error('sort_order') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label for="published_at" class="block text-sm font-medium text-gray-300">تاریخ انتشار</label>
-                    <input type="datetime-local" name="published_at" id="published_at"
-                        value="{{ old('published_at', $video->published_at ? $video->published_at->format('Y-m-d\TH:i') : '') }}"
-                        class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none" dir="ltr">
-                    @error('published_at') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
                 </div>
             </div>
         </div>
@@ -194,7 +184,7 @@
                                 class="h-4 w-4 rounded border-gray-600 text-red-600 focus:ring-red-500 bg-gray-700">
                             <div>
                                 <span class="text-sm font-medium text-gray-300">{{ $package->name }}</span>
-                                <span class="ml-2 text-xs text-gray-400">{{ number_format($package->price) }} تومان</span>
+                                <span class="ml-2 text-xs text-gray-400">{{ formatToman($package->price) }}</span>
                             </div>
                         </label>
                     @endforeach
@@ -234,20 +224,11 @@
         </div>
         <div class="p-6">
             <p class="text-sm text-gray-400 mb-4">حذف ویدیو غیرقابل بازگشت است. تمام اطلاعات مرتبط شامل تاریخچه تماشا و پیشرفت کاربران نیز حذف خواهد شد.</p>
-            <form action="{{ route('admin.videos.destroy', $video) }}" method="POST" x-data @submit.prevent="if(confirm('آیا از حذف این ویدیو مطمئن هستید؟ این عمل غیرقابل بازگشت است.')) $el.submit()">
+            <form action="{{ route('admin.videos.destroy', $video) }}" method="POST" onsubmit="return confirm('آیا از حذف این ویدیو مطمئن هستید؟ این عمل غیرقابل بازگشت است.')">
                 @csrf @method('DELETE')
                 <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition">حذف ویدیو</button>
             </form>
         </div>
     </div>
 </div>
-
-<script>
-function videoForm() {
-    return {
-        title: '{{ old('title', addslashes($video->title)) }}',
-        slug: '{{ old('slug', addslashes($video->slug)) }}',
-    }
-}
-</script>
 @endsection

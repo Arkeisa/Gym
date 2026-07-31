@@ -1,7 +1,9 @@
-@props(['video', 'userAccess' => false, 'watchHistory' => null, 'index' => 0])
+@props(['video', 'cardView' => [], 'userAccess' => false, 'watchHistory' => null, 'index' => 0])
 
 @php
-    $isAccessible = $userAccess;
+    $cv = $cardView;
+    $saleType = $cv['saleType'] ?? null;
+    $isAccessible = $cv['isAccessible'] ?? $userAccess;
     $watchedPercent = $watchHistory ? (float)($watchHistory->highest_watched_percentage ?? 0) : 0;
     $isCompleted = $watchHistory && $watchHistory->completed_at;
     $difficultyLabels = ['beginner' => 'مبتدی', 'intermediate' => 'متوسط', 'advanced' => 'پیشرفته'];
@@ -11,6 +13,10 @@
         'advanced' => 'bg-red-500/90',
     ];
     $delay = min($index * 50, 400);
+    $isFree = $video->is_free;
+    $isStandalonePaid = $saleType === 'standalone_paid';
+    $isPackageVideo = $saleType === 'package_video';
+    $showBadge = !$isAccessible || $isFree;
 @endphp
 
 <a href="{{ route('videos.show', $video->slug) }}"
@@ -41,7 +47,7 @@
         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 
         {{-- Play Button --}}
-        @if($isAccessible)
+        @if($isFree || $isAccessible)
             <div class="absolute inset-0 flex items-center justify-center">
                 <div class="w-14 h-14 rounded-full bg-red-600/90 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-300 shadow-xl shadow-red-600/30">
                     <svg class="w-6 h-6 text-white mr-[-2px]" fill="currentColor" viewBox="0 0 24 24">
@@ -61,11 +67,28 @@
 
         {{-- Badges --}}
         <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-            @if(!$isAccessible)
-                <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm flex items-center gap-1 border border-white/10">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    قفل شده
+            @if($isFree)
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    رایگان
                 </span>
+            @elseif(!$isAccessible)
+                @if($isStandalonePaid)
+                    <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm flex items-center gap-1 border border-white/10">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        قفل شده
+                    </span>
+                @elseif($isPackageVideo)
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 backdrop-blur-sm text-amber-400 text-[11px] font-bold shadow-sm flex items-center gap-1 border border-amber-500/30">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        داخل پکیج
+                    </span>
+                @else
+                    <span class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold shadow-sm flex items-center gap-1 border border-white/10">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        قفل شده
+                    </span>
+                @endif
             @endif
         </div>
 
@@ -98,6 +121,13 @@
         <h3 class="font-bold text-white text-sm leading-relaxed line-clamp-2 group-hover:text-red-400 transition-colors duration-200">
             {{ $video->title }}
         </h3>
+
+        {{-- Price row for standalone paid videos --}}
+        @if($isStandalonePaid && $cv['formattedPriceFull'] ?? null)
+            <div class="mt-2">
+                <span class="text-sm font-bold text-red-400">{{ $cv['formattedPriceFull'] }}</span>
+            </div>
+        @endif
 
         <div class="mt-auto pt-3 flex items-center flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-gray-500">
             @if($video->categories->count() > 0)

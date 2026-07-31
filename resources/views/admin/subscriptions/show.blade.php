@@ -64,7 +64,7 @@
                     </div>
                     <div>
                         <p class="text-xs font-medium text-gray-400">قیمت پکیج</p>
-                        <p class="mt-1 text-sm font-semibold text-white">{{ number_format($subscription->package->price ?? 0) }} تومان</p>
+                        <p class="mt-1 text-sm font-semibold text-white">{{ formatToman($subscription->package->price ?? 0) }}</p>
                     </div>
                     <div>
                         <p class="text-xs font-medium text-gray-400">تاریخ شروع</p>
@@ -108,7 +108,7 @@
                             @forelse($subscription->payments ?? [] as $payment)
                                 <tr class="hover:bg-gray-700/50">
                                     <td class="px-6 py-3 text-gray-400">{{ $payment->id }}</td>
-                                    <td class="px-6 py-3 font-medium text-white">{{ number_format($payment->amount) }} تومان</td>
+                                    <td class="px-6 py-3 font-medium text-white">{{ formatToman($payment->amount) }}</td>
                                     <td class="px-6 py-3">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold {{ $payment->status === 'completed' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400' }}">
                                             {{ $payment->status === 'completed' ? 'تکمیل شده' : 'در انتظار' }}

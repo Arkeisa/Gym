@@ -447,12 +447,12 @@ class VideoLibraryPageTest extends TestCase
         $this->createFreePreviewVideo([
             'title' => 'Old',
             'slug' => 'old-vid',
-            'published_at' => now()->subDays(10),
+            'created_at' => now()->subDays(10),
         ]);
         $this->createFreePreviewVideo([
             'title' => 'New',
             'slug' => 'new-vid',
-            'published_at' => now(),
+            'created_at' => now(),
         ]);
 
         $response = $this->get(route('videos.index', ['sort' => 'newest']));

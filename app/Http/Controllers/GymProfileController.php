@@ -5,10 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\UserPhoto;
+use App\Services\MediaDeletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class GymProfileController extends Controller
@@ -72,6 +73,7 @@ class GymProfileController extends Controller
             return redirect()->route('member.profile.edit')->with('success', 'پروفایل با موفقیت به‌روزرسانی شد.');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Profile update failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'به‌روزرسانی پروفایل ناموفق بود. لطفاً دوباره تلاش کنید.');
         }
     }
@@ -83,18 +85,17 @@ class GymProfileController extends Controller
         ]);
 
         $user = Auth::user();
+        $oldPath = $user->profile?->profile_photo_path;
 
-        if ($request->hasFile('profile_photo')) {
-            if ($user->profile && $user->profile->profile_photo_path) {
-                Storage::disk('public')->delete($user->profile->profile_photo_path);
-            }
+        $path = $request->file('profile_photo')->store('profile-photos', 'public');
 
-            $path = $request->file('profile_photo')->store('profile-photos', 'public');
+        UserProfile::updateOrCreate(
+            ['user_id' => $user->id],
+            ['profile_photo_path' => $path]
+        );
 
-            UserProfile::updateOrCreate(
-                ['user_id' => $user->id],
-                ['profile_photo_path' => $path]
-            );
+        if ($oldPath) {
+            app(MediaDeletionService::class)->deletePublicFile($oldPath);
         }
 
         if ($request->expectsJson()) {

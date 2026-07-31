@@ -1423,3 +1423,250 @@ select {
         transform: none !important;
     }
 }
+
+/* ============================================
+   PUBLIC SHELL — wider content container
+   ============================================ */
+
+.gym-public-shell {
+    width: 100%;
+    max-width: min(94vw, 1760px);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+    .gym-public-shell {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .gym-public-shell {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+.gym-public-shell-readable {
+    width: 100%;
+    max-width: min(94vw, 1200px);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+    .gym-public-shell-readable {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .gym-public-shell-readable {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+/* ============================================
+   BUBBLE BACKGROUND
+   ============================================ */
+
+.gym-bubble-container {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.gym-bubble-layer {
+    position: absolute;
+    inset: 0;
+    transform: translate(
+        var(--gym-pointer-x, 0px),
+        var(--gym-pointer-y, 0px)
+    );
+}
+
+.gym-bubble {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+    left: calc(var(--gym-bubble-x, 0.5) * 100%);
+    top: calc(var(--gym-bubble-y, 0.5) * 100%);
+    width: var(--gym-bubble-size, 100px);
+    height: var(--gym-bubble-size, 100px);
+    margin-left: calc(var(--gym-bubble-size, 100px) / -2);
+    margin-top: calc(var(--gym-bubble-size, 100px) / -2);
+    background: radial-gradient(
+        circle at 28% 22%,
+        rgba(var(--bubble-r, 220), var(--bubble-g, 38), var(--bubble-b, 38), 1),
+        rgba(var(--bubble-r, 220), var(--bubble-g, 38), var(--bubble-b, 38), 0.35)
+    );
+    mix-blend-mode: hard-light;
+    animation: gym-bubble-float var(--gym-bubble-speed, 20s) ease-in-out infinite alternate;
+    animation-delay: var(--gym-bubble-delay, 0s);
+}
+
+@keyframes gym-bubble-float {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    33% {
+        transform: translate(12px, -18px) scale(1.05);
+    }
+    66% {
+        transform: translate(-10px, 14px) scale(0.97);
+    }
+    100% {
+        transform: translate(8px, -8px) scale(1.02);
+    }
+}
+
+/* Mobile: fewer bubbles visible, slower drift */
+@media (max-width: 768px) {
+    .gym-bubble:nth-child(n+5) {
+        display: none;
+    }
+    .gym-bubble {
+        animation-duration: calc(var(--gym-bubble-speed, 20s) * 1.8);
+        opacity: 0.6;
+    }
+    .gym-bubble-layer {
+        transform: none !important;
+    }
+}
+
+/* Reduced motion: freeze all animation */
+@media (prefers-reduced-motion: reduce) {
+    .gym-bubble {
+        animation: none !important;
+        opacity: 0.15;
+    }
+    .gym-bubble-layer {
+        transform: none !important;
+    }
+}
+
+/* ============================================
+   THREADS BACKGROUND — component base
+   ============================================ */
+
+.gym-threads-background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.gym-threads-background canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.gym-threads-background--fallback {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 20% 35%,
+            rgb(220 38 38 / 0.18),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 78% 62%,
+            rgb(127 29 29 / 0.14),
+            transparent 50%
+        ),
+        #09090b;
+}
+
+/* ============================================
+   HOMEPAGE — full-page fixed background
+   ============================================ */
+
+.gym-homepage {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+}
+
+.gym-homepage__threads {
+    position: fixed !important;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.7;
+    background:
+        radial-gradient(
+            circle at 50% 40%,
+            rgb(127 29 29 / 0.16),
+            transparent 58%
+        ),
+        #09090b;
+}
+
+.gym-homepage__threads canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.gym-homepage__threads.gym-threads-background--fallback {
+    position: fixed !important;
+    background:
+        radial-gradient(
+            circle at 20% 35%,
+            rgb(220 38 38 / 0.18),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 78% 62%,
+            rgb(127 29 29 / 0.14),
+            transparent 50%
+        ),
+        #09090b;
+}
+
+.gym-homepage__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            ellipse 80% 60% at 50% 30%,
+            transparent 0%,
+            rgb(9 9 11 / 0.50) 100%
+        );
+}
+
+.gym-homepage__content {
+    position: relative;
+    z-index: 2;
+}
+
+/* Homepage footer override — the footer is outside .gym-homepage in DOM,
+   so this is handled via @push('styles') in the homepage view using :has() */
+
+/* ============================================
+   HOMEPAGE SCROLL REVEAL — scoped to homepage
+   No opacity:0 or visibility:hidden set here.
+   Motion applies animation keyframes at runtime.
+   ============================================ */

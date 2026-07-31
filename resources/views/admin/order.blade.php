@@ -35,16 +35,16 @@
                         <div class="flex-1 min-w-0">
                             <div class="font-bold text-gray-900 text-sm truncate">{{ $item->title }}</div>
                             <div class="text-xs text-gray-500 mt-0.5">
-                                قیمت واحد: {{ number_format($origPrice) }} تومان × {{ $item->quantity }}
+                                قیمت واحد: {{ formatToman($origPrice) }} × {{ $item->quantity }}
                             </div>
                             @if(!empty($item->discount_percentage) && $item->original_price)
                             <div class="text-xs mt-0.5">
-                                <span class="text-gray-400 line-through">{{ number_format($lineSubtotal) }} تومان</span>
+                                <span class="text-gray-400 line-through">{{ formatToman($lineSubtotal) }}</span>
                                 <span class="text-red-500 mr-1">(تخفیف {{ $item->discount_percentage }}٪)</span>
                             </div>
                             @endif
                             <div class="text-xs font-bold text-red-600 mt-0.5">
-                                جمع ردیف: {{ number_format($lineTotal) }} تومان
+                                جمع ردیف: {{ formatToman($lineTotal) }}
                             </div>
                         </div>
                     </div>
@@ -74,23 +74,23 @@
                     </div>
                     <div class="flex justify-between border-t border-gray-200 pt-2">
                         <span class="text-gray-500">جمع سفارش:</span>
-                        <span class="font-bold text-gray-900">{{ number_format($order->subtotal) }} تومان</span>
+                        <span class="font-bold text-gray-900">{{ formatToman($order->subtotal) }}</span>
                     </div>
                     @if($order->discount_amount > 0)
                     <div class="flex justify-between text-red-600">
                         <span class="font-bold">مبلغ تخفیف:</span>
-                        <span class="font-bold">-{{ number_format($order->discount_amount) }} تومان</span>
+                        <span class="font-bold">-{{ formatToman($order->discount_amount) }}</span>
                     </div>
                     @endif
                     @if($order->delivery_cost > 0)
                     <div class="flex justify-between">
                         <span class="text-gray-500">هزینه ارسال:</span>
-                        <span class="font-bold text-gray-900">{{ number_format($order->delivery_cost) }} تومان</span>
+                        <span class="font-bold text-gray-900">{{ formatToman($order->delivery_cost) }}</span>
                     </div>
                     @endif
                     <div class="flex justify-between border-t border-gray-200 pt-2">
                         <span class="text-gray-500 font-bold">مبلغ نهایی:</span>
-                        <span class="font-extrabold text-red-600 text-base">{{ number_format($order->final_total) }} تومان</span>
+                        <span class="font-extrabold text-red-600 text-base">{{ formatToman($order->final_total) }}</span>
                     </div>
                 </div>
 

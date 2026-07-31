@@ -68,7 +68,7 @@
 
                         {{-- Price + Remove --}}
                         <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                            <span class="text-sm sm:text-base font-bold text-white">{{ number_format($item['price'], 0) }} <span class="text-xs font-medium text-gray-500">تومان</span></span>
+                            <span class="text-sm sm:text-base font-bold text-white">{{ formatToman($item['price']) }}</span>
                             <form method="POST" action="{{ route('member.cart.remove', $item['package_id']) }}" x-ref="removeForm">
                                 @csrf
                                 @method('DELETE')
@@ -108,7 +108,7 @@
                         @foreach($items as $item)
                             <div class="flex justify-between items-center text-sm">
                                 <span class="text-gray-400 truncate flex-1 mr-2">{{ $item['name'] }}</span>
-                                <span class="text-white font-medium flex-shrink-0">{{ number_format($item['price'], 0) }}</span>
+                                <span class="text-white font-medium flex-shrink-0">{{ formatTomanPlain($item['price']) }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -120,7 +120,7 @@
                         </div>
                         <div class="flex justify-between">
                             <span class="text-gray-400 text-sm">جمع کل</span>
-                            <span class="text-white font-bold text-xl">{{ number_format($subtotal, 0) }} <span class="text-xs font-medium text-gray-500">تومان</span></span>
+                            <span class="text-white font-bold text-xl">{{ formatToman($subtotal) }}</span>
                         </div>
                     </div>
 

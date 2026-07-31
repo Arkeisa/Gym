@@ -42,12 +42,21 @@ class PackageAccessService
         return $access->pluck('package_id')->unique()->values()->all();
     }
 
-    public function canAccessVideo(User $user, $video): bool
+    public function canAccessVideo(?User $user, $video): bool
     {
+        if ($video->is_free) return true;
+        if ($user === null) return false;
         $packageIds = $video->packages->pluck('id')->all();
-        if (empty($packageIds)) return true;
+        if (empty($packageIds)) return false;
         $accessible = $this->getAccessiblePackageIds($user);
         return count(array_intersect($packageIds, $accessible)) > 0;
+    }
+
+    public function getVideoAccessStatus($video, ?User $user): string
+    {
+        if ($video->is_free) return 'free';
+        if ($this->canAccessVideo($user, $video)) return 'accessible_paid';
+        return 'locked';
     }
 
     public function getAccessExpiration(User $user, int $packageId): ?Carbon

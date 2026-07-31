@@ -12,6 +12,7 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'package_id',
+        'video_id',
         'title',
         'quantity',
         'price',
@@ -35,5 +36,10 @@ class OrderItem extends Model
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function video()
+    {
+        return $this->belongsTo(Video::class);
     }
 }

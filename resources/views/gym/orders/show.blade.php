@@ -72,18 +72,18 @@
         <div class="space-y-3">
             <div class="flex justify-between text-sm">
                 <span class="text-gray-600">قیمت پکیج</span>
-                <span class="text-gray-900">{{ number_format($order->package->price ?? 0, 2) }}</span>
+                <span class="text-gray-900">{{ formatTomanPlain($order->package->price ?? 0) }}</span>
             </div>
             @if($order->discount_amount && $order->discount_amount > 0)
             <div class="flex justify-between text-sm">
                 <span class="text-green-600">تخفیف ({{ $order->discount_code ?? '' }})</span>
-                <span class="text-green-600">-{{ number_format($order->discount_amount, 2) }}</span>
+                <span class="text-green-600">-{{ formatTomanPlain($order->discount_amount) }}</span>
             </div>
             @endif
             <hr class="border-gray-100">
             <div class="flex justify-between">
                 <span class="text-gray-900 font-bold">جمع پرداخت شده</span>
-                <span class="text-indigo-600 font-bold text-lg">{{ number_format($order->amount, 2) }}</span>
+                <span class="text-indigo-600 font-bold text-lg">{{ formatTomanPlain($order->amount) }}</span>
             </div>
         </div>
     </div>

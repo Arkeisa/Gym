@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreVideoRequest;
 use App\Http\Requests\Admin\UpdateVideoRequest;
+use App\Jobs\ProcessVideo;
 use App\Models\Video;
 use App\Models\VideoCategory;
 use App\Models\Package;
+use App\Services\MediaDeletionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class AdminVideoController extends Controller
 {
@@ -62,16 +65,22 @@ class AdminVideoController extends Controller
 
         $data['uploader_id'] = auth()->id();
 
-        unset($data['video_file'], $data['thumbnail']);
+        unset($data['video_file'], $data['thumbnail'], $data['trainer_name']);
 
-        unset($data['trainer_name']);
+        if (!isset($data['is_free'])) {
+            $data['is_free'] = false;
+        }
+
+        if (!empty($data['is_free'])) {
+            $data['price'] = null;
+        }
 
         $video = Video::create($data);
 
         $video->categories()->sync($request->input('category_ids', []));
         $this->syncPackagesWithEpisode($video, $request);
 
-        \App\Jobs\ProcessVideo::dispatch($video->id);
+        ProcessVideo::dispatch($video->id);
 
         Log::info('Video created', ['admin_id' => auth()->id(), 'video_id' => $video->id, 'title' => $video->title]);
 
@@ -104,82 +113,139 @@ class AdminVideoController extends Controller
     {
         $this->authorize('update', $video);
 
-        Log::info('Video update started', ['admin_id' => auth()->id(), 'video_id' => $video->id]);
-
         $data = $request->validated();
-
         $oldSourcePath = $video->source_video_path;
         $oldThumbnailPath = $video->thumbnail_path;
+        $hasNewVideo = $request->hasFile('video_file');
+        $hasNewCover = $request->hasFile('thumbnail');
 
-        $needsReprocessing = false;
-
+        DB::beginTransaction();
         try {
-            if ($request->hasFile('video_file')) {
+            if ($hasNewVideo) {
                 $data['source_video_path'] = $request->file('video_file')->store('videos', 'public');
-                $needsReprocessing = true;
+                $data['processing_status'] = Video::PROCESSING_PENDING;
+                $data['duration_seconds'] = 0;
+                $data['hls_master_path'] = null;
             }
 
-            if ($request->hasFile('thumbnail')) {
+            if ($hasNewCover) {
                 $data['thumbnail_path'] = $request->file('thumbnail')->store('thumbnails', 'public');
             }
 
             unset($data['video_file'], $data['thumbnail']);
+
+            if (array_key_exists('is_free', $data)) {
+                $isFree = filter_var($data['is_free'], FILTER_VALIDATE_BOOLEAN);
+                $data['is_free'] = $isFree;
+                if ($isFree) {
+                    $data['price'] = null;
+                }
+            } else {
+                unset($data['is_free']);
+            }
+
+            if (!array_key_exists('comments_enabled', $data)) {
+                $data['comments_enabled'] = $video->comments_enabled;
+            }
+
+            unset($data['uploader_id'], $data['created_at']);
 
             $video->update($data);
 
             $video->categories()->sync($request->input('category_ids', []));
             $this->syncPackagesWithEpisode($video, $request);
 
-            if ($needsReprocessing) {
-                if (!in_array($video->processing_status, [Video::PROCESSING_PROCESSING, Video::PROCESSING_COMPLETED])) {
-                    $video->update(['processing_status' => Video::PROCESSING_PENDING]);
-                }
-                \App\Jobs\ProcessVideo::dispatch($video->id);
-            }
-
-            if ($request->hasFile('video_file') && $oldSourcePath) {
-                Storage::disk('public')->delete($oldSourcePath);
-            }
-
-            if ($request->hasFile('thumbnail') && $oldThumbnailPath) {
-                Storage::disk('public')->delete($oldThumbnailPath);
-            }
-
-            Log::info('Video updated', ['admin_id' => auth()->id(), 'video_id' => $video->id, 'needs_reprocessing' => $needsReprocessing]);
-
-            return redirect()->route('admin.videos.index')
-                ->with('success', 'ویدیو با موفقیت به‌روزرسانی شد.');
+            DB::commit();
         } catch (\Exception $e) {
-            if (isset($data['source_video_path']) && $data['source_video_path'] !== $oldSourcePath) {
+            DB::rollBack();
+            if ($hasNewVideo && isset($data['source_video_path']) && $data['source_video_path'] !== $oldSourcePath) {
                 Storage::disk('public')->delete($data['source_video_path']);
             }
-            if (isset($data['thumbnail_path']) && $data['thumbnail_path'] !== $oldThumbnailPath) {
+            if ($hasNewCover && isset($data['thumbnail_path']) && $data['thumbnail_path'] !== $oldThumbnailPath) {
                 Storage::disk('public')->delete($data['thumbnail_path']);
             }
-
             Log::error('Video update failed', ['admin_id' => auth()->id(), 'video_id' => $video->id, 'error' => $e->getMessage()]);
-
             return back()->withInput()->withErrors(['update' => 'خطا در به‌روزرسانی ویدیو. لطفاً دوباره تلاش کنید.']);
         }
+
+        if ($hasNewVideo) {
+            $deletionService = app(MediaDeletionService::class);
+            if ($oldSourcePath) {
+                $deletionService->deletePublicFile($oldSourcePath);
+            }
+            $deletionService->deleteHlsForVideo($video->id);
+            if ($video->hls_master_path && $oldSourcePath) {
+                $deletionService->deleteMediaFile($video->hls_master_path);
+            }
+            ProcessVideo::dispatch($video->id);
+        }
+
+        if ($hasNewCover && $oldThumbnailPath) {
+            app(MediaDeletionService::class)->deletePublicFile($oldThumbnailPath);
+        }
+
+        Log::info('Video updated', ['admin_id' => auth()->id(), 'video_id' => $video->id, 'has_new_video' => $hasNewVideo]);
+
+        return redirect()->route('admin.videos.index')
+            ->with('success', 'ویدیو با موفقیت به‌روزرسانی شد.');
     }
 
     public function destroy(Video $video)
     {
         $this->authorize('delete', $video);
 
-        if ($video->source_video_path) {
-            Storage::disk('public')->delete($video->source_video_path);
-        }
-        if ($video->thumbnail_path) {
-            Storage::disk('public')->delete($video->thumbnail_path);
+        $sourcePath = $video->source_video_path;
+        $thumbnailPath = $video->thumbnail_path;
+        $hlsMasterPath = $video->hls_master_path;
+        $videoId = $video->id;
+
+        DB::beginTransaction();
+        try {
+            $video->orderItems()->update(['video_id' => null]);
+            $video->delete();
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Video deletion failed', ['video_id' => $videoId, 'error' => $e->getMessage()]);
+            return back()->with('error', 'خطا در حذف ویدیو. لطفاً دوباره تلاش کنید.');
         }
 
-        $video->delete();
+        $deletionService = app(MediaDeletionService::class);
+        if ($sourcePath) {
+            $deletionService->deletePublicFile($sourcePath);
+        }
+        if ($thumbnailPath) {
+            $deletionService->deletePublicFile($thumbnailPath);
+        }
+        if ($hlsMasterPath) {
+            $deletionService->deleteMediaFile($hlsMasterPath);
+        }
+        $deletionService->deleteHlsForVideo($videoId);
 
-        Log::info('Video deleted', ['admin_id' => auth()->id(), 'video_id' => $video->id, 'title' => $video->title]);
+        Log::info('Video permanently deleted', ['admin_id' => auth()->id(), 'video_id' => $videoId]);
 
         return redirect()->route('admin.videos.index')
             ->with('success', 'ویدیو با موفقیت حذف شد.');
+    }
+
+    public function destroyCover(Video $video)
+    {
+        $this->authorize('update', $video);
+
+        if (!$video->thumbnail_path) {
+            return back()->with('error', 'این ویدیو کاور ندارد.');
+        }
+
+        $oldPath = $video->thumbnail_path;
+
+        $video->update(['thumbnail_path' => null]);
+
+        app(MediaDeletionService::class)->deletePublicFile($oldPath);
+
+        Log::info('Video cover deleted', ['admin_id' => auth()->id(), 'video_id' => $video->id]);
+
+        return back()->with('success', 'کاور ویدیو با موفقیت حذف شد.');
     }
 
     public function togglePublished(Video $video)
@@ -190,10 +256,7 @@ class AdminVideoController extends Controller
             ? Video::PUBLICATION_DRAFT
             : Video::PUBLICATION_PUBLISHED;
 
-        $video->update([
-            'publication_status' => $newStatus,
-            'published_at' => $newStatus === Video::PUBLICATION_PUBLISHED ? now() : null,
-        ]);
+        $video->update(['publication_status' => $newStatus]);
 
         Log::info('Video publication toggled', ['admin_id' => auth()->id(), 'video_id' => $video->id, 'new_status' => $newStatus]);
 
@@ -233,7 +296,7 @@ class AdminVideoController extends Controller
 
         $video->update(['processing_status' => Video::PROCESSING_PENDING]);
 
-        \App\Jobs\ProcessVideo::dispatch($video->id);
+        ProcessVideo::dispatch($video->id);
 
         return back()->with('success', 'پردازش ویدیو در صف قرار گرفت.');
     }
@@ -248,7 +311,7 @@ class AdminVideoController extends Controller
 
         $video->update(['processing_status' => Video::PROCESSING_PENDING]);
 
-        \App\Jobs\ProcessVideo::dispatch($video->id);
+        ProcessVideo::dispatch($video->id);
 
         Log::info('Video retry processing', ['admin_id' => auth()->id(), 'video_id' => $video->id]);
 
@@ -267,5 +330,4 @@ class AdminVideoController extends Controller
 
         $video->packages()->sync($syncData);
     }
-
 }

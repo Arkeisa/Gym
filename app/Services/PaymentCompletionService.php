@@ -75,21 +75,24 @@ class PaymentCompletionService
             $order->update(['status' => 'paid']);
 
             $purchasedPackageIds = [];
+            $purchasedVideoIds = [];
             $orderItems = $order->items;
 
             foreach ($orderItems as $item) {
-                if (!$item->package_id) {
-                    continue;
+                if ($item->package_id) {
+                    $package = Package::find($item->package_id);
+                    if (!$package) {
+                        continue;
+                    }
+
+                    $this->subscriptionService->activate($user, $package, $order, $payment);
+
+                    $purchasedPackageIds[] = $package->id;
                 }
 
-                $package = Package::find($item->package_id);
-                if (!$package) {
-                    continue;
+                if ($item->video_id) {
+                    $purchasedVideoIds[] = $item->video_id;
                 }
-
-                $this->subscriptionService->activate($user, $package, $order, $payment);
-
-                $purchasedPackageIds[] = $package->id;
             }
 
             foreach ($purchasedPackageIds as $packageId) {

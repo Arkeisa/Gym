@@ -50,7 +50,8 @@
                         <th class="px-6 py-3 font-medium text-gray-400">پردازش</th>
                         <th class="px-6 py-3 font-medium text-gray-400">دسته‌بندی</th>
                         <th class="px-6 py-3 font-medium text-gray-400">تاریخ</th>
-                        <th class="px-6 py-3 text-right font-medium text-gray-400">عملیات</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">رایگان</th>
+                        <th class="px-6 py-3 text-center font-medium text-gray-400">عملیات</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-700">
@@ -109,8 +110,19 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{{ \Morilog\Jalali\Jalalian::fromCarbon($video->created_at)->format('Y/m/d') }}</td>
+                            <td class="px-6 py-4 text-center">
+                                @if($video->is_free)
+                                    <span class="inline-flex items-center justify-center" title="رایگان">
+                                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center justify-center" title="پولی">
+                                        <svg class="w-5 h-5 text-red-400/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </span>
+                                @endif
+                            </td>
                             <td class="js-actions px-6 py-4">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-center gap-2">
                                     <a href="{{ route('admin.videos.edit', $video) }}" class="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700/50 transition">ویرایش</a>
                                     <form action="{{ route('admin.videos.togglePublished', $video) }}" method="POST" class="inline">
                                         @csrf @method('PATCH')
@@ -133,7 +145,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-6 py-12 text-center text-sm text-gray-400">هیچ ویدیویی یافت نشد.</td>
+                            <td colspan="9" class="px-6 py-12 text-center text-sm text-gray-400">هیچ ویدیویی یافت نشد.</td>
                         </tr>
                     @endforelse
                 </tbody>

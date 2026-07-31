@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Package;
 use App\Models\Video;
-use App\Models\VideoComment;
 use App\Services\VideoPlaybackService;
 use App\Services\VideoProgressService;
 use Illuminate\Http\Request;
@@ -26,101 +24,7 @@ class GymVideoPlayerController extends Controller
 
     public function play(Video $video)
     {
-        $user = Auth::user();
-
-        $playback = $this->playbackService->resolve($video, $user);
-
-        if (in_array($playback['mode'], [VideoPlaybackService::MODE_LOCKED])) {
-            abort(403, $playback['message'] ?? 'شما به این ویدیو دسترسی ندارید.');
-        }
-
-        $resumePosition = $user ? $this->progressService->getResumePosition($user, $video) : 0;
-
-        $video->load(['categories', 'packages', 'uploader.profile']);
-
-        $comments = VideoComment::where('video_id', $video->id)
-            ->with('user')
-            ->latest()
-            ->paginate(10);
-
-        $commentsCount = VideoComment::where('video_id', $video->id)->count();
-
-        $packageEpisodes = $this->loadPackageEpisodes($video);
-        $relatedVideos = $this->loadRelatedVideos($video);
-
-        $commentsData = $comments->map(function ($comment) {
-            $user = $comment->user;
-            $displayName = $user->displayName ?? 'کاربر';
-            $initial = mb_substr($displayName, 0, 1);
-            $colors = [
-                'bg-gradient-to-br from-red-400 to-red-600',
-                'bg-gradient-to-br from-blue-400 to-blue-600',
-                'bg-gradient-to-br from-emerald-400 to-emerald-600',
-                'bg-gradient-to-br from-purple-400 to-purple-600',
-                'bg-gradient-to-br from-amber-400 to-amber-600',
-                'bg-gradient-to-br from-cyan-400 to-cyan-600',
-            ];
-            $colorIndex = ($user->id ?? 0) % count($colors);
-
-            return [
-                'id' => $comment->id,
-                'body' => $comment->body,
-                'user' => $user,
-                'user_name' => $displayName,
-                'user_initial' => $initial,
-                'user_color' => $colors[$colorIndex],
-                'time_ago' => $comment->created_at ? $comment->created_at->diffForHumans() : 'اکنون',
-            ];
-        });
-
-        return view('gym.videos.player', compact(
-            'video', 'playback', 'resumePosition',
-            'comments', 'commentsData', 'commentsCount',
-            'packageEpisodes', 'relatedVideos'
-        ));
-    }
-
-    protected function loadPackageEpisodes(Video $video): \Illuminate\Support\Collection
-    {
-        $packageIds = $video->packages->pluck('id');
-
-        if ($packageIds->isEmpty()) {
-            return collect();
-        }
-
-        $hasMultiVideoPackage = Package::whereIn('id', $packageIds)
-            ->whereHas('videos', fn ($q) => $q->published()->ready())
-            ->get()
-            ->contains(fn ($p) => $p->videos()->published()->ready()->count() > 1);
-
-        if (!$hasMultiVideoPackage) {
-            return collect();
-        }
-
-        return Video::published()->ready()
-            ->where('id', '!=', $video->id)
-            ->whereHas('packages', fn ($q) => $q->whereIn('packages.id', $packageIds))
-            ->with(['categories', 'packages' => fn ($q) => $q->whereIn('packages.id', $packageIds)])
-            ->get()
-            ->sortBy(fn ($v) => $v->packages->first()?->pivot?->episode_number ?? 999)
-            ->values();
-    }
-
-    protected function loadRelatedVideos(Video $video): \Illuminate\Support\Collection
-    {
-        $categoryIds = $video->categories->pluck('id');
-
-        if ($categoryIds->isEmpty()) {
-            return collect();
-        }
-
-        return Video::published()->ready()
-            ->where('id', '!=', $video->id)
-            ->whereHas('categories', fn ($q) => $q->whereIn('video_categories.id', $categoryIds))
-            ->with('categories')
-            ->inRandomOrder()
-            ->limit(8)
-            ->get();
+        return redirect()->route('videos.show', $video->slug, 301);
     }
 
     public function manifest(Video $video)
@@ -129,7 +33,7 @@ class GymVideoPlayerController extends Controller
 
         $resolution = $this->playbackService->resolve($video, $user);
 
-        if (!in_array($resolution['mode'], [VideoPlaybackService::MODE_FULL_HLS])) {
+        if (!in_array($resolution['mode'], [VideoPlaybackService::MODE_FULL_HLS, VideoPlaybackService::MODE_FULL_PROGRESSIVE])) {
             abort(403);
         }
 

@@ -62,7 +62,7 @@
                     </div>
                     <div>
                         <p class="text-sm font-medium text-gray-400">درآمد کل</p>
-                        <p class="text-2xl font-bold text-white">{{ number_format($stats['revenue']) }} تومان</p>
+                        <p class="text-2xl font-bold text-white">{{ formatToman($stats['revenue']) }}</p>
                     </div>
                 </div>
             </div>
@@ -138,7 +138,7 @@
                     <div class="flex items-center justify-between px-6 py-3">
                         <div>
                             <p class="text-sm font-medium text-white">#{{ $p->id }}</p>
-                            <p class="text-xs text-gray-400">{{ number_format($p->amount) }} تومان</p>
+                            <p class="text-xs text-gray-400">{{ formatToman($p->amount) }}</p>
                         </div>
                         <p class="text-xs text-gray-500">{{ \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($p->paid_at))->format('Y/m/d H:i') }}</p>
                     </div>

@@ -137,7 +137,7 @@
                             @forelse($user->orders ?? [] as $order)
                                 <tr class="hover:bg-gray-50">
                                     <td class="px-6 py-3 text-gray-500">{{ $order->id }}</td>
-                                    <td class="px-6 py-3 font-medium text-gray-900">{{ number_format($order->amount) }} تومان</td>
+                                    <td class="px-6 py-3 font-medium text-gray-900">{{ formatToman($order->amount) }}</td>
                                     <td class="px-6 py-3">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold {{ $order->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
                                             {{ $order->status === 'completed' ? 'تکمیل شده' : 'در انتظار' }}

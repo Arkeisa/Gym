@@ -58,7 +58,7 @@
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 mt-1">ویژه</span>
                             @endif
                         </div>
-                        <span class="text-2xl font-bold text-red-600">{{ number_format($package->price) }}<span class="text-sm font-medium text-gray-500"> تومان</span></span>
+                        <span class="text-2xl font-bold text-red-600">{{ formatToman($package->price) }}</span>
                     </div>
                     @if($package->description)
                         <p class="mt-3 text-sm text-gray-600 line-clamp-2">{{ $package->description }}</p>

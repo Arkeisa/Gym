@@ -224,8 +224,6 @@ class VideoUploadController extends Controller
             'goal' => 'nullable|string|max:255',
             'equipment' => 'nullable|string|max:255',
             'comments_enabled' => 'nullable|boolean',
-            'published_at' => 'nullable|date',
-            'sort_order' => 'nullable|integer|min:0',
             'category_ids' => 'nullable|array',
             'category_ids.*' => 'exists:video_categories,id',
             'package_ids' => 'nullable|array',
@@ -237,6 +235,15 @@ class VideoUploadController extends Controller
         $videoData['source_video_path'] = $finalFilename;
         $videoData['processing_status'] = Video::PROCESSING_PENDING;
         $videoData['publication_status'] = $videoData['publication_status'] ?? Video::PUBLICATION_DRAFT;
+
+        $videoData['is_free'] = $request->input('is_free') === '1';
+        if ($videoData['is_free']) {
+            $videoData['price'] = null;
+        } else {
+            $videoData['price'] = normalizePrice($request->input('price'));
+        }
+
+        $videoData['uploader_id'] = auth()->id();
 
         $video = Video::create($videoData);
 

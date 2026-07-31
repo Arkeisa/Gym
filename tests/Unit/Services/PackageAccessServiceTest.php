@@ -57,6 +57,28 @@ class PackageAccessServiceTest extends TestCase
         $this->assertTrue($this->service->userHasAccessToPackage($user, $package->id));
     }
 
+    public function test_free_video_grants_access_without_subscription(): void
+    {
+        $user = $this->createUser();
+
+        $package = Package::create([
+            'name' => 'Free Package',
+            'slug' => 'free-package',
+            'price' => 0,
+            'duration_days' => 0,
+        ]);
+
+        $video = \App\Models\Video::create([
+            'title' => 'Free Video',
+            'slug' => 'free-video',
+            'publication_status' => 'published',
+            'duration_seconds' => 300,
+            'is_free' => true,
+        ]);
+
+        $this->assertTrue($this->service->canAccessVideo($user, $video));
+    }
+
     public function test_user_without_subscription_no_access(): void
     {
         $user = $this->createUser();

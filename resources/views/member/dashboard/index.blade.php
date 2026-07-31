@@ -379,7 +379,40 @@
             </div>
             @endif
 
-            {{-- ── D3. Metrics Bento ── --}}
+            {{-- ── D3. Package Progress (if multiple packages) ── --}}
+            @if($activePackages->count() > 0)
+            <div class="apcc-bento-card apcc-bento-card--wide">
+                <div class="apcc-bento-header">
+                    <h2 class="apcc-bento-title">
+                        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        پیشرفت پکیج‌ها
+                    </h2>
+                </div>
+                <div class="apcc-bento-body">
+                    <div class="apcc-pkg-progress-list">
+                        @foreach($activePackages as $pkg)
+                            @php $pp = $packagesProgress[$pkg->id] ?? ['total' => 0, 'completed' => 0, 'percent' => 0]; @endphp
+                            <div class="apcc-pkg-progress-item">
+                                <div class="apcc-pkg-progress-head">
+                                    <h3 class="apcc-pkg-progress-name">{{ $pkg->name }}</h3>
+                                    <span class="apcc-pkg-progress-pct">{{ $pp['percent'] }}%</span>
+                                </div>
+                                <div class="apcc-pkg-progress-bar-wrap">
+                                    <div class="apcc-progress-bar">
+                                        <div class="apcc-progress-fill" style="width: {{ $pp['percent'] }}%"></div>
+                                    </div>
+                                </div>
+                                <div class="apcc-pkg-progress-meta">
+                                    <span>{{ $pp['completed'] }} / {{ $pp['total'] }} ویدیو</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            {{-- ── D4. Metrics Bento ── --}}
             <div class="apcc-bento-card apcc-bento-metrics">
                 <div class="apcc-metric-tile apcc-metric-tile--primary">
                     <div class="apcc-metric-tile-icon apcc-metric-tile-icon--red">
@@ -858,6 +891,15 @@
 .apcc-video-title { font-size: 0.8rem; font-weight: 600; color: #e2e8f0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .apcc-video-progress { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
 .apcc-video-progress-text { font-size: 0.65rem; color: #64748b; font-weight: 600; white-space: nowrap; }
+
+/* Package Progress List */
+.apcc-pkg-progress-list { display: flex; flex-direction: column; gap: 1rem; }
+.apcc-pkg-progress-item { }
+.apcc-pkg-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.375rem; }
+.apcc-pkg-progress-name { font-size: 0.825rem; font-weight: 700; color: #e2e8f0; }
+.apcc-pkg-progress-pct { font-size: 0.75rem; font-weight: 700; color: #22c55e; font-variant-numeric: tabular-nums; }
+.apcc-pkg-progress-bar-wrap { margin-bottom: 0.25rem; }
+.apcc-pkg-progress-meta { font-size: 0.7rem; color: #64748b; font-weight: 500; }
 
 /* Progress Tiles */
 .apcc-progress-tiles {

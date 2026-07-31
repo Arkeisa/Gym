@@ -1,7 +1,7 @@
 {
-    "/js/app.js": "/js/app.js?id=d8d059aa51c07c4f77b0bb6feaa71519",
-    "/js/cart.js": "/js/cart.js?id=fbac574d76d62628e05ee8995d7ef26a",
-    "/js/homepage.js": "/js/homepage.js?id=93b5991dad7988de24950d6c5d18e5ac",
-    "/js/admin-search.js": "/js/admin-search.js?id=ab53cb4e8e7fc0e5a2fa4e9a43f5c713",
-    "/css/app.css": "/css/app.css?id=dc3f622c7631f0f88ab3562d5320ba30"
+    "/js/app.js": "/js/app.js",
+    "/js/cart.js": "/js/cart.js",
+    "/js/homepage.js": "/js/homepage.js",
+    "/js/admin-search.js": "/js/admin-search.js",
+    "/css/app.css": "/css/app.css"
 }

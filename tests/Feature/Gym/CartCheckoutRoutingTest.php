@@ -437,7 +437,7 @@ class CartCheckoutRoutingTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('member.payment.show'));
         $response->assertSee($package->name);
-        $response->assertSee('50,000');
+        $response->assertSee('۵۰٬۰۰۰');
     }
 
     public function test_payment_page_does_not_clear_cart(): void

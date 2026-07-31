@@ -27,11 +27,27 @@ class MemberDashboardService
 
         $activePackageIds = $this->accessService->getAccessiblePackageIds($user);
         $activePackages = collect();
+        $packagesProgress = [];
         if (!empty($activePackageIds)) {
             $activePackages = \App\Models\Package::whereIn('id', $activePackageIds)
                 ->with(['videos' => function ($q) {
                     $q->published()->orderBy('sort_order');
                 }])->get();
+
+            $completedVideoIds = $user->watchHistories()
+                ->whereNotNull('completed_at')
+                ->pluck('video_id')
+                ->toArray();
+
+            foreach ($activePackages as $pkg) {
+                $totalVideos = $pkg->videos->count();
+                $completedVideos = $pkg->videos->filter(fn($v) => in_array($v->id, $completedVideoIds))->count();
+                $packagesProgress[$pkg->id] = [
+                    'total' => $totalVideos,
+                    'completed' => $completedVideos,
+                    'percent' => $totalVideos > 0 ? round(($completedVideos / $totalVideos) * 100) : 0,
+                ];
+            }
         }
 
         $activeSubscription = $user->activeSubscriptions()
@@ -91,6 +107,7 @@ class MemberDashboardService
             'user' => $user,
             'profile' => $profile,
             'activePackages' => $activePackages,
+            'packagesProgress' => $packagesProgress,
             'activeSubscription' => $activeSubscription,
             'continueWatching' => $continueWatching,
             'overduePhotos' => $overduePhotos,

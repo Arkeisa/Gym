@@ -20,7 +20,7 @@
                 </div>
                 <div>
                     <p class="text-sm text-gray-400">کل درآمد</p>
-                    <p class="text-lg font-bold text-white">{{ number_format($totalRevenue) }} تومان</p>
+                    <p class="text-lg font-bold text-white">{{ formatToman($totalRevenue) }}</p>
                 </div>
             </div>
         </div>
@@ -42,7 +42,7 @@
                 </div>
                 <div>
                     <p class="text-sm text-gray-400">میانگین تراکنش</p>
-                    <p class="text-lg font-bold text-white">{{ number_format($averageTransaction) }} تومان</p>
+                    <p class="text-lg font-bold text-white">{{ formatToman($averageTransaction) }}</p>
                 </div>
             </div>
         </div>
@@ -86,7 +86,7 @@
                         <tr class="hover:bg-gray-700/50 transition">
                             <td class="px-6 py-4 text-gray-500">{{ $index + 1 }}</td>
                             <td class="px-6 py-4 text-white font-medium">{{ $item->period ?? $item->date ?? '-' }}</td>
-                            <td class="px-6 py-4 text-white font-semibold">{{ number_format($item->total ?? 0) }} تومان</td>
+                            <td class="px-6 py-4 text-white font-semibold">{{ formatToman($item->total ?? 0) }}</td>
                             <td class="px-6 py-4 text-gray-300">{{ $item->transaction_count ?? 0 }}</td>
                         </tr>
                     @empty

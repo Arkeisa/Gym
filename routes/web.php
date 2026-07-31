@@ -6,6 +6,7 @@ use App\Http\Controllers\GymHomeController;
 use App\Http\Controllers\GymAboutController;
 use App\Http\Controllers\GymPackageController;
 use App\Http\Controllers\GymCheckoutController;
+use App\Http\Controllers\GymVideoCheckoutController;
 use App\Http\Controllers\GymCartController;
 use App\Http\Controllers\GymVideoController;
 use App\Http\Controllers\GymVideoPlayerController;
@@ -130,6 +131,10 @@ Route::middleware([
     Route::post('/checkout/{package}/discount', [GymCheckoutController::class, 'applyDiscount'])->name('checkout.package.discount');
     Route::post('/checkout/{package}', [GymCheckoutController::class, 'processPackage'])->name('checkout.package.process');
 
+    // Single-video checkout
+    Route::get('/checkout/video/{video:slug}', [GymVideoCheckoutController::class, 'show'])->name('checkout.video.show');
+    Route::post('/checkout/video/{video:slug}', [GymVideoCheckoutController::class, 'process'])->name('checkout.video.process');
+
     // Payment pages
     Route::get('/payment', [GymCheckoutController::class, 'showPayment'])->name('payment.show');
     Route::get('/payment/success', [GymCheckoutController::class, 'success'])->name('payment.success');
@@ -196,6 +201,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('videos/processing-status', [AdminVideoController::class, 'processingStatus'])->name('videos.processingStatus');
     Route::resource('videos', AdminVideoController::class);
     Route::patch('videos/{video}/toggle-published', [AdminVideoController::class, 'togglePublished'])->name('videos.togglePublished');
+    Route::delete('videos/{video}/cover', [AdminVideoController::class, 'destroyCover'])->name('videos.destroyCover');
     Route::post('videos/{video}/process', [AdminVideoController::class, 'triggerProcessing'])->name('videos.process');
     Route::post('videos/{video}/retry-processing', [AdminVideoController::class, 'retryProcessing'])->name('videos.retryProcessing');
 

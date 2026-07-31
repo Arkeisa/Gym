@@ -55,14 +55,19 @@ class VideoEpisodeTest extends TestCase
         $this->assertEquals([$video2->id, $video3->id, $video1->id], $ordered);
     }
 
-    public function test_videos_without_episode_number_sorted_by_sort_order(): void
+    public function test_videos_without_episode_number_sorted_by_created_at(): void
     {
         $package = Package::factory()->create();
-        $video1 = Video::factory()->create(['sort_order' => 5, 'publication_status' => 'published']);
-        $video2 = Video::factory()->create(['sort_order' => 1, 'publication_status' => 'published']);
+        $video1 = Video::factory()->create(['publication_status' => 'published']);
+        $video2 = Video::factory()->create(['publication_status' => 'published']);
 
-        $package->videos()->attach($video1->id, ['episode_number' => null, 'sort_order' => 5]);
-        $package->videos()->attach($video2->id, ['episode_number' => null, 'sort_order' => 1]);
+        $video1->created_at = now()->subDay();
+        $video1->save();
+        $video2->created_at = now();
+        $video2->save();
+
+        $package->videos()->attach($video1->id, ['episode_number' => null]);
+        $package->videos()->attach($video2->id, ['episode_number' => null]);
 
         $package->load('videos');
         $ordered = $package->videos->pluck('id')->toArray();
@@ -70,16 +75,16 @@ class VideoEpisodeTest extends TestCase
         $this->assertEquals([$video2->id, $video1->id], $ordered);
     }
 
-    public function test_mixed_episode_and_sort_order_ordering(): void
+    public function test_mixed_episode_and_created_at_ordering(): void
     {
         $package = Package::factory()->create();
         $video1 = Video::factory()->create(['title' => 'Episode 1', 'publication_status' => 'published']);
         $video2 = Video::factory()->create(['title' => 'No Episode', 'publication_status' => 'published']);
         $video3 = Video::factory()->create(['title' => 'Episode 2', 'publication_status' => 'published']);
 
-        $package->videos()->attach($video1->id, ['episode_number' => 1, 'sort_order' => 0]);
-        $package->videos()->attach($video2->id, ['episode_number' => null, 'sort_order' => 5]);
-        $package->videos()->attach($video3->id, ['episode_number' => 2, 'sort_order' => 0]);
+        $package->videos()->attach($video1->id, ['episode_number' => 1]);
+        $package->videos()->attach($video2->id, ['episode_number' => null]);
+        $package->videos()->attach($video3->id, ['episode_number' => 2]);
 
         $package->load('videos');
         $ordered = $package->videos->pluck('id')->toArray();

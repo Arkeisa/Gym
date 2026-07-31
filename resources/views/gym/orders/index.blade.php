@@ -36,7 +36,7 @@
                         <span class="text-sm font-medium text-gray-900">{{ $order->package->name ?? '-' }}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="text-sm font-semibold text-gray-900">{{ number_format($order->amount, 2) }}</span>
+                        <span class="text-sm font-semibold text-gray-900">{{ formatTomanPlain($order->amount) }}</span>
                     </td>
                     <td class="px-6 py-4">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
@@ -81,7 +81,7 @@
             </div>
             <div class="flex items-center justify-between mt-3">
                 <span class="text-xs text-gray-400">{{ $order->created_at->format('M j, Y') }}</span>
-                <span class="text-sm font-bold text-gray-900">{{ number_format($order->amount, 2) }}</span>
+                <span class="text-sm font-bold text-gray-900">{{ formatTomanPlain($order->amount) }}</span>
             </div>
         </a>
         @endforeach

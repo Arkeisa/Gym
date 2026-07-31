@@ -9,6 +9,7 @@ use App\Models\PageContent;
 use App\Models\VideoCategory;
 use App\Models\User;
 use App\Models\Discount;
+use App\Presenters\VideoPresenter;
 use App\Services\CartService;
 use App\Services\PackageAccessService;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class GymHomeController extends Controller
             ->with(['categories', 'packages'])
             ->withCount(['watchHistories as views_count'])
             ->orderByDesc('views_count')
-            ->orderByDesc('published_at')
+            ->orderByDesc('created_at')
             ->limit(6)
             ->get();
 
@@ -40,7 +41,7 @@ class GymHomeController extends Controller
             $fallbackVideos = Video::published()
                 ->when($existingIds->isNotEmpty(), fn($q) => $q->whereNotIn('id', $existingIds))
                 ->with(['categories', 'packages'])
-                ->latest('published_at')
+                ->latest('created_at')
                 ->limit($fillCount)
                 ->get();
             $popularVideos = $popularVideos->concat($fallbackVideos);
@@ -65,6 +66,11 @@ class GymHomeController extends Controller
             $accessiblePackageIds = auth()->user()->accessiblePackageIds();
         }
 
+        $presenter = app(VideoPresenter::class);
+        $popularVideoAccess = $popularVideos->mapWithKeys(
+            fn ($v) => [$v->id => $presenter->forCard($v, auth()->user())]
+        );
+
         return view('gym.home.index', compact(
             'featuredPackages',
             'popularVideos',
@@ -74,6 +80,7 @@ class GymHomeController extends Controller
             'cartCount',
             'cartPackageIds',
             'accessiblePackageIds',
+            'popularVideoAccess',
         ));
     }
 }

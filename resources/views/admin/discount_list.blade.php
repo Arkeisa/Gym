@@ -39,7 +39,7 @@
                         <td class="px-6 py-4 text-sm text-gray-600 max-w-[200px] truncate">{{ $discount->description ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $discount->start_date->format('Y/m/d') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $discount->end_date->format('Y/m/d') }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-600">{{ $discount->min_order_amount ? number_format($discount->min_order_amount) . ' تومان' : '-' }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ $discount->min_order_amount ? formatToman($discount->min_order_amount) : '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $discount->used_count }}{{ $discount->max_uses ? '/' . $discount->max_uses : '' }}</td>
                         <td class="px-6 py-4">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold

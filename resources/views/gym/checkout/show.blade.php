@@ -69,7 +69,7 @@
                                 <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                                 <div>
                                     <p class="text-sm font-semibold text-gray-900">مانده کیف پول</p>
-                                    <p class="text-xs text-gray-500">مانده: {{ number_format($walletBalance ?? 0, 2) }}</p>
+                                    <p class="text-xs text-gray-500">مانده: {{ formatTomanPlain($walletBalance ?? 0) }}</p>
                                 </div>
                             </div>
                         </label>
@@ -134,12 +134,12 @@
                     <hr class="border-gray-100">
                     <div class="flex justify-between text-sm">
                         <span class="text-gray-600">قیمت پکیج</span>
-                        <span class="text-gray-900 font-medium" x-text="'{{ number_format($package->price, 2) }}'"></span>
+                        <span class="text-gray-900 font-medium" x-text="'{{ formatTomanPlain($package->price) }}'"></span>
                     </div>
                     <template x-if="discountAmount > 0">
                         <div class="flex justify-between text-sm">
                             <span class="text-green-600">تخفیف</span>
-                            <span class="text-green-600 font-medium" x-text="'-' + discountAmount.toFixed(2)"></span>
+                            <span class="text-green-600 font-medium" x-text="'-' + discountAmount.toLocaleString('en-US')"></span>
                         </div>
                     </template>
                     <hr class="border-gray-100">

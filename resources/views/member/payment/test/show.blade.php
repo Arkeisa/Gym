@@ -63,7 +63,7 @@
                     <div class="flex items-center gap-3">
                         <span class="text-gray-400">{{ $item->package_name ?: $item->title }}</span>
                     </div>
-                    <span class="text-white font-medium">{{ number_format((float)$item->original_price, 0) }} تومان</span>
+                    <span class="text-white font-medium">{{ formatToman($item->original_price) }}</span>
                 </div>
             @endforeach
         </div>
@@ -76,12 +76,12 @@
             @if((float)$order->discount_amount > 0)
             <div class="flex justify-between text-sm">
                 <span class="text-emerald-400">تخفیف</span>
-                <span class="text-emerald-400 font-medium">-{{ number_format((float)$order->discount_amount, 0) }} تومان</span>
+                <span class="text-emerald-400 font-medium">-{{ formatToman($order->discount_amount) }}</span>
             </div>
             @endif
             <div class="flex justify-between mt-2 pt-2 border-t border-white/5">
                 <span class="text-white font-bold">جمع کل</span>
-                <span class="text-red-400 font-bold text-xl">{{ number_format((float)$order->final_total, 0) }} <span class="text-xs font-medium text-gray-500">تومان</span></span>
+                <span class="text-red-400 font-bold text-xl">{{ formatToman($order->final_total) }}</span>
             </div>
         </div>
     </div>

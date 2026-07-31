@@ -104,10 +104,10 @@ class Package extends Model
     public function videos()
     {
         return $this->belongsToMany(Video::class, 'package_video', 'package_id', 'video_id')
-            ->withPivot(['episode_number', 'sort_order', 'is_featured', 'available_from', 'available_until'])
+            ->withPivot(['episode_number', 'is_featured', 'available_from', 'available_until'])
             ->orderByRaw('CASE WHEN package_video.episode_number IS NULL THEN 1 ELSE 0 END')
             ->orderBy('package_video.episode_number')
-            ->orderBy('package_video.sort_order')
+            ->orderBy('videos.created_at', 'desc')
             ->orderBy('videos.id');
     }
 

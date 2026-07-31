@@ -59,7 +59,7 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="font-semibold text-white">{{ number_format($package->price) }} تومان</span>
+                                <span class="font-semibold text-white">{{ formatToman($package->price) }}</span>
                             </td>
                             <td class="px-6 py-4 text-gray-300">{{ $package->duration_days ? $package->duration_days . ' روز' : '---' }}</td>
                             <td class="px-6 py-4">

@@ -23,7 +23,7 @@
                 </div>
                 <div>
                     <span class="text-gray-500">مبلغ پرداخت شده</span>
-                    <p class="text-emerald-400 font-bold mt-0.5">{{ number_format((float)$order->final_total, 0) }} تومان</p>
+                    <p class="text-emerald-400 font-bold mt-0.5">{{ formatToman($order->final_total) }}</p>
                 </div>
                 @if($order->payments()->exists())
                 @php $paidPayment = $order->payments()->where('status', 'paid')->latest()->first(); @endphp

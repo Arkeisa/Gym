@@ -54,8 +54,8 @@ class Video extends Model
         'comments_enabled',
         'minimum_completion_percentage',
         'minimum_watch_seconds',
-        'published_at',
-        'sort_order',
+        'is_free',
+        'price',
         'metadata',
     ];
 
@@ -63,9 +63,10 @@ class Video extends Model
         'duration_seconds' => 'integer',
 
         'comments_enabled' => 'boolean',
+        'is_free' => 'boolean',
+        'price' => 'decimal:2',
         'minimum_completion_percentage' => 'decimal:2',
         'minimum_watch_seconds' => 'integer',
-        'published_at' => 'datetime',
         'metadata' => 'array',
     ];
 
@@ -130,7 +131,7 @@ class Video extends Model
     public function packages()
     {
         return $this->belongsToMany(Package::class, 'package_video', 'video_id', 'package_id')
-            ->withPivot(['episode_number', 'sort_order', 'is_featured', 'available_from', 'available_until']);
+            ->withPivot(['episode_number', 'is_featured', 'available_from', 'available_until']);
     }
 
     public function watchHistories()
@@ -146,6 +147,11 @@ class Video extends Model
     public function comments()
     {
         return $this->hasMany(VideoComment::class)->latest();
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
     }
 
     public function scopePublished(Builder $query): Builder

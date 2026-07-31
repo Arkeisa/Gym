@@ -6,6 +6,8 @@ use App\Models\Video;
 use App\Models\VideoCategory;
 use App\Models\VideoComment;
 use App\Models\Package;
+use App\Presenters\VideoPresenter;
+use App\Services\PackageAccessService;
 use App\Services\VideoPlaybackService;
 use App\Services\VideoProgressService;
 use Illuminate\Http\Request;
@@ -18,13 +20,13 @@ class GymVideoController extends Controller
     protected VideoPlaybackService $playbackService;
 
     protected array $validSorts = [
-        'newest' => ['column' => 'published_at', 'direction' => 'desc'],
-        'oldest' => ['column' => 'published_at', 'direction' => 'asc'],
+        'newest' => ['column' => 'created_at', 'direction' => 'desc'],
+        'oldest' => ['column' => 'created_at', 'direction' => 'asc'],
         'shortest' => ['column' => 'duration_seconds', 'direction' => 'asc'],
         'longest' => ['column' => 'duration_seconds', 'direction' => 'desc'],
         'title_az' => ['column' => 'title', 'direction' => 'asc'],
         'title_za' => ['column' => 'title', 'direction' => 'desc'],
-        'sort_order' => ['column' => 'sort_order', 'direction' => 'asc'],
+        'newest_first' => ['column' => 'created_at', 'direction' => 'desc'],
     ];
 
     protected array $validDurations = [
@@ -52,11 +54,17 @@ class GymVideoController extends Controller
 
         $this->applyFilters($query, $validated);
 
-        $sort = $validated['sort'] ?? 'sort_order';
-        $sortConfig = $this->validSorts[$sort] ?? $this->validSorts['sort_order'];
+        $sort = $validated['sort'] ?? 'newest_first';
+        $sortConfig = $this->validSorts[$sort] ?? $this->validSorts['newest_first'];
         $query->orderBy($sortConfig['column'], $sortConfig['direction']);
 
         $videos = $query->paginate(12)->withQueryString();
+
+        $user = Auth::user();
+        $presenter = app(VideoPresenter::class);
+        $cardData = $videos->mapWithKeys(
+            fn ($v) => [$v->id => $presenter->forCard($v, $user)]
+        );
 
         $categories = VideoCategory::where('is_active', true)
             ->withCount(['videos' => function ($q) {
@@ -77,22 +85,20 @@ class GymVideoController extends Controller
             'packages',
             'activeFilters',
             'validated',
-            'totalPublished'
+            'totalPublished',
+            'cardData'
         ));
     }
 
     public function show(Video $video)
     {
-        $playback = $this->playbackService->resolve($video, Auth::user());
-
-        if ($playback['mode'] === VideoPlaybackService::MODE_LOCKED && !Auth::check()) {
-            // Allow guests to see the show page for locked videos (with purchase CTA)
-        }
+        $user = Auth::user();
+        $playback = $this->playbackService->resolve($video, $user);
 
         $video->load(['categories', 'packages', 'uploader.profile']);
-        $resumePosition = auth()->check() ? $this->progressService->getResumePosition(Auth::user(), $video) : null;
+        $resumePosition = auth()->check() ? $this->progressService->getResumePosition($user, $video) : null;
 
-        $watchHistory = auth()->check() ? Auth::user()->watchHistories()
+        $watchHistory = auth()->check() ? $user->watchHistories()
             ->where('video_id', $video->id)
             ->first() : null;
 
@@ -106,9 +112,19 @@ class GymVideoController extends Controller
         $packageEpisodes = $this->loadPackageEpisodes($video);
         $relatedVideos = $this->loadRelatedVideos($video);
 
+        $isPlayable = $this->playbackService->isPlayable($playback);
+
+        $presenter = app(VideoPresenter::class);
+        $saleInfo = $presenter->forDetail($video, $user);
+
+        $packageAccessService = app(PackageAccessService::class);
+        $episodeAccess = $packageEpisodes->mapWithKeys(fn ($e) => [$e->id => $packageAccessService->getVideoAccessStatus($e, $user)]);
+        $relatedAccess = $relatedVideos->mapWithKeys(fn ($r) => [$r->id => $packageAccessService->getVideoAccessStatus($r, $user)]);
+
         return view('gym.videos.show', compact(
             'video', 'resumePosition', 'watchHistory', 'comments', 'commentsCount',
-            'playback', 'packageEpisodes', 'relatedVideos'
+            'playback', 'packageEpisodes', 'relatedVideos', 'isPlayable',
+            'episodeAccess', 'relatedAccess', 'saleInfo'
         ));
     }
 
@@ -279,9 +295,8 @@ class GymVideoController extends Controller
             ->where('id', '!=', $video->id)
             ->whereHas('packages', fn ($q) => $q->whereIn('packages.id', $packageIds))
             ->with(['categories', 'packages' => fn ($q) => $q->whereIn('packages.id', $packageIds)])
-            ->get()
-            ->sortBy(fn ($v) => $v->packages->first()?->pivot?->episode_number ?? 999)
-            ->values();
+            ->orderBy('created_at', 'desc')
+            ->get();
     }
 
     protected function loadRelatedVideos(Video $video): \Illuminate\Support\Collection
@@ -292,11 +307,16 @@ class GymVideoController extends Controller
             return collect();
         }
 
-        return Video::published()->ready()
+        $query = Video::published()->ready()
             ->where('id', '!=', $video->id)
             ->whereHas('categories', fn ($q) => $q->whereIn('video_categories.id', $categoryIds))
-            ->with('categories')
-            ->inRandomOrder()
+            ->with('categories');
+
+        $video->packages->pluck('id')->filter()->each(function ($pid) use ($query) {
+            $query->orWhereHas('packages', fn ($q) => $q->where('packages.id', $pid));
+        });
+
+        return $query->inRandomOrder()
             ->limit(6)
             ->get();
     }

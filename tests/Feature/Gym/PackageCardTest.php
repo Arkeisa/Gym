@@ -172,7 +172,7 @@ class PackageCardTest extends TestCase
 
         $response = $this->get(route('packages.index'));
         $response->assertStatus(200);
-        $response->assertSee('250,000');
+        $response->assertSee('۲۵۰٬۰۰۰');
         $response->assertSee('45');
         $response->assertSee('روز');
     }

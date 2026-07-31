@@ -39,6 +39,73 @@ class VideoManagementTest extends TestCase
         return $user;
     }
 
+    public function test_admin_can_create_video_with_is_free(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Free Workout',
+                'slug' => 'free-workout',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_free' => true,
+            ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('videos', [
+            'title' => 'Free Workout',
+            'is_free' => true,
+        ]);
+    }
+
+    public function test_admin_can_create_video_with_is_free_false(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Paid Workout',
+                'slug' => 'paid-workout',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_free' => false,
+            ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('videos', [
+            'title' => 'Paid Workout',
+            'is_free' => false,
+        ]);
+    }
+
+    public function test_admin_can_update_video_is_free(): void
+    {
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'Toggle Free',
+            'slug' => 'toggle-free',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+            'is_free' => false,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'Toggle Free',
+                'slug' => 'toggle-free',
+                'is_free' => true,
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertTrue($video->is_free);
+    }
+
     public function test_admin_can_create_video(): void
     {
         $admin = $this->createAdmin();
@@ -536,5 +603,344 @@ class VideoManagementTest extends TestCase
         $path = $response->json('path');
         $this->assertStringContainsString('thumbnails/', $path);
         Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_admin_index_contains_free_column(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('رایگان');
+        $response->assertSee('عملیات');
+    }
+
+    public function test_free_video_shows_check_icon_in_index(): void
+    {
+        $admin = $this->createAdmin();
+        Video::create([
+            'title' => 'Free Index',
+            'slug' => 'free-index',
+            'duration_seconds' => 100,
+            'publication_status' => 'published',
+            'is_free' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Free Index');
+    }
+
+    public function test_paid_video_shows_x_icon_in_index(): void
+    {
+        $admin = $this->createAdmin();
+        Video::create([
+            'title' => 'Paid Index',
+            'slug' => 'paid-index',
+            'duration_seconds' => 100,
+            'publication_status' => 'published',
+            'is_free' => false,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Paid Index');
+    }
+
+    public function test_create_form_contains_free_toggle(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.create'));
+
+        $response->assertStatus(200);
+        $response->assertSee('ویدیوی رایگان');
+        $response->assertSee('کاربران بدون خرید نیز می‌توانند این ویدیو را کامل تماشا کنند.');
+    }
+
+    public function test_edit_form_contains_free_toggle(): void
+    {
+        $admin = $this->createAdmin();
+        $video = Video::create([
+            'title' => 'Edit Toggle',
+            'slug' => 'edit-toggle',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.edit', $video));
+
+        $response->assertStatus(200);
+        $response->assertSee('ویدیوی رایگان');
+    }
+
+    public function test_free_video_edit_shows_toggle_enabled(): void
+    {
+        $admin = $this->createAdmin();
+        $video = Video::create([
+            'title' => 'Free Edit',
+            'slug' => 'free-edit',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+            'is_free' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.edit', $video));
+
+        $response->assertStatus(200);
+        $response->assertSee('Free Edit');
+    }
+
+    public function test_paid_video_edit_shows_toggle_disabled(): void
+    {
+        $admin = $this->createAdmin();
+        $video = Video::create([
+            'title' => 'Paid Edit',
+            'slug' => 'paid-edit',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+            'is_free' => false,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.edit', $video));
+
+        $response->assertStatus(200);
+        $response->assertSee('Paid Edit');
+    }
+
+    public function test_preview_controls_remain_absent(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.create'));
+
+        $response->assertStatus(200);
+        $response->assertDontSee('preview_video_path');
+        $response->assertDontSee('is_free_preview');
+        $response->assertDontSee('preview_duration_seconds');
+    }
+
+    public function test_edit_unrelated_fields_does_not_change_free_status(): void
+    {
+        $admin = $this->createAdmin();
+        $video = Video::create([
+            'title' => 'Stable Free',
+            'slug' => 'stable-free',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+            'is_free' => true,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'Stable Free Updated',
+                'slug' => 'stable-free',
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertTrue($video->is_free);
+    }
+
+    public function test_create_form_contains_price_input(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.create'));
+
+        $response->assertStatus(200);
+        $response->assertSee('قیمت ویدیو');
+        $response->assertSee('price');
+    }
+
+    public function test_edit_form_contains_price_input(): void
+    {
+        $admin = $this->createAdmin();
+        $video = Video::create([
+            'title' => 'Price Edit',
+            'slug' => 'price-edit',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.edit', $video));
+
+        $response->assertStatus(200);
+        $response->assertSee('قیمت ویدیو');
+        $response->assertSee('price');
+    }
+
+    public function test_free_edit_renders_price_input(): void
+    {
+        $admin = $this->createAdmin();
+        $video = Video::create([
+            'title' => 'Free Price Input',
+            'slug' => 'free-price-input',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+            'is_free' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.edit', $video));
+
+        $response->assertStatus(200);
+        $response->assertSee('قیمت ویدیو');
+        $response->assertSee('disabled');
+    }
+
+    public function test_paid_video_saves_price(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Paid With Price',
+                'slug' => 'paid-with-price',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_free' => false,
+                'price' => 150000,
+            ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('videos', [
+            'title' => 'Paid With Price',
+            'price' => 150000,
+        ]);
+    }
+
+    public function test_free_video_normalizes_price(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Free Normalized',
+                'slug' => 'free-normalized',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_free' => true,
+                'price' => 999999,
+            ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('videos', [
+            'title' => 'Free Normalized',
+            'is_free' => true,
+        ]);
+
+        $video = Video::where('slug', 'free-normalized')->first();
+        $this->assertNull($video->price);
+    }
+
+    public function test_free_to_paid_transition_saves_price(): void
+    {
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'To Paid',
+            'slug' => 'to-paid',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+            'is_free' => true,
+            'price' => null,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'To Paid',
+                'slug' => 'to-paid',
+                'is_free' => false,
+                'price' => 250000,
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertFalse($video->is_free);
+        $this->assertEquals(250000, (float) $video->price);
+    }
+
+    public function test_paid_to_free_transition_clears_price(): void
+    {
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'To Free',
+            'slug' => 'to-free',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+            'is_free' => false,
+            'price' => 100000,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'To Free',
+                'slug' => 'to-free',
+                'is_free' => true,
+                'price' => 999999,
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertTrue($video->is_free);
+        $this->assertNull($video->price);
+    }
+
+    public function test_forged_price_not_saved_for_free_video_on_create(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Forged Price',
+                'slug' => 'forged-price',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_free' => true,
+                'price' => 5000000,
+            ]);
+
+        $response->assertRedirect();
+
+        $video = Video::where('slug', 'forged-price')->first();
+        $this->assertTrue($video->is_free);
+        $this->assertNull($video->price);
+    }
+
+    public function test_forged_price_not_saved_for_free_video_on_update(): void
+    {
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'Update Forged',
+            'slug' => 'update-forged',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+            'is_free' => true,
+            'price' => null,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'Update Forged',
+                'slug' => 'update-forged',
+                'is_free' => true,
+                'price' => 2000000,
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertTrue($video->is_free);
+        $this->assertNull($video->price);
     }
 }

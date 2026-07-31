@@ -44,6 +44,7 @@ class VideoCommentTest extends TestCase
             'processing_status' => 'completed',
             'duration_seconds' => 300,
             'comments_enabled' => true,
+            'is_free' => true,
         ]);
     }
 

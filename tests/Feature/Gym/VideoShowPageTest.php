@@ -38,6 +38,27 @@ class VideoShowPageTest extends TestCase
         ]);
     }
 
+    private function createFreeVideo(): Video
+    {
+        $fullPath = public_path('uploads/videos/free-test.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        return Video::create([
+            'title' => 'Free Public Video',
+            'slug' => 'free-public-video',
+            'short_description' => 'A free video for everyone',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => true,
+            'source_video_path' => 'videos/free-test.mp4',
+        ]);
+    }
+
     private function createPaidVideo(): Video
     {
         $package = Package::create([
@@ -55,7 +76,15 @@ class VideoShowPageTest extends TestCase
             'publication_status' => 'published',
             'processing_status' => 'completed',
             'duration_seconds' => 600,
+            'source_video_path' => 'videos/test.mp4',
         ]);
+
+        $fullPath = public_path('uploads/videos/test.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
 
         $video->packages()->attach($package->id);
 
@@ -79,7 +108,7 @@ class VideoShowPageTest extends TestCase
         $response = $this->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertSee('برای تماشا باید اشتراک پکیج مربوطه را داشته باشید');
+        $response->assertSee('برای تماشای این ویدیو باید به پکیج مربوطه دسترسی داشته باشید');
         $response->assertSee(route('packages.show', $video->packages->first()->slug));
         $response->assertDontSee(route('member.videos.play', $video->slug));
         $response->assertDontSee(route('media.stream', $video));
@@ -93,7 +122,7 @@ class VideoShowPageTest extends TestCase
         $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertSee('برای تماشا باید اشتراک پکیج مربوطه را داشته باشید');
+        $response->assertSee('برای تماشای این ویدیو باید به پکیج مربوطه دسترسی داشته باشید');
         $response->assertSee(route('packages.show', $video->packages->first()->slug));
         $response->assertDontSee(route('member.videos.play', $video->slug));
         $response->assertDontSee(route('media.stream', $video));
@@ -170,7 +199,7 @@ class VideoShowPageTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)->get(route('member.videos.play', $video->slug));
-        $response->assertStatus(200);
+        $response->assertRedirect(route('videos.show', $video->slug));
     }
 
     public function test_non_entitled_user_play_route_returns_403(): void
@@ -179,7 +208,7 @@ class VideoShowPageTest extends TestCase
         $video = $this->createPaidVideo();
 
         $response = $this->actingAs($user)->get(route('member.videos.play', $video->slug));
-        $response->assertStatus(403);
+        $response->assertRedirect(route('videos.show', $video->slug));
     }
 
     public function test_guest_cannot_access_play_route(): void
@@ -209,5 +238,376 @@ class VideoShowPageTest extends TestCase
         $response->assertStatus(403);
     }
 
+    public function test_guest_can_view_free_video_page(): void
+    {
+        $video = $this->createFreeVideo();
 
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee($video->title);
+        $response->assertSee('رایگان');
+    }
+
+    public function test_free_video_does_not_show_lock_for_guest(): void
+    {
+        $video = $this->createFreeVideo();
+
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertDontSee('برای تماشای این ویدیو باید به پکیج مربوطه دسترسی داشته باشید');
+    }
+
+    public function test_guest_can_stream_free_video(): void
+    {
+        $video = $this->createFreeVideo();
+        $video->update(['source_video_path' => 'videos/test.mp4']);
+
+        $fullPath = public_path('uploads/videos/test.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $response = $this->get(route('media.stream', $video));
+
+        $response->assertStatus(200);
+    }
+
+    public function test_member_without_subscription_can_see_free_video(): void
+    {
+        $user = $this->createMember();
+        $video = $this->createFreeVideo();
+
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee($video->title);
+        $response->assertSee('رایگان');
+    }
+
+    public function test_free_video_has_central_play_button(): void
+    {
+        $video = $this->createFreeVideo();
+
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('۱۰ ثانیه عقب');
+        $response->assertSee('۱۰ ثانیه جلو');
+    }
+
+    public function test_timestamp_has_ltr_isolation(): void
+    {
+        $video = $this->createFreeVideo();
+
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('dir="ltr"', false);
+        $response->assertSee('00:00');
+        $response->assertSee('--:--');
+    }
+
+    public function test_player_has_accessible_labels(): void
+    {
+        $video = $this->createFreeVideo();
+
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('پخش');
+        $response->assertSee('توقف');
+        $response->assertSee('تمام‌صفحه');
+        $response->assertSee('سرعت پخش');
+        $response->assertSee('بی‌صدا');
+    }
+
+    public function test_free_video_card_does_not_show_locked(): void
+    {
+        $video = $this->createFreeVideo();
+        $video->packages()->attach(Package::create([
+            'name' => 'Some Package',
+            'slug' => 'some-package',
+            'price' => 100000,
+            'duration_days' => 30,
+            'is_active' => true,
+        ])->id);
+
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('رایگان');
+        $response->assertDontSee('قفل است');
+        $response->assertDontSee('خرید اشتراک پکیج');
+    }
+
+    public function test_paid_locked_page_contains_no_media_url(): void
+    {
+        $video = $this->createPaidVideo();
+
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertDontSee(route('media.stream', $video));
+        $response->assertSee('این ویدیو بخشی از یک پکیج است');
+    }
+
+    public function test_video_uses_object_fit_contain(): void
+    {
+        $video = $this->createFreeVideo();
+
+        $response = $this->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('object-contain');
+    }
+
+    public function test_old_separate_watch_layout_not_restored(): void
+    {
+        $response = $this->get('/watch/some-video');
+        $response->assertStatus(404);
+    }
+
+    public function test_standalone_paid_video_locked_for_non_entitled_member(): void
+    {
+        $user = $this->createMember();
+
+        $fullPath = public_path('uploads/videos/standalone-paid-test.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Standalone Paid Video',
+            'slug' => 'standalone-paid-video',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'price' => 500000,
+            'is_free' => false,
+            'source_video_path' => 'videos/standalone-paid-test.mp4',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('این ویدیو پولی است');
+        $response->assertSee('۵۰۰٬۰۰۰');
+        $response->assertSee('خرید ویدیو');
+        $response->assertDontSee(route('media.stream', $video));
+        $response->assertDontSee('<source');
+    }
+
+    public function test_standalone_paid_video_accessible_by_admin(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('super-admin');
+        $admin->profile()->create(['profile_completed_at' => now()]);
+
+        $fullPath = public_path('uploads/videos/standalone-admin-test.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Standalone Admin Video',
+            'slug' => 'standalone-admin-video',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'price' => 500000,
+            'is_free' => false,
+            'source_video_path' => 'videos/standalone-admin-test.mp4',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertDontSee('این ویدیو پولی است');
+    }
+
+    public function test_standalone_paid_locked_page_has_no_media_url(): void
+    {
+        $fullPath = public_path('uploads/videos/standalone-no-media.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Standalone No Media',
+            'slug' => 'standalone-no-media',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'price' => 500000,
+            'is_free' => false,
+            'source_video_path' => 'videos/standalone-no-media.mp4',
+        ]);
+
+        $user = $this->createMember();
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertDontSee(route('media.stream', $video));
+        $response->assertDontSee('<source');
+        $response->assertSee('این ویدیو پولی است');
+    }
+
+    public function test_locked_standalone_video_shows_buy_button_with_checkout_link(): void
+    {
+        $user = $this->createMember();
+
+        $fullPath = public_path('uploads/videos/locked-standalone-buy.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Locked Standalone Buy',
+            'slug' => 'locked-standalone-buy',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'price' => 100000,
+            'is_free' => false,
+            'source_video_path' => 'videos/locked-standalone-buy.mp4',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('خرید ویدیو');
+        $response->assertSee(route('member.checkout.video.show', $video->slug));
+    }
+
+    public function test_locked_package_video_does_not_show_buy_button(): void
+    {
+        $user = $this->createMember();
+
+        $fullPath = public_path('uploads/videos/locked-package-nobuy.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $package = Package::create([
+            'name' => 'Gold Package',
+            'slug' => 'gold-package',
+            'price' => 500000,
+            'duration_days' => 30,
+            'is_active' => true,
+        ]);
+
+        $video = Video::create([
+            'title' => 'Locked Package No Buy',
+            'slug' => 'locked-package-no-buy',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'price' => 100000,
+            'is_free' => false,
+            'source_video_path' => 'videos/locked-package-nobuy.mp4',
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('خرید اشتراک پکیج');
+        $response->assertDontSee('خرید ویدیو');
+    }
+
+    public function test_purchased_standalone_video_shows_player(): void
+    {
+        $user = $this->createMember();
+
+        $fullPath = public_path('uploads/videos/purchased-player.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Purchased Player',
+            'slug' => 'purchased-player',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'price' => 100000,
+            'is_free' => false,
+            'source_video_path' => 'videos/purchased-player.mp4',
+        ]);
+
+        $order = \App\Models\Order::create([
+            'user_id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'status' => 'paid',
+            'subtotal' => 100000,
+            'phone' => '',
+            'address' => '',
+            'final_total' => 100000,
+        ]);
+        $order->items()->create([
+            'video_id' => $video->id,
+            'title' => $video->title,
+            'quantity' => 1,
+            'price' => 100000,
+            'original_price' => 100000,
+            'image' => '',
+        ]);
+        \App\Models\Payment::create([
+            'order_id' => $order->id,
+            'user_id' => $user->id,
+            'provider' => 'test',
+            'amount' => 100000,
+            'currency' => 'IRR',
+            'status' => 'paid',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee($video->title);
+    }
+
+    public function test_volume_slider_is_visible(): void
+    {
+        $user = $this->createMember();
+
+        $fullPath = public_path('uploads/videos/volume-slider.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Volume Slider Test',
+            'slug' => 'volume-slider-test',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => true,
+            'source_video_path' => 'videos/volume-slider.mp4',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('<input type="range"', false);
+    }
 }
