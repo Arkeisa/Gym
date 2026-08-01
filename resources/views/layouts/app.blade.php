@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name'))</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <x-favicon-links />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
     <style>
@@ -21,19 +20,15 @@
 </head>
 <body class="font-vazir bg-[#111214] text-gray-100 antialiased min-h-screen">
 
+    {{-- Global ambient background layer (canvas) --}}
+    <x-ambient-bg />
+
     <header>
         {{-- Public navbar --}}
         <nav class="bg-gray-950/90 backdrop-blur-md border-b border-white/5">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
-                    <a href="{{ route('home') }}" class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-600/30">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                            </svg>
-                        </div>
-                        <span class="text-xl font-bold text-white">باشگاه قدرت</span>
-                    </a>
+                    <x-brand-mark size="36" />
                     <div class="flex items-center gap-3">
                         @auth
                             <a href="{{ route('member.dashboard') }}" class="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition">داشبورد</a>

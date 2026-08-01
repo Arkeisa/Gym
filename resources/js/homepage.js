@@ -12,80 +12,275 @@ function revealHeroImmediately() {
   document.querySelectorAll("[data-hero-motion-item]").forEach(function (el) {
     el.style.opacity = "";
     el.style.transform = "";
+    el.style.transformOrigin = "";
     el.style.filter = "";
     el.style.visibility = "";
+    el.style.clipPath = "";
+  });
+}
+
+function cleanHeroItem(el) {
+  el.style.opacity = "";
+  el.style.transform = "";
+  el.style.transformOrigin = "";
+  el.style.filter = "";
+  el.style.visibility = "";
+  el.style.clipPath = "";
+}
+
+// The Hero logo (real artwork from public/Group 3.svg) performs the main
+// cinematic entrance in 5 stages. All transient layers are JS-created and
+// removed — the source image is never modified. Resolves once the clean,
+// final logo is locked in place, after which the Hero text sequence starts.
+function heroLogoReveal(wrapper) {
+  return new Promise(function (resolve) {
+    if (!wrapper) return resolve();
+    var img = wrapper.querySelector(".brand-mark__img");
+    if (!img) return resolve();
+
+    var mobile = isMobile();
+    var S = mobile ? 0.8 : 1; // mobile runs ~20% faster
+
+    function removeLayers(selector) {
+      wrapper.querySelectorAll(selector).forEach(function (el) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
+    }
+
+    function lock() {
+      removeLayers(".hero-logo__slice, .hero-logo__scan, .hero-logo__glow");
+      // Clear transient transform/filter, keep the wrapper visible (inline
+      // opacity overrides the .hero-animating hide until the text sequence
+      // finishes and revealHeroImmediately() runs).
+      wrapper.style.transform = "";
+      wrapper.style.transformOrigin = "";
+      wrapper.style.filter = "";
+      wrapper.style.clipPath = "";
+      wrapper.style.visibility = "";
+      wrapper.style.opacity = "1";
+      cleanHeroItem(img);
+      resolve();
+    }
+
+    // Stage 1 — digital acquisition: fade/settle/unblur. The wrapper opacity
+    // overrides the CSS hide; blur/scale are applied to the image.
+    animate(
+      wrapper,
+      { opacity: [0.05, 1] },
+      { duration: 0.26 * S, ease: [0.22, 1, 0.36, 1] }
+    );
+    animate(
+      img,
+      {
+        scale: [0.82, 1],
+        y: [mobile ? 6 : 10, 0],
+        filter: ["blur(5px)", "blur(0)"],
+      },
+      { duration: 0.26 * S, ease: [0.22, 1, 0.36, 1] }
+    );
+
+    // Stage 2 — slice reconstruction: 3 clipped horizontal bands settle into
+    // the exact original logo position (offsets only 4-6px desktop).
+    var N = 3;
+    var bandH = 100 / N;
+    var sliceStart = 0.26 * S;
+    var sliceStagger = 0.05 * S;
+    var sliceDuration = 0.22 * S;
+    var sliceAnims = [];
+
+    // Hand the base image off to the bands the moment slices start, then
+    // restore it exactly when they have settled.
+    animate(0, 1, { duration: 0, delay: sliceStart }).then(function () {
+      img.style.opacity = "0";
+    });
+
+    for (var i = 0; i < N; i++) {
+      var clone = img.cloneNode(true);
+      clone.removeAttribute("loading");
+      clone.removeAttribute("fetchpriority");
+      clone.className = "hero-logo__slice";
+      clone.style.clipPath =
+        "inset(" + i * bandH + "% 0 " + (100 - (i + 1) * bandH) + "% 0)";
+      var offY = (i % 2 === 0 ? -1 : 1) * (mobile ? 3 : 5);
+      clone.style.transform = "translateY(" + offY + "px)";
+      clone.style.opacity = "0";
+      wrapper.appendChild(clone);
+      sliceAnims.push(
+        animate(
+          clone,
+          {
+            opacity: [0, 1],
+            transform: ["translateY(" + offY + "px)", "translateY(0px)"],
+          },
+          {
+            delay: sliceStart + i * sliceStagger,
+            duration: sliceDuration,
+            ease: [0.22, 1, 0.36, 1],
+          }
+        )
+      );
+    }
+
+    var slicesDone = Promise.all(sliceAnims).then(function () {
+      removeLayers(".hero-logo__slice");
+      img.style.opacity = "1";
+    });
+
+    // Stage 3 — one scan line sweeps across the logo (single pass).
+    var scanDelay = sliceStart + (N - 1) * sliceStagger + sliceDuration + 0.02;
+    var scan = document.createElement("div");
+    scan.className = "hero-logo__scan";
+    wrapper.appendChild(scan);
+    var scanAnim = animate(
+      scan,
+      { x: ["-160%", "380%"], opacity: [0, 0.85, 0] },
+      { delay: scanDelay, duration: 0.22 * S, ease: "easeInOut" }
+    ).then(function () {
+      if (scan.parentNode) scan.parentNode.removeChild(scan);
+    });
+
+    // Temporary red ambient glow that fades out before lock.
+    var glowDelay = scanDelay + 0.04;
+    var glow = document.createElement("div");
+    glow.className = "hero-logo__glow";
+    wrapper.appendChild(glow);
+    var glowAnim = animate(
+      glow,
+      { opacity: [0, 0.5, 0] },
+      { delay: glowDelay, duration: 0.3 * S, ease: "easeInOut" }
+    ).then(function () {
+      if (glow.parentNode) glow.parentNode.removeChild(glow);
+    });
+
+    // Stage 4 — micro glitch: two very short pulses, x offset 1-3px only.
+    var glitch = animate(
+      img,
+      { x: [0, -2, 2, -1, 0], opacity: [1, 0.72, 1] },
+      { delay: glowDelay, duration: 0.1 * S, ease: "linear" }
+    );
+
+    // Stage 5 — final lock once every stage has settled.
+    Promise.all([slicesDone, scanAnim, glowAnim, glitch]).then(lock);
+
+    // Failure safety: never leave the logo hidden.
+    setTimeout(function () {
+      if (wrapper.style.opacity !== "1" || img.style.opacity === "0") {
+        lock();
+      }
+    }, 2500);
+  });
+}
+
+// After the Hero logo becomes recognizable, the text content cascades in.
+function runTextSequence() {
+  var mobile = isMobile();
+  var S = mobile ? 0.8 : 1;
+
+  var sequences = [
+    { item: "heading-1", delay: 0.05, duration: 0.7, y: 28, blur: 7, scale: 0.97 },
+    { item: "heading-2", delay: 0.25, duration: 0.7, y: 28, blur: 7, scale: 0.97 },
+    { item: "description", delay: 0.5, duration: 0.5, y: 16, blur: 4, scale: 1 },
+    { item: "cta-primary", delay: 0.75, duration: 0.4, y: 16, blur: 0, scale: 0.95 },
+    { item: "cta-secondary", delay: 0.87, duration: 0.4, y: 16, blur: 0, scale: 0.95 },
+    { item: "stats", delay: 1.05, duration: 0.5, y: 12, blur: 0, scale: 1 },
+  ];
+
+  var running = [];
+
+  sequences.forEach(function (seq) {
+    var el = document.querySelector(
+      '[data-hero-motion-item="' + seq.item + '"]'
+    );
+    if (!el) return;
+
+    var target = {
+      opacity: [0, 1],
+      transform: [
+        "translateY(" + seq.y * (mobile ? 0.65 : 1) + "px) scale(" + seq.scale + ")",
+        "translateY(0px) scale(1)",
+      ],
+    };
+    if (seq.blur > 0) {
+      target.filter = ["blur(" + seq.blur + "px)", "blur(0)"];
+    }
+
+    running.push(
+      animate(el, target, {
+        delay: seq.delay * S,
+        duration: seq.duration * S,
+        ease: [0.22, 1, 0.36, 1],
+      })
+    );
+  });
+
+  // Hover / press are applied to the wrapper spans so the button's own CSS
+  // transforms (hover, :active) are never overridden by inline styles.
+  ["cta-primary", "cta-secondary"].forEach(function (item) {
+    var wrap = document.querySelector('[data-hero-motion-item="' + item + '"]');
+    if (!wrap) return;
+    hover(wrap, function () {
+      animate(wrap, { scale: 1.03 }, { duration: 0.2, ease: "ease-out" });
+      return function () {
+        animate(wrap, { scale: 1 }, { duration: 0.15, ease: "ease-out" });
+      };
+    });
+    press(wrap, function () {
+      animate(wrap, { scale: 0.98 }, { duration: 0.1, ease: "ease-out" });
+      return function () {
+        animate(wrap, { scale: 1 }, { duration: 0.1, ease: "ease-out" });
+      };
+    });
+  });
+
+  // Reveal completes when every item has finished: drop the hiding class and
+  // clear the transient inline styles in one pass.
+  Promise.all(running).then(revealHeroImmediately);
+}
+
+// Beat 1 is the Hero logo; the text sequence waits for it (single Promise
+// chain — no arbitrary setTimeout orchestration).
+function runHeroEntrance() {
+  var logo = document.querySelector('[data-hero-motion-item="hero-logo"]');
+  var gate = logo ? heroLogoReveal(logo) : Promise.resolve();
+  gate.then(runTextSequence).catch(function (e) {
+    console.warn("Hero entrance failed:", e);
+    revealHeroImmediately();
   });
 }
 
 function initHeroStagger() {
-  var hero = document.querySelector("[data-hero-motion]");
-  if (!hero) return;
+  if (
+    document.documentElement.hasAttribute("data-hero-motion-initialized")
+  )
+    return;
+  document.documentElement.setAttribute("data-hero-motion-initialized", "");
+
+  var items = document.querySelectorAll("[data-hero-motion-item]");
+  if (!items.length) return;
 
   if (isReducedMotion()) {
     revealHeroImmediately();
     return;
   }
 
+  // Hide hero items immediately so there is no flash of fully-rendered
+  // content before the entrance sequence starts.
   document.documentElement.classList.add("hero-animating");
 
-  var sequences = [
-    { item: "brand", delay: 0.05, duration: 0.5 },
-    { item: "heading", delay: 0.25, duration: 1.0 },
-    { item: "description", delay: 0.95, duration: 0.8 },
-    { item: "actions", delay: 1.7, duration: 0.7 },
-  ];
-
-  sequences.forEach(function (seq) {
-    var el = hero.querySelector('[data-hero-motion-item="' + seq.item + '"]');
-    if (!el) return;
-
-    animate(
-      el,
-      {
-        opacity: [0, 1],
-        transform: [
-          "translateY(28px) scale(0.985)",
-          "translateY(0) scale(1)",
-        ],
-        filter: ["blur(6px)", "blur(0)"],
-      },
-      {
-        delay: seq.delay,
-        duration: seq.duration,
-        ease: [0.22, 1, 0.36, 1],
-      }
-    ).then(function () {
-      el.style.opacity = "";
-      el.style.filter = "";
-      el.style.transform = "";
-    });
-  });
-
-  var ctaPrimary = hero.querySelector("[data-hero-cta-primary]");
-  if (ctaPrimary) {
-    hover(ctaPrimary, function () {
-      animate(ctaPrimary, { scale: 1.03 }, { duration: 0.2, ease: "ease-out" });
-      return function () {
-        animate(ctaPrimary, { scale: 1 }, { duration: 0.15, ease: "ease-out" });
-      };
-    });
-    press(ctaPrimary, function () {
-      animate(ctaPrimary, { scale: 0.98 }, { duration: 0.1, ease: "ease-out" });
-      return function () {
-        animate(ctaPrimary, { scale: 1 }, { duration: 0.1, ease: "ease-out" });
-      };
-    });
+  try {
+    runHeroEntrance();
+  } catch (e) {
+    console.warn("Hero stagger init failed:", e);
+    revealHeroImmediately();
   }
 }
-
-
 
 function safetyTimeout() {
   setTimeout(function () {
     if (document.documentElement.classList.contains("hero-animating")) {
       revealHeroImmediately();
     }
-  }, 4000);
+  }, 5000);
 }
 
 function revealAllHomepageSectionsImmediately() {

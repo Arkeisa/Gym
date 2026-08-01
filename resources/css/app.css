@@ -622,6 +622,10 @@ header a {
     font-size: 1.125rem;
 }
 
+.hero-cta-wrap {
+    display: inline-flex;
+}
+
 /* ============================================
    GYM GLITCH CTA CARD
    Cycle ~10s, ~90% stable, 2 short bursts.
@@ -1515,18 +1519,306 @@ select:focus-visible {
     height: 64px;
 }
 
-.site-header.is-scrolled .logo-box {
-    width: 36px;
-    height: 36px;
+/* Brand mark / lockup — renders the user's real logo asset (public/Group 3.svg).
+   The artwork is a wide black dumbbell, so the mark is sized by HEIGHT with the
+   intrinsic aspect ratio preserved (never stretched into a square). */
+.brand-home {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+    border-radius: 12px;
+    transition: transform 0.18s ease, filter 0.18s ease;
 }
 
-.site-header.is-scrolled .logo-icon {
-    width: 20px;
-    height: 20px;
+.brand-mark {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 2.25rem; /* 36px mobile */
+    line-height: 0;
+    overflow: hidden;
+    isolation: isolate;
 }
 
-.site-header.is-scrolled .logo-text {
-    font-size: 1.125rem;
+.brand-mark__img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    aspect-ratio: 320 / 186;
+    /* Dark surfaces are the default: the supplied artwork is black, so invert
+       it to white for contrast. This is a pure visual filter — the source
+       artwork is never modified. */
+    filter: invert(1);
+}
+
+.brand-mark__img--light {
+    filter: none;
+}
+
+/* Digital reveal layers (created by brand-entry.js). All clipped to the mark box. */
+.brand-mark__slice,
+.brand-mark__scan,
+.brand-mark__glow {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.brand-mark__slice {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+
+.brand-mark__scan {
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 28%;
+    background: linear-gradient(90deg, rgba(220, 38, 38, 0) 0%, rgba(220, 38, 38, 0.55) 50%, rgba(220, 38, 38, 0) 100%);
+    opacity: 0;
+}
+
+.brand-mark__glow {
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(220, 38, 38, 0.45) 0%, rgba(220, 38, 38, 0) 70%);
+    opacity: 0;
+}
+
+.brand-wordmark {
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.brand-home:hover,
+.brand-home:focus-visible {
+    transform: scale(1.03);
+    filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.55));
+}
+
+.brand-home:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 4px;
+}
+
+.site-header.is-scrolled .brand-mark {
+    height: 2rem;
+}
+
+@media (min-width: 768px) {
+    .brand-mark {
+        height: 2.5rem; /* 40px tablet */
+    }
+    .site-header.is-scrolled .brand-mark {
+        height: 2.25rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .brand-mark {
+        height: 2.75rem; /* 44px desktop */
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand-home {
+        transition: none;
+    }
+    .brand-home:hover,
+    .brand-home:focus-visible {
+        transform: none;
+    }
+    .brand-mark__slice,
+    .brand-mark__scan,
+    .brand-mark__glow {
+        display: none;
+    }
+}
+
+/* Homepage Hero logo — the real brand artwork, centered above the title.
+   Sized by width (clamp) with height auto so the 1.72 ratio is preserved. */
+.hero-logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(88px, 26vw, 104px);
+    margin-inline: auto;
+    overflow: hidden;
+    isolation: isolate;
+    /* Restrained presentation on the dark backdrop: a soft red ambient glow
+       only — no box, no frame, no permanent bright border. */
+    filter: drop-shadow(0 8px 26px rgba(220, 38, 38, 0.22))
+        drop-shadow(0 2px 10px rgba(255, 255, 255, 0.06));
+}
+
+.hero-logo .brand-mark__img,
+.hero-logo .brand-logo--hero {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    object-fit: contain;
+    aspect-ratio: 320 / 186;
+    /* The supplied artwork is black; invert for contrast on dark surfaces. */
+    filter: invert(1);
+}
+
+/* Transient digital-reveal layers, all clipped to the logo wrapper. */
+.hero-logo__slice,
+.hero-logo__scan,
+.hero-logo__glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.hero-logo__slice {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    aspect-ratio: 320 / 186;
+    filter: invert(1);
+    display: block;
+}
+
+.hero-logo__scan {
+    height: 100%;
+    width: 30%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(220, 38, 38, 0.6) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    opacity: 0;
+}
+
+.hero-logo__glow {
+    inset: 0;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(220, 38, 38, 0.34) 0%,
+        rgba(220, 38, 38, 0) 70%
+    );
+    opacity: 0;
+}
+
+@media (min-width: 768px) {
+    .hero-logo {
+        width: clamp(110px, 20vw, 126px);
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero-logo {
+        width: clamp(128px, 18vw, 150px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-logo {
+        filter: drop-shadow(0 8px 26px rgba(220, 38, 38, 0.22))
+            drop-shadow(0 2px 10px rgba(255, 255, 255, 0.06));
+    }
+    .hero-logo__slice,
+    .hero-logo__scan,
+    .hero-logo__glow {
+        display: none;
+    }
+}
+
+/* Cinematic hero entrance — while the sequence is orchestrated by JS, hero
+   items start hidden. The class is applied ONLY by homepage.js; with JS
+   disabled or reduced motion it is never added and content stays visible. */
+.hero-animating [data-hero-motion-item] {
+    opacity: 0;
+}
+
+/* Header load-in animation — logo -> text -> nav -> button */
+@keyframes gym-header-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+        filter: blur(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+.gym-header-anim {
+    animation: gym-header-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.gym-header-anim--2 {
+    animation-delay: 0.24s;
+}
+
+.gym-header-anim--3 {
+    animation-delay: 0.38s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gym-header-anim {
+        animation: none;
+    }
+}
+
+/* Brand loading indicator */
+.brand-loader {
+    width: 3rem;
+    height: 3rem;
+    color: #dc2626;
+    animation: brand-loader-pulse 1.4s ease-in-out infinite;
+}
+
+.brand-loader .brand-mark__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+}
+
+@keyframes brand-loader-pulse {
+    0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.7;
+    }
+    50% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Page-level loader (payment callback, etc.) */
+.brand-loader--page {
+    width: 5rem;
+    height: 5rem;
+    margin: 0 auto 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand-loader {
+        animation: none;
+        opacity: 1;
+    }
 }
 
 /* Nav link underline animation */
@@ -2419,6 +2711,34 @@ select {
 .gym-homepage-ambient--premium .gym-homepage-ambient__aurora {
     opacity: 0.5;
 }
+
+/* ============================================
+   GLOBAL AMBIENT PARTICLE / BOKEH LAYER
+   Decorative canvas behind content — see js/ambient.js
+   ============================================ */
+
+.gym-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Embedded inside the existing fixed .gym-homepage-ambient container:
+   above its orbs/grid, below meteors/vignette/content. */
+.gym-ambient--embedded {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.gym-ambient__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 
 @keyframes gym-premium-glow {
     0% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.96); }

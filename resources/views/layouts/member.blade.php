@@ -7,8 +7,7 @@
     <meta name="theme-color" content="#0b0d10">
     @yield('meta')
     <title>@yield('title', 'پنل کاربری') - باشگاه قدرت</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <x-favicon-links />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">
     <style>[x-cloak]{display:none!important}
@@ -16,6 +15,9 @@
     @stack('styles')
 </head>
 <body class="font-vazir bg-[var(--gp-canvas)] text-gray-100 antialiased">
+
+{{-- Global ambient background layer (canvas) --}}
+<x-ambient-bg />
 
 <div x-data="{ mobileNav: false }" class="min-h-screen flex flex-col">
 
@@ -25,14 +27,7 @@
             <div class="flex items-center justify-between h-16">
                 {{-- Logo --}}
                 <div class="flex items-center gap-4">
-                    <a href="{{ route('home') }}" class="flex items-center gap-3">
-                        <div class="w-9 h-9 bg-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-600/30">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                            </svg>
-                        </div>
-                        <span class="text-lg font-bold text-white hidden sm:block">باشگاه قدرت</span>
-                    </a>
+                    <x-brand-mark size="36" wordmark-class="hidden sm:block" />
                 </div>
 
                 {{-- Desktop Nav Links --}}
@@ -144,14 +139,7 @@
     <footer class="bg-[var(--gp-surface)] border-t border-white/5 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
-                    </div>
-                    <span class="text-sm font-medium text-white">باشگاه قدرت</span>
-                </div>
+                <x-brand-mark size="32" />
                 <p class="text-xs text-gray-500">
                     © {{ date('Y') }} باشگاه قدرت. تمامی حقوق محفوظ است.
                 </p>

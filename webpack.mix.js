@@ -30,4 +30,16 @@ mix.webpackConfig({
             'flowbite': path.resolve(__dirname, 'node_modules/flowbite'),
         },
     },
+    optimization: {
+        splitChunks: {
+            cacheGroups: {
+                motion: {
+                    test: /[\\/]node_modules[\\/](motion|framer-motion|motion-dom|motion-utils|tslib)[\\/]/,
+                    name: 'motion',
+                    chunks: 'all',
+                    enforce: true,
+                },
+            },
+        },
+    },
 });

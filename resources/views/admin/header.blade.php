@@ -4,14 +4,7 @@
             <button id="menu-toggle" class="lg:hidden p-2 rounded-xl hover:bg-gray-100 transition">
                 <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
-            <a href="/" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 bg-gradient-to-br from-red-400 via-red-500 to-red-500 rounded-xl flex items-center justify-center shadow-sm group-hover:shadow-md transition-all">
-                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                </div>
-                <span class="text-lg font-black text-gray-900 hidden sm:inline">باشگاه قدرت</span>
-            </a>
+            <x-brand-mark :href="url('/')" size="40" wordmark-class="hidden sm:inline" />
         </div>
         <div class="flex items-center gap-2">
             <a href="/" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-100 hover:text-red-600 transition">

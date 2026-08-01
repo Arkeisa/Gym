@@ -7,8 +7,7 @@
     <meta name="theme-color" content="#0a0a0a">
     @yield('meta')
     <title>@yield('title', 'باشگاه ورزشی')</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <x-favicon-links />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">
     <script>document.documentElement.classList.add('js-enabled');</script>
     <noscript><style>.js-enabled [data-hero-motion-item] { opacity: 1 !important; }</style></noscript>
@@ -29,26 +28,20 @@
 </head>
 <body class="font-vazir bg-[#111214] text-gray-100 antialiased">
 
+    {{-- Global ambient background layer (canvas) --}}
+    <x-ambient-bg />
+
 {{-- Navigation --}}
     <nav x-data="publicHeader()" x-init="init()" @keydown.escape.window="closeMobileMenu()"
          :class="scrolled ? 'is-scrolled' : ''"
          class="site-header fixed top-0 inset-x-0 z-50">
         <div class="gym-public-shell">
             <div class="flex items-center justify-between h-16 lg:h-20">
-                {{-- Logo --}}
-                <a href="{{ route('home') }}" class="flex items-center gap-3">
-                    <div class="logo-box w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-600/30 transition-all duration-300">
-                        <svg class="logo-icon w-6 h-6 text-white" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
-                    </div>
-                    <span class="logo-text text-xl font-bold text-white transition-all duration-300">
-                        باشگاه قدرت
-                    </span>
-                </a>
+                {{-- Brand --}}
+                <x-brand-mark :entry="true" priority />
 
                 {{-- Desktop Navigation --}}
-                <div class="hidden lg:flex items-center gap-1">
+                <div class="hidden lg:flex items-center gap-1 gym-header-anim gym-header-anim--2">
                     <a href="{{ route('home') }}"
                        class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('home') ? 'bg-white/10 text-white is-active' : 'text-gray-400 hover:text-white hover:bg-white/5' }}">
                           خانه
@@ -68,7 +61,7 @@
 </div>
 
                 {{-- Desktop Auth Buttons --}}
-                <div class="hidden lg:flex items-center gap-3">
+                <div class="hidden lg:flex items-center gap-3 gym-header-anim gym-header-anim--3">
                     @auth
                         @if(!auth()->user()?->isAdmin())
                         <a href="{{ route('member.cart.index') }}" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-gray-400 hover:text-white" aria-label="سبد خرید">
@@ -117,7 +110,7 @@
                 </div>
 
                 {{-- Mobile Hamburger --}}
-                <button @click="toggleMobileMenu()" x-ref="menuToggle" :class="mobileOpen ? 'is-open' : ''" class="gym-hamburger lg:hidden" :aria-expanded="mobileOpen ? 'true' : 'false'" aria-controls="mobile-menu" aria-label="منوی موبایل">
+                <button @click="toggleMobileMenu()" x-ref="menuToggle" :class="mobileOpen ? 'is-open' : ''" class="gym-hamburger lg:hidden gym-header-anim gym-header-anim--3" :aria-expanded="mobileOpen ? 'true' : 'false'" aria-controls="mobile-menu" aria-label="منوی موبایل">
                     <span class="gym-hamburger__bar gym-hamburger__bar--top"></span>
                     <span class="gym-hamburger__bar gym-hamburger__bar--mid"></span>
                     <span class="gym-hamburger__bar gym-hamburger__bar--bottom"></span>
@@ -145,14 +138,7 @@
                      x-transition:leave-start="opacity-100 translate-x-0"
                      x-transition:leave-end="opacity-0 -translate-x-full">
                     <div class="gym-mobile-menu__head">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30" style="clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);">
-                                <svg class="w-5 h-5 text-white" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                                </svg>
-                            </div>
-                            <span class="text-lg font-bold text-white">باشگاه قدرت</span>
-                        </div>
+                        <x-brand-mark size="36" />
                         <button type="button" x-ref="menuClose" @click="closeMobileMenu()" class="gym-mobile-menu__close" aria-label="بستن منو">
                             <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -246,14 +232,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                 {{-- Brand --}}
                 <div class="lg:col-span-1">
-<div class="flex items-center gap-3 mb-5">
-                        <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-600/30">
-                            <svg width="24" height="24" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                            </svg>
-                        </div>
-                        <span class="text-xl font-bold text-white">باشگاه قدرت</span>
-                    </div>
+                    <x-brand-mark size="40" class="mb-5" />
                     <p class="text-sm leading-relaxed text-gray-400">
                         باشگاه آنلاین قدرت با بهترین مربیان و برنامه‌های تمرینی حرفه‌ای، شما را به اهداف تناسب اندام‌تان می‌رساند.
                     </p>

@@ -3,5 +3,7 @@
     "/js/cart.js": "/js/cart.js",
     "/js/homepage.js": "/js/homepage.js",
     "/js/admin-search.js": "/js/admin-search.js",
+    "/js/brand-entry.js": "/js/brand-entry.js",
+    "/motion.js": "/motion.js",
     "/css/app.css": "/css/app.css"
 }

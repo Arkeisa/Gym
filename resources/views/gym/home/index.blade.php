@@ -65,6 +65,7 @@
         <div class="gym-homepage-ambient__aurora"></div>
         <div class="gym-homepage-ambient__grid"></div>
         <div class="gym-homepage-ambient__noise"></div>
+        <x-ambient-bg embedded />
         <div class="gym-homepage-ambient__meteors" aria-hidden="true"></div>
         <div class="gym-homepage-ambient__vignette"></div>
     </div>
@@ -74,31 +75,38 @@
     <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none z-[2]"></div>
     <div class="relative gym-public-shell py-16 sm:py-20 lg:py-32 w-full z-[3]">
         <div class="max-w-4xl mx-auto text-center">
-            <span data-hero-motion-item="brand" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-semibold mb-6">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                باشگاه قدرت
-            </span>
-            <h1 data-hero-motion-item="heading" class="text-4xl sm:text-5xl lg:text-7xl font-black leading-tight mb-6 text-white">
-                بدنت رو <span class="text-red-500">قوی</span> کن
-                <br>زندگی تو <span class="text-red-500">تغییر</span> بده
+            <div data-hero-motion-item="hero-logo" class="hero-logo mb-5 lg:mb-8" aria-hidden="true">
+                <x-brand-logo variant="hero" priority />
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black leading-tight mb-6 text-white">
+                <span data-hero-motion-item="heading-1" class="block">بدنت رو <span class="text-red-500">قوی</span> کن</span>
+                <span data-hero-motion-item="heading-2" class="block">زندگی تو <span class="text-red-500">تغییر</span> بده</span>
             </h1>
             <p data-hero-motion-item="description" class="text-lg sm:text-xl leading-relaxed mb-10 max-w-2xl mx-auto text-gray-400">
                 با بهترین برنامه‌های تمرینی و تغذیه‌ای، زیر نظر مربی مجرب، به اهداف تناسب اندام‌تون برسید.
             </p>
-            <div data-hero-motion-item="actions" class="flex flex-wrap items-center justify-center gap-4">
-                <a data-hero-cta-primary href="{{ route('packages.index') }}" class="gym-btn gym-btn--lg">
-                    مشاهده پکیج‌ها
-                    <svg width="20" height="20" class="w-5 h-5 gym-btn__arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                </a>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <span data-hero-motion-item="cta-primary" class="hero-cta-wrap">
+                    <a data-hero-cta-primary href="{{ route('packages.index') }}" class="gym-btn gym-btn--lg">
+                        مشاهده پکیج‌ها
+                        <svg width="20" height="20" class="w-5 h-5 gym-btn__arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                    </a>
+                </span>
+                <span data-hero-motion-item="cta-secondary" class="hero-cta-wrap">
+                    <a data-hero-cta-secondary href="{{ route('videos.index') }}" class="gym-btn gym-btn--ghost gym-btn--lg">
+                        ویدیوهای آموزشی
+                        <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    </a>
+                </span>
             </div>
         </div>
     </div>
 </section>
 
-<section data-scroll-reveal-section class="relative py-12 sm:py-16">
+<section data-hero-motion-item="stats" class="relative py-12 sm:py-16">
     <div class="gym-public-shell">
-        <div data-scroll-reveal-group class="grid grid-cols-3 divide-x divide-white/5 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-sm">
-            <div data-scroll-reveal-item class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-8 py-6 sm:py-8 text-center sm:text-right">
+        <div class="grid grid-cols-3 divide-x divide-white/5 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-sm">
+            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-8 py-6 sm:py-8 text-center sm:text-right">
                 <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
                     <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 </div>
@@ -107,7 +115,7 @@
                     <div class="text-xs sm:text-sm text-gray-400">عضو فعال</div>
                 </div>
             </div>
-            <div data-scroll-reveal-item class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-8 py-6 sm:py-8 text-center sm:text-right">
+            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-8 py-6 sm:py-8 text-center sm:text-right">
                 <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
                     <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                 </div>
@@ -116,7 +124,7 @@
                     <div class="text-xs sm:text-sm text-gray-400">ویدیوی آموزشی</div>
                 </div>
             </div>
-            <div data-scroll-reveal-item class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-8 py-6 sm:py-8 text-center sm:text-right">
+            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 px-4 sm:px-8 py-6 sm:py-8 text-center sm:text-right">
                 <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
                     <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                 </div>

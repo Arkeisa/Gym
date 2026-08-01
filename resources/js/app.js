@@ -10,7 +10,51 @@ Alpine.start();
 // Unified notification system
 import './notifications';
 
+// Global ambient particle background — mounts once, no-op when absent
+import { initGymAmbient } from './ambient';
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGymAmbient, { once: true });
+} else {
+    initGymAmbient();
+}
+
 // Gym Platform JavaScript
+
+// Brand logo entrance — lazy-loaded: the Motion chunk is only fetched when an
+// entry-enabled brand is actually rendered on the page.
+function runBrandEntry() {
+    if (!document.querySelector('[data-brand-entry-root]')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Safety: if the entry animation never reports completion (chunk failure,
+    // script error, etc.), signal completion once after 3s so any coordinating
+    // sequence on the page can proceed.
+    setTimeout(function () {
+        if (!window.brandEntryComplete) {
+            window.brandEntryComplete = true;
+            window.dispatchEvent(new CustomEvent('brand:entry-complete'));
+        }
+    }, 3000);
+
+    import(/* webpackChunkName: "brand-entry" */ './brand-entry')
+        .then(function (mod) {
+            try {
+                mod.initBrandEntry();
+            } catch (e) {
+                console.warn('Brand entry init failed:', e);
+            }
+        })
+        .catch(function (e) {
+            console.warn('Brand entry chunk failed to load:', e);
+        });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runBrandEntry, { once: true });
+} else {
+    runBrandEntry();
+}
 
 // Video Player Manager
 class GymVideoPlayer {

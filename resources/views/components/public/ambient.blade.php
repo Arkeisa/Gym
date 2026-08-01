@@ -12,6 +12,7 @@
     @if($variant === 'premium')
         <div class="gym-homepage-ambient__glow"></div>
     @endif
+    <x-ambient-bg embedded />
     <div class="gym-homepage-ambient__meteors" aria-hidden="true"></div>
     <div class="gym-homepage-ambient__vignette"></div>
 </div>
