@@ -8,6 +8,7 @@ use App\Models\Video;
 use App\Services\VideoAccessService;
 use App\Services\VideoProgressService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 class GymWatchController extends Controller
 {
@@ -28,13 +29,13 @@ class GymWatchController extends Controller
             return response()->json(['message' => 'You do not have access to this video.'], 403);
         }
 
-        if (!$video->hls_master_path) {
-            return response()->json(['message' => 'Video stream not available.'], 404);
-        }
-
         return response()->json([
-            'url' => $video->source_video_path,
-            'hls_url' => $video->hls_master_path,
+            'url' => URL::temporarySignedRoute(
+                'media.stream',
+                now()->addMinutes(config('media.stream_url_ttl_minutes', 60)),
+                ['video' => $video->id]
+            ),
+            'hls_url' => null,
             'duration' => $video->duration_seconds,
             'thumbnail' => $video->thumbnail_path,
         ]);

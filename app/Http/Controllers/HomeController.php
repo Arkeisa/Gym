@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Notifications\NewOrderNotification;
+use App\Services\DiscountLifecycleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,6 +16,12 @@ use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
+    protected DiscountLifecycleService $discountLifecycle;
+
+    public function __construct(DiscountLifecycleService $discountLifecycle)
+    {
+        $this->discountLifecycle = $discountLifecycle;
+    }
     public function add_cart(Request $request, $id)
     {
         if (!Auth::check()) {
@@ -201,14 +208,16 @@ class HomeController extends Controller
                     'delivery_cost' => 0,
                     'final_total' => round($finalTotal),
                     'discount_code' => $discountCode ? strtoupper(trim($discountCode)) : null,
+                    'discount_code_id' => $discount ? $discount->id : null,
+                    'discount_percentage' => $discount ? $discount->percentage : null,
                 ]);
 
                 foreach ($orderItems as $oi) {
                     $order->items()->create($oi);
                 }
 
-                if ($discount) {
-                    $discount->increment('used_count');
+                if ($discount && !$this->discountLifecycle->reserveForOrder($order)) {
+                    throw new \Exception('سقف استفاده از این کد تخفیف تکمیل شده است');
                 }
 
                 Cart::where('userid', Auth::id())->delete();

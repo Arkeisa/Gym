@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Package;
 use App\Models\Payment;
 use App\Services\CartService;
+use App\Services\DiscountLifecycleService;
 use App\Services\PaymentService;
 use App\Services\PaymentCompletionService;
 use App\Services\SubscriptionService;
@@ -23,6 +24,7 @@ class GymCheckoutController extends Controller
     protected SubscriptionService $subscriptionService;
     protected PaymentCompletionService $paymentCompletionService;
     protected CartService $cart;
+    protected DiscountLifecycleService $discountLifecycle;
 
     protected array $gateways = [];
 
@@ -30,12 +32,14 @@ class GymCheckoutController extends Controller
         PaymentService $paymentService,
         SubscriptionService $subscriptionService,
         PaymentCompletionService $paymentCompletionService,
-        CartService $cart
+        CartService $cart,
+        DiscountLifecycleService $discountLifecycle
     ) {
         $this->paymentService = $paymentService;
         $this->subscriptionService = $subscriptionService;
         $this->paymentCompletionService = $paymentCompletionService;
         $this->cart = $cart;
+        $this->discountLifecycle = $discountLifecycle;
     }
 
     public function addGateway(string $driver, PaymentGatewayInterface $gateway): void
@@ -92,7 +96,10 @@ class GymCheckoutController extends Controller
             return redirect()->route('member.cart.index')->with('error', 'سبد خرید شما خالی است.');
         }
 
-        return view('member.checkout.cart', compact('items', 'subtotal'));
+        $totals = $this->cart->getDiscountedTotals();
+        $appliedDiscount = $this->cart->getAppliedDiscount();
+
+        return view('member.checkout.cart', compact('items', 'subtotal', 'totals', 'appliedDiscount'));
     }
 
     public function processCart(Request $request)
@@ -109,14 +116,21 @@ class GymCheckoutController extends Controller
         $discountAmount = 0;
         $discount = null;
 
-        if ($request->filled('discount_code')) {
-            $discount = Discount::where('code', strtoupper(trim($request->discount_code)))->first();
+        $appliedDiscount = $this->cart->getAppliedDiscount();
 
-            if ($discount && $discount->isValid()) {
-                if ($discount->min_order_amount === null || $subtotal >= $discount->min_order_amount) {
-                    $discountAmount = round($subtotal * ($discount->percentage / 100), 2);
-                }
-            }
+        if ($appliedDiscount) {
+            $discount = $appliedDiscount;
+        } elseif ($request->filled('discount_code')) {
+            $discount = Discount::where('code', strtoupper(trim($request->discount_code)))->first();
+        }
+
+        if ($discount && $discount->isValid()
+            && !$discount->perUserLimitExceeded($user->id)
+            && ($discount->min_order_amount === null || $subtotal >= (float) $discount->min_order_amount)) {
+            $discountAmount = round($subtotal * ($discount->percentage / 100), 2);
+        } else {
+            $discount = null;
+            $discountAmount = 0;
         }
 
         $finalTotal = max(0, $subtotal - $discountAmount);
@@ -154,7 +168,9 @@ class GymCheckoutController extends Controller
                 'discount_amount' => $discountAmount,
                 'delivery_cost' => 0,
                 'final_total' => $finalTotal,
-                'discount_code' => $request->discount_code,
+                'discount_code' => $discount ? $discount->code : null,
+                'discount_code_id' => $discount ? $discount->id : null,
+                'discount_percentage' => $discount ? $discount->percentage : null,
             ]);
 
             foreach ($items as $item) {
@@ -212,9 +228,8 @@ class GymCheckoutController extends Controller
                 ],
             ]);
 
-            if ($discount && $discount->isValid()) {
-                $discount->increment('used_count');
-            }
+            // Set test payment expiry (shorter for testing)
+            $payment->update(['expires_at' => now()->addMinutes(15)]);
 
             DB::commit();
 
@@ -247,6 +262,9 @@ class GymCheckoutController extends Controller
                     'status' => 'pending',
                 ]);
             }
+
+            // Zero-total test payment expiry
+            $payment->update(['expires_at' => now()->addMinutes(15)]);
 
             $reference = 'ZERO-' . Str::uuid();
             $result = $this->paymentCompletionService->complete($order, $user, $reference, 'test_zero');
@@ -399,6 +417,12 @@ class GymCheckoutController extends Controller
             abort(403);
         }
 
+        try {
+            $this->paymentCompletionService->fail($order, $user, 'کاربر پرداخت آزمایشی را لغو کرد.');
+        } catch (\Exception $e) {
+            Log::error('Test payment cancel error: ' . $e->getMessage());
+        }
+
         return redirect()->route('member.cart.index')
             ->with('info', 'پرداخت لغو شد.');
     }
@@ -468,9 +492,11 @@ class GymCheckoutController extends Controller
             if ($request->filled('discount_code')) {
                 $discount = Discount::where('code', strtoupper(trim($request->discount_code)))->first();
 
-                if ($discount && $discount->isValid()) {
+                if ($discount && $discount->isValid() && !$discount->perUserLimitExceeded($user->id)) {
                     $discountAmount = round($subtotal * ($discount->percentage / 100), 2);
-                    $discount->increment('used_count');
+                } else {
+                    $discount = null;
+                    $discountAmount = 0;
                 }
             }
 
@@ -487,7 +513,9 @@ class GymCheckoutController extends Controller
                 'discount_amount' => $discountAmount,
                 'delivery_cost' => 0,
                 'final_total' => $finalTotal,
-                'discount_code' => $request->discount_code,
+                'discount_code' => $discount ? $discount->code : null,
+                'discount_code_id' => $discount ? $discount->id : null,
+                'discount_percentage' => $discount ? $discount->percentage : null,
             ]);
 
             foreach ($items as $item) {
@@ -521,8 +549,17 @@ class GymCheckoutController extends Controller
                 'currency' => config('payments.currency', 'IRR'),
             ]);
 
+            // Set payment session expiry for discount reservation alignment
+            $gatewayTtlMinutes = config('payments.gateway_session_ttl_minutes', 30);
+            $payment->update(['expires_at' => now()->addMinutes($gatewayTtlMinutes)]);
+
+            if ($order->discount_code_id && !$this->discountLifecycle->reserveForOrder($order)) {
+                throw new \RuntimeException('سقف استفاده از این کد تخفیف تکمیل شده است.');
+            }
+
             if ($finalTotal <= 0) {
                 $this->paymentService->markPaid($payment);
+                $this->paymentCompletionService->recordDiscountUsage($order);
 
                 foreach ($items as $item) {
                     $package = $item['package'];
@@ -542,6 +579,7 @@ class GymCheckoutController extends Controller
             }
 
             $this->paymentService->markPaid($payment);
+            $this->paymentCompletionService->recordDiscountUsage($order);
 
             foreach ($items as $item) {
                 $package = $item['package'];
@@ -591,6 +629,7 @@ class GymCheckoutController extends Controller
         DB::beginTransaction();
         try {
             $this->paymentService->markPaid($payment, $verification);
+            $this->paymentCompletionService->recordDiscountUsage($payment->order);
 
             $order = $payment->order;
             $items = $order->items;

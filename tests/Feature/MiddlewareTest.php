@@ -2,6 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\ManualAccessGrant;
+use App\Models\Order;
+use App\Models\Package;
+use App\Models\Payment;
+use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -78,6 +83,86 @@ class MiddlewareTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('member.dashboard'));
         $response->assertOk();
+    }
+
+    public function test_blocked_user_cannot_complete_normal_login(): void
+    {
+        $user = $this->createMember();
+        $user->update(['status' => 'blocked']);
+
+        $response = $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'email' => 'حساب کاربری شما معلق شده است.',
+        ]);
+        $this->assertGuest();
+        $this->assertEquals('blocked', $user->fresh()->status);
+    }
+
+    public function test_reactivated_user_can_login_and_use_member_area(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+        $member->update(['status' => 'blocked', 'blocked_at' => now(), 'blocked_reason' => 'x']);
+
+        $this->actingAs($admin)->post(route('admin.users.reactivate', $member));
+
+        $this->post(route('login'), [
+            'email' => $member->email,
+            'password' => 'password',
+        ])->assertRedirect();
+
+        $this->assertAuthenticated();
+        $this->get(route('member.dashboard'))->assertOk();
+    }
+
+    public function test_suspension_preserves_subscriptions_grants_and_financial_history(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+        $package = Package::factory()->create();
+
+        $subscription = Subscription::create([
+            'user_id' => $member->id,
+            'package_id' => $package->id,
+            'source' => 'payment',
+            'status' => 'active',
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(10),
+        ]);
+
+        $grant = ManualAccessGrant::create([
+            'user_id' => $member->id,
+            'package_id' => $package->id,
+            'granted_by' => $admin->id,
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(10),
+            'is_active' => true,
+        ]);
+
+        $order = Order::factory()->create([
+            'user_id' => $member->id,
+            'status' => 'paid',
+            'final_total' => 500000,
+        ]);
+        $payment = Payment::factory()->create([
+            'user_id' => $member->id,
+            'order_id' => $order->id,
+            'amount' => 500000,
+            'status' => 'paid',
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.users.suspend', $member), ['reason' => 'rule break']);
+
+        $this->assertEquals('blocked', $member->fresh()->status);
+        $this->assertDatabaseHas('subscriptions', ['id' => $subscription->id, 'status' => 'active']);
+        $this->assertDatabaseHas('manual_access_grants', ['id' => $grant->id, 'is_active' => true]);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'paid']);
+        $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'paid']);
+        $this->assertEquals('500000.00', $payment->fresh()->amount);
     }
 
     // ─── Authentication Guard Tests ──────────────────────────────

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserProfile;
-use App\Models\UserPhoto;
 use App\Services\MediaDeletionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -111,56 +110,6 @@ class GymProfileController extends Controller
     protected function getUploadedPhotoUrl(User $user): ?string
     {
         return $user->profile_photo_url;
-    }
-
-    public function photos()
-    {
-        $user = Auth::user();
-        $photos = UserPhoto::forUser($user->id)
-            ->whereNotNull('uploaded_at')
-            ->orderByDesc('taken_at')
-            ->get();
-
-        $pendingPhotos = UserPhoto::forUser($user->id)
-            ->whereNull('uploaded_at')
-            ->orderBy('due_date')
-            ->get();
-
-        return view('member.profile.photos', compact('photos', 'pendingPhotos'));
-    }
-
-    public function storePhotos(Request $request)
-    {
-        $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:10240',
-            'weight' => 'nullable|numeric|min:0|max:500',
-            'body_fat' => 'nullable|numeric|min:0|max:100',
-            'notes' => 'nullable|string|max:1000',
-        ]);
-
-        $user = Auth::user();
-
-        if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('progress-photos', 'public');
-
-            UserPhoto::create([
-                'user_id' => $user->id,
-                'type' => 'progress',
-                'storage_path' => $path,
-                'file_size' => $request->file('image')->getSize(),
-                'mime_type' => $request->file('image')->getMimeType(),
-                'uploaded_at' => now(),
-                'taken_at' => now(),
-                'due_date' => now()->addDays(30),
-                'metadata' => array_filter([
-                    'weight' => $request->weight,
-                    'body_fat' => $request->body_fat,
-                    'notes' => $request->notes,
-                ]),
-            ]);
-        }
-
-        return redirect()->route('member.profile.photos')->with('success', 'عکس پیشرفت با موفقیت آپلود شد.');
     }
 
     protected function isProfileComplete(UserProfile $profile): bool

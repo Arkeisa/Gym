@@ -6,7 +6,15 @@
     <meta name="description" content="لیست بسته‌های آموزشی و اشتراک باشگاه قدرت - بهترین برنامه‌ها برای رسیدن به اهداف ورزشی">
 @endsection
 
+@push('scripts')
+    <script defer src="{{ mix('js/homepage.js') }}"></script>
+@endpush
+
 @section('content')
+
+<div class="gym-public-page">
+    <x-public.ambient />
+    <div class="gym-public-page__content">
 
 {{-- Page Header --}}
 <section class="pt-28 pb-12">
@@ -48,9 +56,11 @@
 @if($selectedCategory && $selectedCategory->description)
 <section class="py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-[#181b22] rounded-2xl border border-white/5 p-6">
-            <h2 class="text-lg font-bold text-white mb-2">{{ $selectedCategory->name }}</h2>
-            <p class="text-gray-400 text-sm leading-relaxed">{{ $selectedCategory->description }}</p>
+        <div class="gym-category-info gym-gradient-border gym-gradient-border--visible">
+            <div class="gym-gradient-border__content">
+                <h2 class="text-lg font-bold text-white mb-2">{{ $selectedCategory->name }}</h2>
+                <p class="text-gray-400 text-sm leading-relaxed">{{ $selectedCategory->description }}</p>
+            </div>
         </div>
     </div>
 </section>
@@ -168,5 +178,8 @@
         @endif
     </div>
 </section>
+
+    </div>
+</div>
 
 @endsection

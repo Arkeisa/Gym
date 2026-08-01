@@ -46,10 +46,26 @@ class PackageAccessService
     {
         if ($video->is_free) return true;
         if ($user === null) return false;
+        if ($user->status === 'blocked') return false;
         $packageIds = $video->packages->pluck('id')->all();
-        if (empty($packageIds)) return false;
-        $accessible = $this->getAccessiblePackageIds($user);
-        return count(array_intersect($packageIds, $accessible)) > 0;
+        if (!empty($packageIds)) {
+            $accessible = $this->getAccessiblePackageIds($user);
+            if (count(array_intersect($packageIds, $accessible)) > 0) {
+                return true;
+            }
+        }
+        return $this->userHasVideoGrant($user, $video->id);
+    }
+
+    public function userHasVideoGrant(User $user, int $videoId): bool
+    {
+        return ManualAccessGrant::where('user_id', $user->id)
+            ->where('video_id', $videoId)
+            ->where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('ends_at')->orWhere('ends_at', '>', Carbon::now());
+            })
+            ->exists();
     }
 
     public function getVideoAccessStatus($video, ?User $user): string

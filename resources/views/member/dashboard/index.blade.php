@@ -335,14 +335,13 @@
             @endif
 
             {{-- ── D2. Body Progress ── --}}
-            @if(($profile->current_weight ?? null) || ($profile->starting_weight ?? null) || $totalPhotosCount > 0)
+            @if(($profile->current_weight ?? null) || ($profile->starting_weight ?? null))
             <div class="apcc-bento-card">
                 <div class="apcc-bento-header">
                     <h2 class="apcc-bento-title">
                         <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                         پیشرفت بدنی
                     </h2>
-                    <a href="{{ route('member.profile.photos') }}" class="apcc-bento-link">آلبوم عکس</a>
                 </div>
                 <div class="apcc-bento-body">
                     <div class="apcc-progress-tiles">
@@ -364,16 +363,6 @@
                                 <span class="apcc-ptile-lbl">تغییر (کیلو)</span>
                             </div>
                         @endif
-                        <div class="apcc-ptile apcc-ptile--photo">
-                            <span class="apcc-ptile-val">{{ $totalPhotosCount }}</span>
-                            <span class="apcc-ptile-lbl">عکس پیشرفت</span>
-                        </div>
-                    </div>
-                    <div class="apcc-ptile-actions">
-                        <a href="{{ route('member.profile.photos') }}" class="apcc-btn apcc-btn--sm apcc-btn--outline-light">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            مشاهده آلبوم
-                        </a>
                     </div>
                 </div>
             </div>
@@ -394,7 +383,9 @@
                             @php $pp = $packagesProgress[$pkg->id] ?? ['total' => 0, 'completed' => 0, 'percent' => 0]; @endphp
                             <div class="apcc-pkg-progress-item">
                                 <div class="apcc-pkg-progress-head">
-                                    <h3 class="apcc-pkg-progress-name">{{ $pkg->name }}</h3>
+                                    <h3 class="apcc-pkg-progress-name">
+                                        <a href="{{ route('packages.show', $pkg->slug) }}" class="hover:text-red-500 transition-colors">{{ $pkg->name }}</a>
+                                    </h3>
                                     <span class="apcc-pkg-progress-pct">{{ $pp['percent'] }}%</span>
                                 </div>
                                 <div class="apcc-pkg-progress-bar-wrap">
@@ -427,13 +418,6 @@
                     </div>
                     <span class="apcc-metric-tile-num">{{ $completedVideosCount }}</span>
                     <span class="apcc-metric-tile-lbl">تکمیل شده</span>
-                </div>
-                <div class="apcc-metric-tile">
-                    <div class="apcc-metric-tile-icon apcc-metric-tile-icon--purple">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    </div>
-                    <span class="apcc-metric-tile-num">{{ $totalPhotosCount }}</span>
-                    <span class="apcc-metric-tile-lbl">عکس پیشرفت</span>
                 </div>
                 <div class="apcc-metric-tile">
                     <div class="apcc-metric-tile-icon apcc-metric-tile-icon--{{ $profileCompletion['is_complete'] ? 'green' : 'muted' }}">
@@ -477,16 +461,6 @@
                     <div class="apcc-nav-text">
                         <span class="apcc-nav-label">پروفایل</span>
                         <span class="apcc-nav-meta">ویرایش اطلاعات</span>
-                    </div>
-                    <svg class="w-4 h-4 apcc-nav-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
-                <a href="{{ route('member.profile.photos') }}" class="apcc-nav-item">
-                    <div class="apcc-nav-icon apcc-nav-icon--purple">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    </div>
-                    <div class="apcc-nav-text">
-                        <span class="apcc-nav-label">عکس پیشرفت</span>
-                        <span class="apcc-nav-meta">{{ $totalPhotosCount }} عکس</span>
                     </div>
                     <svg class="w-4 h-4 apcc-nav-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>

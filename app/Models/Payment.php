@@ -37,6 +37,7 @@ class Payment extends Model
         'failed_at' => 'datetime',
         'refunded_amount' => 'decimal:2',
         'refunded_at' => 'datetime',
+        'expires_at' => 'datetime',
     ];
 
     public function order()

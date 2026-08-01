@@ -20,7 +20,7 @@ class AdminManualAccessController extends Controller
         $this->authorize('viewAny', ManualAccessGrant::class);
 
         $grants = ManualAccessGrant::query()
-            ->with(['user', 'package', 'grantedBy'])
+            ->with(['user', 'package', 'grantor'])
             ->when($request->user_id, fn ($q, $id) => $q->where('user_id', $id))
             ->when($request->search, function ($q, $s) {
                 $q->whereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$s}%")
@@ -37,11 +37,18 @@ class AdminManualAccessController extends Controller
         $this->authorize('create', ManualAccessGrant::class);
 
         $data = $request->validated();
+
+        if (!empty($data['is_lifetime'])) {
+            $data['starts_at'] = now();
+            $data['ends_at'] = null;
+        }
+
         $data['granted_by'] = auth()->id();
+        $data['is_active'] = true;
 
         ManualAccessGrant::create($data);
 
-        return back()->with('success', 'Manual access granted successfully.');
+        return back()->with('success', 'دسترسی با موفقیت اعطا شد.');
     }
 
     public function destroy(ManualAccessGrant $grant)
@@ -49,11 +56,12 @@ class AdminManualAccessController extends Controller
         $this->authorize('delete', $grant);
 
         $grant->update([
+            'is_active' => false,
             'revoked_at' => now(),
             'revoked_by' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Access grant revoked.');
+        return back()->with('success', 'دسترسی اعطاشده لغو شد.');
     }
 
     public function history(User $user)
@@ -61,7 +69,7 @@ class AdminManualAccessController extends Controller
         $this->authorize('viewAny', ManualAccessGrant::class);
 
         $grants = ManualAccessGrant::where('user_id', $user->id)
-            ->with(['package', 'grantedBy'])
+            ->with(['package', 'grantor'])
             ->latest()
             ->paginate(20);
 

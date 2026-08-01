@@ -173,11 +173,6 @@ class User extends Authenticatable
         return $this->belongsToMany(Video::class, 'user_favorite_videos');
     }
 
-    public function photos()
-    {
-        return $this->hasMany(UserPhoto::class);
-    }
-
     public function hasActiveAccess(): bool
     {
         return $this->activeSubscriptions()->exists()

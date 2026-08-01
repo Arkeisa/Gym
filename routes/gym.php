@@ -34,9 +34,6 @@ Route::middleware([
     Route::put('/profile', [GymProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/photo', [GymProfileController::class, 'updatePhoto'])->name('profile.updatePhoto');
 
-    Route::get('/profile/photos', [GymProfileController::class, 'photos'])->name('profile.photos');
-    Route::post('/profile/photos', [GymProfileController::class, 'storePhotos'])->name('profile.photos.store');
-
     Route::get('/onboarding', [GymOnboardingController::class, 'show'])->name('onboarding.show');
     Route::post('/onboarding', [GymOnboardingController::class, 'submit'])->name('onboarding.submit');
 

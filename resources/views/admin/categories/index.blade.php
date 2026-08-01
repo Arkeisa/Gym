@@ -48,11 +48,12 @@
                                 <span class="font-semibold text-white">{{ $category->name }}</span>
                             </td>
                             <td class="px-6 py-4">
-                                @if($category->is_active)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400">فعال</span>
-                                @else
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-500/10 text-gray-400">غیرفعال</span>
-                                @endif
+                                <form action="{{ route('admin.categories.toggleActive', $category) }}" method="POST" x-data>
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition cursor-pointer {{ $category->is_active ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20' : 'bg-gray-500/10 text-gray-400 hover:bg-gray-600' }}">
+                                        {{ $category->is_active ? 'فعال' : 'غیرفعال' }}
+                                    </button>
+                                </form>
                             </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-400">{{ $category->videos_count ?? 0 }}</span>

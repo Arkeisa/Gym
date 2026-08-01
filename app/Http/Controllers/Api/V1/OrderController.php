@@ -9,11 +9,18 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Notifications\NewOrderNotification;
+use App\Services\DiscountLifecycleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    protected DiscountLifecycleService $discountLifecycle;
+
+    public function __construct(DiscountLifecycleService $discountLifecycle)
+    {
+        $this->discountLifecycle = $discountLifecycle;
+    }
     public function index(Request $request)
     {
         $orders = Order::with('items')
@@ -166,6 +173,8 @@ class OrderController extends Controller
                 'delivery_cost' => $deliveryCost,
                 'final_total' => $finalTotal,
                 'discount_code' => $validated['discount_code'] ?? null,
+                'discount_code_id' => $discount ? $discount->id : null,
+                'discount_percentage' => $discount ? $discount->percentage : null,
             ]);
 
             foreach ($orderItemsData as $itemData) {
@@ -173,8 +182,13 @@ class OrderController extends Controller
                 OrderItem::create($itemData);
             }
 
-            if ($discount) {
-                $discount->increment('used_count');
+            if ($discount && !$this->discountLifecycle->reserveForOrder($order)) {
+                DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This discount code has reached its usage limit.',
+                ], 422);
             }
 
             Cart::where('userid', $user->id)->delete();
@@ -238,6 +252,8 @@ class OrderController extends Controller
         }
 
         $order->update(['status' => 'canceled']);
+
+        $this->discountLifecycle->release($order);
 
         return response()->json([
             'success' => true,

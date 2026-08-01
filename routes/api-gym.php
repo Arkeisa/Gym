@@ -8,7 +8,6 @@ use App\Http\Controllers\Api\V1\GymCheckoutController as ApiGymCheckoutControlle
 use App\Http\Controllers\Api\V1\GymWatchController;
 use App\Http\Controllers\Api\V1\GymDashboardController as ApiGymDashboardController;
 use App\Http\Controllers\Api\V1\GymProfileController as ApiGymProfileController;
-use App\Http\Controllers\Api\V1\GymPhotoController;
 use App\Http\Controllers\Api\V1\GymOnboardingController as ApiGymOnboardingController;
 
 // Public
@@ -28,8 +27,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('gym/checkout/{package}', [ApiGymCheckoutController::class, 'process'])->name('api.gym.checkout.process');
     Route::get('gym/watch/{video}/manifest', [GymWatchController::class, 'manifest'])->name('gym.watch.manifest');
     Route::post('gym/watch/{video}/progress', [GymWatchController::class, 'updateProgress'])->name('api.gym.watch.progress');
-    Route::get('gym/photos', [GymPhotoController::class, 'index'])->name('api.gym.photos.index');
-    Route::post('gym/photos', [GymPhotoController::class, 'store'])->name('api.gym.photos.store');
     Route::get('gym/onboarding', [ApiGymOnboardingController::class, 'show'])->name('api.gym.onboarding.show');
     Route::post('gym/onboarding', [ApiGymOnboardingController::class, 'submit'])->name('api.gym.onboarding.submit');
 });

@@ -2,12 +2,16 @@
 
 namespace App\Services;
 
+use App\Models\Discount;
 use App\Models\Package;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
 class CartService
 {
     protected string $sessionKey = 'gym_cart';
+
+    protected string $discountSessionKey = 'gym_cart_discount';
 
     public function getItems(): array
     {
@@ -51,6 +55,65 @@ class CartService
     public function clear(): void
     {
         Session::forget($this->sessionKey);
+        $this->removeDiscount();
+    }
+
+    public function applyDiscount(Discount $discount): void
+    {
+        Session::put($this->discountSessionKey, [
+            'discount_id' => $discount->id,
+            'code' => $discount->code,
+            'applied_at' => now()->toIso8601String(),
+        ]);
+    }
+
+    public function getAppliedDiscount(): ?Discount
+    {
+        $data = Session::get($this->discountSessionKey);
+
+        if (empty($data['discount_id'])) {
+            return null;
+        }
+
+        return Discount::find($data['discount_id']);
+    }
+
+    public function hasAppliedDiscount(): bool
+    {
+        return $this->getAppliedDiscount() !== null;
+    }
+
+    public function removeDiscount(): void
+    {
+        Session::forget($this->discountSessionKey);
+    }
+
+    public function getDiscountedTotals(): array
+    {
+        $subtotal = $this->getSubtotal();
+        $discount = $this->getAppliedDiscount();
+
+        $discountAmount = 0;
+        $percentage = null;
+        $code = null;
+
+        $userId = Auth::id();
+
+        if ($discount && $discount->isValid()
+            && ($userId === null || !$discount->perUserLimitExceeded($userId))
+            && ($discount->min_order_amount === null || $subtotal >= (float) $discount->min_order_amount)) {
+            $percentage = (float) $discount->percentage;
+            $discountAmount = round($subtotal * ($percentage / 100), 2);
+            $code = $discount->code;
+        }
+
+        return [
+            'subtotal' => $subtotal,
+            'discount_amount' => $discountAmount,
+            'discount_percentage' => $percentage,
+            'discount_code' => $code,
+            'final_total' => max(0, $subtotal - $discountAmount),
+        ];
     }
 
     public function getCount(): int

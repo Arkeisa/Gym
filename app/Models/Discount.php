@@ -19,6 +19,7 @@ class Discount extends Model
         'is_active',
         'min_order_amount',
         'max_uses',
+        'per_user_limit',
         'used_count',
     ];
 
@@ -29,6 +30,7 @@ class Discount extends Model
         'is_active' => 'boolean',
         'min_order_amount' => 'decimal:2',
         'max_uses' => 'integer',
+        'per_user_limit' => 'integer',
         'used_count' => 'integer',
     ];
 
@@ -79,5 +81,33 @@ class Discount extends Model
         return $query->where('is_active', true)
                      ->where('start_date', '<=', $now)
                      ->where('end_date', '>=', $now);
+    }
+
+    public function usages()
+    {
+        return $this->hasMany(DiscountUsage::class);
+    }
+
+    public function usageCountForUser(int $userId): int
+    {
+        return DiscountUsage::query()
+            ->where('discount_id', $this->id)
+            ->where('user_id', $userId)
+            ->whereIn('status', [DiscountUsage::STATUS_RESERVED, DiscountUsage::STATUS_CONSUMED])
+            ->count();
+    }
+
+    public function perUserLimitExceeded(int $userId): bool
+    {
+        return $this->per_user_limit !== null
+            && $this->usageCountForUser($userId) >= (int) $this->per_user_limit;
+    }
+
+    public function activeReservedCount(): int
+    {
+        return DiscountUsage::query()
+            ->where('discount_id', $this->id)
+            ->where('status', DiscountUsage::STATUS_RESERVED)
+            ->count();
     }
 }

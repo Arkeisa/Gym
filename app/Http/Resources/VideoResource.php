@@ -14,8 +14,6 @@ class VideoResource extends JsonResource
             'slug' => $this->slug,
             'description' => $this->description,
             'thumbnail_url' => $this->thumbnail_url,
-            'video_url' => $this->video_url,
-            'hls_url' => $this->hls_url,
             'duration_seconds' => $this->duration_seconds,
             'duration_formatted' => $this->duration_formatted,
             'difficulty' => $this->difficulty,

@@ -63,7 +63,7 @@
                                @click="togglePlay()"
                                @mousemove="showControls()"
                                @touchstart="onTouchStart()">
-                            <source src="{{ route('media.stream', $video) }}" type="video/mp4">
+                            <source src="{{ URL::temporarySignedRoute('media.stream', now()->addMinutes(config('media.stream_url_ttl_minutes', 60)), ['video' => $video->id]) }}" type="video/mp4">
                         </video>
 
                         {{-- Loading overlay --}}
@@ -241,11 +241,13 @@
                                         <div class="bg-white/5 rounded-xl p-4 border border-white/10">
                                             <p class="text-white font-medium text-sm mb-1">{{ $pkg->name }}</p>
                                             <p class="text-2xl sm:text-3xl font-bold text-amber-400 mb-4">{{ formatToman($pkg->price) }}</p>
-                                            <a href="{{ $saleInfo['purchaseUrl'] ?? route('packages.show', $pkg->slug) }}"
-                                               class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-red-500 to-red-600 text-white font-bold hover:from-red-600 hover:to-red-700 transition-all shadow-lg shadow-red-600/20 w-full justify-center text-sm sm:text-base">
-                                                {{ $saleInfo['purchaseLabel'] ?? 'خرید اشتراک پکیج' }}
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                            </a>
+                                            <form method="POST" action="{{ $saleInfo['purchaseUrl'] ?? route('member.cart.add', $pkg) }}">
+                                                @csrf
+                                                <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-l from-red-500 to-red-600 text-white font-bold hover:from-red-600 hover:to-red-700 transition-all shadow-lg shadow-red-600/20 w-full justify-center text-sm sm:text-base">
+                                                    {{ $saleInfo['purchaseLabel'] ?? 'افزودن به سبد خرید' }}
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                                </button>
+                                            </form>
                                         </div>
                                     @else
                                         <p class="text-gray-400 text-sm">این ویدیو در حال حاضر قابل خرید نیست.</p>
@@ -302,6 +304,12 @@
                             <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/20">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 رایگان
+                            </span>
+                        @endif
+                        @if($video->is_package_only)
+                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold border border-amber-500/20">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                فقط پکیج
                             </span>
                         @endif
                         @if($video->formatted_duration)

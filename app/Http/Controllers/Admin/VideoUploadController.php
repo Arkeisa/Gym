@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class VideoUploadController extends Controller
 {
@@ -172,8 +173,8 @@ class VideoUploadController extends Controller
         $ext = pathinfo($sessionData['filename'], PATHINFO_EXTENSION) ?: 'mp4';
         $finalFilename = 'videos/' . $sessionId . '.' . $ext;
 
-        $finalPath = Storage::disk('public')->path($finalFilename);
-        Storage::disk('public')->makeDirectory('videos');
+        $finalPath = Storage::disk('media')->path($finalFilename);
+        Storage::disk('media')->makeDirectory('videos');
 
         $handle = fopen($finalPath, 'wb');
 
@@ -226,22 +227,52 @@ class VideoUploadController extends Controller
             'comments_enabled' => 'nullable|boolean',
             'category_ids' => 'nullable|array',
             'category_ids.*' => 'exists:video_categories,id',
-            'package_ids' => 'nullable|array',
-            'package_ids.*' => 'exists:packages,id',
+            'package_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('packages', 'id')
+                    ->where('is_active', 1)
+                    ->whereNull('deleted_at'),
+            ],
             'episode_number' => 'nullable|integer|min:1',
             'thumbnail_path' => 'nullable|string|max:255',
         ]);
 
+        if ($request->has('package_ids')) {
+            return response()->json(['success' => false, 'message' => 'فرمت پکیج نامعتبر است.'], 422);
+        }
+
+        $isFree = $request->input('is_free') === '1';
+        $isPackageOnly = $request->input('is_package_only') === '1';
+        $packageId = $videoData['package_id'] ?? null;
+
+        if ($isFree && $isPackageOnly) {
+            return response()->json(['success' => false, 'message' => 'یک ویدیو نمی‌تواند همزمان رایگان و فقط-پکیجی باشد.'], 422);
+        }
+
+        $videoData['is_free'] = $isFree;
+        $videoData['is_package_only'] = $isPackageOnly;
+
+        if ($isFree) {
+            $videoData['price'] = null;
+            if (!empty($packageId)) {
+                return response()->json(['success' => false, 'message' => 'ویدیوی رایگان نمی‌تواند به پکیج متصل باشد.'], 422);
+            }
+        } elseif ($isPackageOnly) {
+            $videoData['price'] = null;
+            if (empty($packageId)) {
+                return response()->json(['success' => false, 'message' => 'برای ویدیوی فقط-پکیجی باید یک پکیج انتخاب کنید.'], 422);
+            }
+        } else {
+            $videoData['price'] = normalizePrice($request->input('price'));
+            if (!empty($packageId)) {
+                return response()->json(['success' => false, 'message' => 'ویدیوی قابل خرید جداگانه نمی‌تواند به پکیج متصل باشد.'], 422);
+            }
+        }
+
         $videoData['source_video_path'] = $finalFilename;
         $videoData['processing_status'] = Video::PROCESSING_PENDING;
         $videoData['publication_status'] = $videoData['publication_status'] ?? Video::PUBLICATION_DRAFT;
-
-        $videoData['is_free'] = $request->input('is_free') === '1';
-        if ($videoData['is_free']) {
-            $videoData['price'] = null;
-        } else {
-            $videoData['price'] = normalizePrice($request->input('price'));
-        }
 
         $videoData['uploader_id'] = auth()->id();
 
@@ -251,12 +282,10 @@ class VideoUploadController extends Controller
             $video->categories()->sync($videoData['category_ids']);
         }
 
-        if (isset($videoData['package_ids'])) {
-            $syncData = [];
-            foreach ($videoData['package_ids'] as $packageId) {
-                $syncData[$packageId] = ['episode_number' => $videoData['episode_number'] ?? null];
-            }
-            $video->packages()->sync($syncData);
+        if ($isPackageOnly && !empty($packageId)) {
+            $video->packages()->sync([
+                $packageId => ['episode_number' => $videoData['episode_number'] ?? null],
+            ]);
         }
 
         ProcessVideo::dispatch($video->id);

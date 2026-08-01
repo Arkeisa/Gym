@@ -27,7 +27,8 @@ class VideoPlaybackService
 
     public function __construct(
         protected PackageAccessService $packageAccessService,
-        protected VideoPurchaseAccessService $videoPurchaseAccessService
+        protected VideoPurchaseAccessService $videoPurchaseAccessService,
+        protected MediaStorageService $mediaStorage
     ) {}
 
     public function resolve(Video $video, ?User $user): array
@@ -46,20 +47,24 @@ class VideoPlaybackService
             return $this->mode(self::MODE_FAILED, null, 'پردازش ویدیو با خطا مواجه شد.');
         }
 
-        $sourceExists = $video->source_video_path && file_exists(public_path('uploads/' . $video->source_video_path));
+        $sourceExists = $this->mediaStorage->exists($video->source_video_path);
 
         if (($status === Video::PROCESSING_PENDING || $status === Video::PROCESSING_COMPLETED) && !$sourceExists) {
             return $this->mode(self::MODE_UNAVAILABLE, null, 'فایل ویدیو در دسترس نیست.');
         }
 
         if ($video->is_free) {
-            if ($video->hls_master_path && file_exists(public_path('uploads/' . $video->hls_master_path))) {
+            if ($this->mediaStorage->exists($video->hls_master_path)) {
                 return $this->mode(self::MODE_FULL_HLS, $video->hls_master_path);
             }
             if ($sourceExists) {
                 return $this->mode(self::MODE_FULL_PROGRESSIVE, $video->source_video_path);
             }
             return $this->mode(self::MODE_UNAVAILABLE, null, 'فایل ویدیو در دسترس نیست.');
+        }
+
+        if ($user && $user->isBlocked()) {
+            return $this->mode(self::MODE_LOCKED, null, 'حساب شما به حالت تعلیق درآمده است.');
         }
 
         $isAdmin = $user && $user->isAdmin();
@@ -94,7 +99,7 @@ class VideoPlaybackService
 
     protected function grantAccess(Video $video, bool $sourceExists): array
     {
-        if ($video->hls_master_path && file_exists(public_path('uploads/' . $video->hls_master_path))) {
+        if ($this->mediaStorage->exists($video->hls_master_path)) {
             return $this->mode(self::MODE_FULL_HLS, $video->hls_master_path);
         }
         if ($sourceExists) {

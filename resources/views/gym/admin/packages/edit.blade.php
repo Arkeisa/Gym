@@ -77,8 +77,10 @@
             </div>
             <div class="grid grid-cols-1 gap-5 p-6 sm:grid-cols-2">
                 <div>
-                    <label for="price" class="block text-sm font-medium text-gray-300">قیمت (تومان) <span class="text-red-500">*</span></label>
-                    <input type="number" name="price" id="price" value="{{ old('price', $package->price) }}" step="1000" min="0" required
+                    <label for="price_display" class="block text-sm font-medium text-gray-300">قیمت (تومان) <span class="text-red-500">*</span></label>
+                    <input type="hidden" name="price" :value="priceValue">
+                    <input type="text" name="price_display" id="price_display" x-model="priceDisplay" @input="onPriceInput" inputmode="numeric" required
+                        placeholder="0"
                         class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
                     @error('price') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
                 </div>
@@ -202,9 +204,21 @@ function packageForm() {
         name: '{{ old('name', $package->name) }}',
         slug: '{{ old('slug', $package->slug) }}',
         benefits: @json(old('benefits') ?: $package->benefits ?? ['']),
+        priceDisplay: '{{ old('price', $package->price) ? formatTomanPlain(old('price', $package->price)) : '' }}',
+        priceValue: '{{ old('price', $package->price) }}',
         showHomepageOrder: {{ old('featured', $package->featured) ? 'true' : 'false' }},
         featuredChanged(checked) {
             this.showHomepageOrder = checked;
+        },
+        onPriceInput(event) {
+            let val = event.target.value;
+            const persianMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+            const arabicMap  = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+            val = val.replace(/[۰-۹]/g, d => persianMap[d]);
+            val = val.replace(/[٠-٩]/g, d => arabicMap[d]);
+            val = val.replace(/[^0-9]/g, '');
+            this.priceValue = val;
+            this.priceDisplay = val.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         },
         transliterate(str) {
             return str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');

@@ -17,6 +17,8 @@
     $isStandalonePaid = $saleType === 'standalone_paid';
     $isPackageVideo = $saleType === 'package_video';
     $showBadge = !$isAccessible || $isFree;
+    $visibleCategories = $video->categories->take(3);
+    $remainingCategories = max($video->categories->count() - 3, 0);
 @endphp
 
 <a href="{{ route('videos.show', $video->slug) }}"
@@ -118,43 +120,47 @@
 
     {{-- Metadata --}}
     <div class="flex-1 p-4 flex flex-col">
-        <h3 class="font-bold text-white text-sm leading-relaxed line-clamp-2 group-hover:text-red-400 transition-colors duration-200">
+        <h3 class="font-black text-white text-base leading-relaxed line-clamp-2 group-hover:text-red-400 transition-colors duration-200">
             {{ $video->title }}
         </h3>
 
         {{-- Price row for standalone paid videos --}}
-        @if($isStandalonePaid && $cv['formattedPriceFull'] ?? null)
-            <div class="mt-2">
-                <span class="text-sm font-bold text-red-400">{{ $cv['formattedPriceFull'] }}</span>
+        @if($isStandalonePaid && !empty($cv['formattedPriceFull']))
+            <div class="mt-2.5">
+                <span class="text-lg font-black text-red-400">{{ $cv['formattedPriceFull'] }}</span>
+            </div>
+        @elseif($isPackageVideo && ($cv['associatedPackage'] ?? null))
+            @php $pkg = $cv['associatedPackage']; @endphp
+            <div class="mt-2.5">
+                <div class="flex items-center gap-1.5 {{ $isAccessible ? 'text-emerald-400' : 'text-red-400' }}">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-sm font-black">{{ $isAccessible ? 'داخل پکیج' : 'فقط داخل پکیج' }}</span>
+                </div>
+                <div class="mt-1 text-[11px] font-medium text-gray-400 truncate" dir="rtl">
+                    دسترسی با پکیج {{ $pkg->name }}
+                </div>
             </div>
         @endif
 
-        <div class="mt-auto pt-3 flex items-center flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-gray-500">
+        <div class="mt-auto pt-3.5 flex items-center flex-wrap gap-1.5 text-[11px] text-gray-500">
             @if($video->categories->count() > 0)
-                <span class="inline-flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-                    </svg>
-                    <span class="truncate max-w-[100px]">{{ $video->categories->first()->name }}</span>
-                </span>
+                @foreach($visibleCategories as $category)
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] font-medium text-gray-400 group-hover:border-red-500/25 group-hover:text-gray-300 transition-colors">
+                        {{ $category->name }}
+                    </span>
+                @endforeach
+                @if($remainingCategories > 0)
+                    <span class="inline-flex items-center px-1.5 text-[11px] font-bold text-gray-500" aria-hidden="true">…</span>
+                @endif
             @endif
 
             @php $trainerName = $video->trainer_display_name; @endphp
             @if($trainerName)
-                <span class="inline-flex items-center gap-1">
+                <span class="inline-flex items-center gap-1 mr-1">
                     <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                     <span class="truncate max-w-[80px]">{{ $trainerName }}</span>
-                </span>
-            @endif
-
-            @if($video->packages->count() > 0)
-                <span class="inline-flex items-center gap-1 text-red-400/80 font-medium">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <span class="truncate max-w-[80px]">{{ $video->packages->first()->name }}</span>
                 </span>
             @endif
 

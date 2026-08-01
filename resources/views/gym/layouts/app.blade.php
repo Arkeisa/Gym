@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#0a0a0a">
     @yield('meta')
     <title>@yield('title', 'باشگاه ورزشی')</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">
     <script>document.documentElement.classList.add('js-enabled');</script>
@@ -29,7 +30,7 @@
 <body class="font-vazir bg-[#111214] text-gray-100 antialiased">
 
 {{-- Navigation --}}
-    <nav x-data="publicHeader()" x-init="init()"
+    <nav x-data="publicHeader()" x-init="init()" @keydown.escape.window="closeMobileMenu()"
          :class="scrolled ? 'is-scrolled' : ''"
          class="site-header fixed top-0 inset-x-0 z-50">
         <div class="gym-public-shell">
@@ -116,41 +117,119 @@
                 </div>
 
                 {{-- Mobile Hamburger --}}
-                <button @click="mobileOpen = !mobileOpen" class="lg:hidden p-2 rounded-lg hover:bg-white/10 transition-colors text-white" aria-expanded="false" aria-controls="mobile-menu" aria-label="منوی موبایل">
-                    <svg x-show="!mobileOpen" width="24" height="24" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                    <svg x-show="mobileOpen" x-cloak width="24" height="24" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
+                <button @click="toggleMobileMenu()" x-ref="menuToggle" :class="mobileOpen ? 'is-open' : ''" class="gym-hamburger lg:hidden" :aria-expanded="mobileOpen ? 'true' : 'false'" aria-controls="mobile-menu" aria-label="منوی موبایل">
+                    <span class="gym-hamburger__bar gym-hamburger__bar--top"></span>
+                    <span class="gym-hamburger__bar gym-hamburger__bar--mid"></span>
+                    <span class="gym-hamburger__bar gym-hamburger__bar--bottom"></span>
                 </button>
             </div>
         </div>
 
-        {{-- Mobile Menu --}}
-        <div x-show="mobileOpen" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-4" class="mobile-menu lg:hidden bg-gray-900 border-t border-white/10 shadow-xl" id="mobile-menu" role="dialog" aria-label="منوی موبایل">
-            <div class="max-w-7xl mx-auto px-4 py-4 space-y-1">
-                <a href="{{ route('home') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">خانه</a>
-                <a href="{{ route('packages.index') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">پکیج‌ها</a>
-                <a href="{{ route('videos.index') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">ویدیوها</a>
-                <a href="{{ route('about') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">درباره ما</a>
-                <hr class="border-white/10 my-2">
-                @auth
-                    @if(auth()->user()?->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors">پنل مدیریت</a>
-                    @endif
-                    <a href="{{ route('dashboard') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">داشبورد</a>
-                    <a href="{{ route('member.profile.edit') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">پروفایل</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="w-full text-right px-4 py-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors">خروج</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="block px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-colors">ورود</a>
-                    <a href="{{ route('register') }}" class="block px-4 py-3 rounded-lg text-sm font-medium bg-red-600 text-white text-center mt-2">ثبت‌نام</a>
-                @endauth
+        {{-- Mobile Menu Drawer (teleported to body) --}}
+        <template x-teleport="body">
+            <div class="gym-mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="منوی موبایل">
+                <div class="gym-mobile-menu__backdrop" @click="closeMobileMenu()" aria-hidden="true"
+                     x-show="mobileOpen"
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     x-transition:leave="transition ease-in duration-150"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"></div>
+                <aside class="gym-mobile-menu__panel" aria-label="فهرست"
+                     x-show="mobileOpen"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 -translate-x-full"
+                     x-transition:enter-end="opacity-100 translate-x-0"
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100 translate-x-0"
+                     x-transition:leave-end="opacity-0 -translate-x-full">
+                    <div class="gym-mobile-menu__head">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30" style="clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);">
+                                <svg class="w-5 h-5 text-white" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <span class="text-lg font-bold text-white">باشگاه قدرت</span>
+                        </div>
+                        <button type="button" x-ref="menuClose" @click="closeMobileMenu()" class="gym-mobile-menu__close" aria-label="بستن منو">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    @auth
+                        <div class="gym-mobile-menu__account">
+                            <div class="flex items-center gap-3">
+                                @if(auth()->user()->profile_photo_url)
+                                    <img src="{{ auth()->user()->profile_photo_url }}" class="w-11 h-11 rounded-full object-cover" alt="">
+                                @else
+                                    <div class="w-11 h-11 rounded-full bg-red-600/20 border border-red-500/40 flex items-center justify-center text-base font-black text-red-400">
+                                        {{ mb_substr(auth()->user()->name, 0, 1) }}
+                                    </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-white truncate">{{ auth()->user()->name }}</div>
+                                    <div class="text-xs text-gray-500 truncate">{{ auth()->user()->email ?? '' }}</div>
+                                </div>
+                            </div>
+                            <div class="gym-mobile-menu__account-actions">
+                                <a href="{{ route('dashboard') }}">داشبورد</a>
+                                <a href="{{ route('member.profile.edit') }}">پروفایل</a>
+                            </div>
+                        </div>
+                    @else
+                        <div class="gym-mobile-menu__account">
+                            <div class="text-sm font-bold text-white mb-1">عضو باشگاه قدرت شوید</div>
+                            <div class="text-xs" style="color: #8b8fa3;">با ثبت‌نام رایگان به برنامه‌ها دسترسی پیدا کنید.</div>
+                            <div class="gym-mobile-menu__account-actions">
+                                <a href="{{ route('register') }}">ثبت‌نام</a>
+                                <a href="{{ route('login') }}">ورود</a>
+                            </div>
+                        </div>
+                    @endauth
+
+                    <nav class="gym-mobile-menu__nav">
+                        <a href="{{ route('home') }}" class="gym-mobile-menu__link {{ request()->routeIs('home') ? 'is-active' : '' }}">خانه</a>
+                        <a href="{{ route('packages.index') }}" class="gym-mobile-menu__link {{ request()->routeIs('packages.*') ? 'is-active' : '' }}">پکیج‌ها</a>
+                        <a href="{{ route('videos.index') }}" class="gym-mobile-menu__link {{ request()->routeIs('videos.*') ? 'is-active' : '' }}">ویدیوها</a>
+                        <a href="{{ route('about') }}" class="gym-mobile-menu__link {{ request()->routeIs('about') ? 'is-active' : '' }}">درباره ما</a>
+                    </nav>
+
+                    @auth
+                        @if(auth()->user()?->isAdmin())
+                            <div class="gym-mobile-menu__manage">
+                                <a href="{{ route('admin.dashboard') }}" class="gym-mobile-menu__manage-link">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    پنل مدیریت
+                                </a>
+                            </div>
+                        @endif
+                    @endauth
+
+                    <div class="gym-mobile-menu__foot">
+                        @auth
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="gym-mobile-menu__logout">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                    </svg>
+                                    خروج از حساب
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('register') }}" class="gym-btn gym-btn--sm w-full">ثبت‌نام رایگان</a>
+                            <a href="{{ route('login') }}" class="gym-btn gym-btn--ghost gym-btn--sm w-full mt-2">ورود</a>
+                        @endauth
+                    </div>
+                </aside>
             </div>
-        </div>
+        </template>
     </nav>
 
     {{-- Unified Toast Component --}}
@@ -277,13 +356,18 @@
                     this.mobileOpen = !this.mobileOpen;
                     if (this.mobileOpen) {
                         document.body.style.overflow = 'hidden';
+                        this.$nextTick(() => {
+                            if (this.$refs.menuClose) this.$refs.menuClose.focus();
+                        });
                     } else {
                         document.body.style.overflow = '';
+                        if (this.$refs.menuToggle) this.$refs.menuToggle.focus();
                     }
                 },
                 closeMobileMenu() {
                     this.mobileOpen = false;
                     document.body.style.overflow = '';
+                    if (this.$refs.menuToggle) this.$refs.menuToggle.focus();
                 },
                 async fetchCartCount() {
                     try {

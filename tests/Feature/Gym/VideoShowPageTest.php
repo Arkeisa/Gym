@@ -6,11 +6,12 @@ use App\Models\Package;
 use App\Models\User;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\InteractsWithMediaStreams;
 use Tests\TestCase;
 
 class VideoShowPageTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, InteractsWithMediaStreams;
 
     protected function setUp(): void
     {
@@ -76,6 +77,8 @@ class VideoShowPageTest extends TestCase
             'publication_status' => 'published',
             'processing_status' => 'completed',
             'duration_seconds' => 600,
+            'is_package_only' => true,
+            'price' => null,
             'source_video_path' => 'videos/test.mp4',
         ]);
 
@@ -108,10 +111,10 @@ class VideoShowPageTest extends TestCase
         $response = $this->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertSee('برای تماشای این ویدیو باید به پکیج مربوطه دسترسی داشته باشید');
-        $response->assertSee(route('packages.show', $video->packages->first()->slug));
+        $response->assertSee('برای دسترسی به این ویدیو، لطفاً پکیج مربوطه را تهیه فرمایید.');
+        $response->assertSee(route('member.cart.add', $video->packages->first()));
         $response->assertDontSee(route('member.videos.play', $video->slug));
-        $response->assertDontSee(route('media.stream', $video));
+        $response->assertDontSee($this->streamUrl($video));
     }
 
     public function test_member_without_access_gets_locked_state(): void
@@ -122,10 +125,10 @@ class VideoShowPageTest extends TestCase
         $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertSee('برای تماشای این ویدیو باید به پکیج مربوطه دسترسی داشته باشید');
-        $response->assertSee(route('packages.show', $video->packages->first()->slug));
+        $response->assertSee('برای دسترسی به این ویدیو، لطفاً پکیج مربوطه را تهیه فرمایید.');
+        $response->assertSee(route('member.cart.add', $video->packages->first()));
         $response->assertDontSee(route('member.videos.play', $video->slug));
-        $response->assertDontSee(route('media.stream', $video));
+        $response->assertDontSee($this->streamUrl($video));
     }
 
     public function test_member_with_access_can_view_paid_video(): void
@@ -223,7 +226,7 @@ class VideoShowPageTest extends TestCase
     {
         $video = $this->createPaidVideo();
 
-        $response = $this->get(route('media.stream', $video));
+        $response = $this->get($this->streamUrl($video));
 
         $response->assertStatus(403);
     }
@@ -233,7 +236,7 @@ class VideoShowPageTest extends TestCase
         $user = $this->createMember();
         $video = $this->createPaidVideo();
 
-        $response = $this->actingAs($user)->get(route('media.stream', $video));
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
 
         $response->assertStatus(403);
     }
@@ -256,7 +259,7 @@ class VideoShowPageTest extends TestCase
         $response = $this->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertDontSee('برای تماشای این ویدیو باید به پکیج مربوطه دسترسی داشته باشید');
+        $response->assertDontSee('برای دسترسی به این ویدیو، لطفاً پکیج مربوطه را تهیه فرمایید.');
     }
 
     public function test_guest_can_stream_free_video(): void
@@ -271,7 +274,7 @@ class VideoShowPageTest extends TestCase
         }
         file_put_contents($fullPath, 'dummy');
 
-        $response = $this->get(route('media.stream', $video));
+        $response = $this->get($this->streamUrl($video));
 
         $response->assertStatus(200);
     }
@@ -341,7 +344,7 @@ class VideoShowPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('رایگان');
         $response->assertDontSee('قفل است');
-        $response->assertDontSee('خرید اشتراک پکیج');
+        $response->assertDontSee('افزودن به سبد خرید');
     }
 
     public function test_paid_locked_page_contains_no_media_url(): void
@@ -351,8 +354,8 @@ class VideoShowPageTest extends TestCase
         $response = $this->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertDontSee(route('media.stream', $video));
-        $response->assertSee('این ویدیو بخشی از یک پکیج است');
+        $response->assertDontSee($this->streamUrl($video));
+        $response->assertSee('این ویدیو بخشی از یک پکیج می‌باشد');
     }
 
     public function test_video_uses_object_fit_contain(): void
@@ -399,7 +402,7 @@ class VideoShowPageTest extends TestCase
         $response->assertSee('این ویدیو پولی است');
         $response->assertSee('۵۰۰٬۰۰۰');
         $response->assertSee('خرید ویدیو');
-        $response->assertDontSee(route('media.stream', $video));
+        $response->assertDontSee($this->streamUrl($video));
         $response->assertDontSee('<source');
     }
 
@@ -457,7 +460,7 @@ class VideoShowPageTest extends TestCase
         $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertDontSee(route('media.stream', $video));
+        $response->assertDontSee($this->streamUrl($video));
         $response->assertDontSee('<source');
         $response->assertSee('این ویدیو پولی است');
     }
@@ -518,6 +521,7 @@ class VideoShowPageTest extends TestCase
             'duration_seconds' => 300,
             'price' => 100000,
             'is_free' => false,
+            'is_package_only' => true,
             'source_video_path' => 'videos/locked-package-nobuy.mp4',
         ]);
         $video->packages()->attach($package->id);
@@ -525,7 +529,7 @@ class VideoShowPageTest extends TestCase
         $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
 
         $response->assertStatus(200);
-        $response->assertSee('خرید اشتراک پکیج');
+        $response->assertSee('افزودن به سبد خرید');
         $response->assertDontSee('خرید ویدیو');
     }
 

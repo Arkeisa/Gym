@@ -3,6 +3,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Video;
+use Illuminate\Support\Facades\URL;
 
 class VideoAccessService
 {
@@ -23,7 +24,7 @@ class VideoAccessService
     {
         if (!$this->canPlay($user, $video)) return null;
 
-        return route('media.stream', $video);
+        return $this->signedStreamUrl($video);
     }
 
     public function authorizePlayback(User $user, Video $video): array
@@ -36,8 +37,17 @@ class VideoAccessService
 
         return [
             'authorized' => true,
-            'url' => route('media.stream', $video),
+            'url' => $this->signedStreamUrl($video),
             'watermark' => $user->name . ' ' . $user->lastname,
         ];
+    }
+
+    protected function signedStreamUrl(Video $video): string
+    {
+        return URL::temporarySignedRoute(
+            'media.stream',
+            now()->addMinutes(config('media.stream_url_ttl_minutes', 60)),
+            ['video' => $video->id]
+        );
     }
 }

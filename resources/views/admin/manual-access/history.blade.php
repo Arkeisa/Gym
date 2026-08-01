@@ -51,7 +51,7 @@
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400">{{ $grant->package->name ?? 'نامشخص' }}</span>
                             </td>
-                            <td class="px-6 py-4 text-gray-300">{{ $grant->grantedBy->name ?? 'سیستم' }}</td>
+                            <td class="px-6 py-4 text-gray-300">{{ $grant->grantor->name ?? 'سیستم' }}</td>
                             <td class="px-6 py-4 text-gray-400 text-xs">{{ \Morilog\Jalali\Jalalian::fromCarbon($grant->created_at)->format('Y/m/d H:i') }}</td>
                             <td class="px-6 py-4 text-gray-400 text-xs">{{ $grant->expires_at ? \Morilog\Jalali\Jalalian::fromCarbon($grant->expires_at)->format('Y/m/d H:i') : 'بدون محدودیت' }}</td>
                             <td class="px-6 py-4">

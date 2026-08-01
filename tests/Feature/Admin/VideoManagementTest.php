@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Jobs\ProcessVideo;
+use App\Models\Package;
 use App\Models\User;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -236,7 +237,7 @@ class VideoManagementTest extends TestCase
         ]);
 
         $job = new ProcessVideo($video->id);
-        $job->handle(app(\App\Services\VideoMetadataService::class));
+        $job->handle(app(\App\Services\VideoMetadataService::class), app(\App\Services\MediaStorageService::class));
 
         $video->refresh();
         $this->assertEquals(Video::PROCESSING_PENDING, $video->processing_status);
@@ -457,7 +458,7 @@ class VideoManagementTest extends TestCase
         $thumbnailBefore = $video->thumbnail_path;
 
         $job = new ProcessVideo($video->id);
-        $job->handle(app(\App\Services\VideoMetadataService::class));
+        $job->handle(app(\App\Services\VideoMetadataService::class), app(\App\Services\MediaStorageService::class));
 
         $video->refresh();
         $this->assertEquals($thumbnailBefore, $video->thumbnail_path);
@@ -608,6 +609,13 @@ class VideoManagementTest extends TestCase
     public function test_admin_index_contains_free_column(): void
     {
         $admin = $this->createAdmin();
+        Video::create([
+            'title' => 'Free Column Video',
+            'slug' => 'free-column-video',
+            'duration_seconds' => 100,
+            'publication_status' => 'published',
+            'is_free' => true,
+        ]);
 
         $response = $this->actingAs($admin)->get(route('admin.videos.index'));
 
@@ -942,5 +950,364 @@ class VideoManagementTest extends TestCase
         $video->refresh();
         $this->assertTrue($video->is_free);
         $this->assertNull($video->price);
+    }
+
+    public function test_admin_can_create_package_only_video(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Package Only Video',
+                'slug' => 'package-only-video',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_free' => false,
+                'is_package_only' => true,
+                'package_id' => $package->id,
+            ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('videos', [
+            'title' => 'Package Only Video',
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+        ]);
+
+        $video = Video::where('slug', 'package-only-video')->first();
+        $this->assertTrue($video->packages()->whereKey($package->id)->exists());
+    }
+
+    public function test_package_only_video_requires_at_least_one_package(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'No Package',
+                'slug' => 'no-package',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_package_only' => true,
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('package_id');
+    }
+
+    public function test_video_cannot_be_both_free_and_package_only(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Both Flags',
+                'slug' => 'both-flags',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_free' => true,
+                'is_package_only' => true,
+                'package_id' => $package->id,
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('is_package_only');
+    }
+
+    public function test_package_only_video_clears_forged_price(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Forged Package Price',
+                'slug' => 'forged-package-price',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_package_only' => true,
+                'price' => 999999,
+                'package_id' => $package->id,
+            ]);
+
+        $response->assertRedirect();
+
+        $video = Video::where('slug', 'forged-package-price')->first();
+        $this->assertTrue($video->is_package_only);
+        $this->assertNull($video->price);
+    }
+
+    public function test_admin_can_update_video_to_package_only(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'To Package Only',
+            'slug' => 'to-package-only',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+            'is_free' => false,
+            'price' => 250000,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'To Package Only',
+                'slug' => 'to-package-only',
+                'is_free' => false,
+                'is_package_only' => true,
+                'package_id' => $package->id,
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertTrue($video->is_package_only);
+        $this->assertFalse($video->is_free);
+        $this->assertNull($video->price);
+        $this->assertTrue($video->packages()->whereKey($package->id)->exists());
+    }
+
+    public function test_unrelated_edit_preserves_package_only_status_and_packages(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'Stable Package Only',
+            'slug' => 'stable-package-only',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'Stable Package Only Updated',
+                'slug' => 'stable-package-only',
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertTrue($video->is_package_only);
+        $this->assertTrue($video->packages()->whereKey($package->id)->exists());
+    }
+
+    public function test_admin_index_shows_package_only_badge(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'Index Package Only',
+            'slug' => 'index-package-only',
+            'duration_seconds' => 100,
+            'publication_status' => 'published',
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('فقط پکیج');
+        $response->assertSee('Index Package Only');
+    }
+
+    public function test_create_form_contains_package_only_toggle(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.create'));
+
+        $response->assertStatus(200);
+        $response->assertSee('ویدیوی فقط پکیج');
+        $response->assertSee('فقط با دسترسی به پکیج قابل تماشاست');
+    }
+
+    public function test_edit_form_contains_package_only_toggle(): void
+    {
+        $admin = $this->createAdmin();
+        $video = Video::create([
+            'title' => 'Edit Package Toggle',
+            'slug' => 'edit-package-toggle',
+            'duration_seconds' => 100,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.videos.edit', $video));
+
+        $response->assertStatus(200);
+        $response->assertSee('ویدیوی فقط پکیج');
+    }
+
+    public function test_package_only_to_standalone_paid_transition_saves_price_and_detaches_packages(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'Package Only To Paid',
+            'slug' => 'package-only-to-paid',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'Package Only To Paid',
+                'slug' => 'package-only-to-paid',
+                'is_free' => false,
+                'is_package_only' => false,
+                'price' => 250000,
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertFalse($video->is_package_only);
+        $this->assertFalse($video->is_free);
+        $this->assertEquals(250000, (float) $video->price);
+        $this->assertFalse($video->packages()->whereKey($package->id)->exists());
+    }
+
+    public function test_package_only_to_free_transition_normalizes_price_and_detaches_packages(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create(['name' => 'Pro', 'slug' => 'pro', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'Package Only To Free',
+            'slug' => 'package-only-to-free',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'Package Only To Free',
+                'slug' => 'package-only-to-free',
+                'is_free' => true,
+                'is_package_only' => false,
+                'price' => 999999,
+            ]);
+
+        $response->assertRedirect();
+
+        $video->refresh();
+        $this->assertFalse($video->is_package_only);
+        $this->assertTrue($video->is_free);
+        $this->assertNull($video->price);
+        $this->assertFalse($video->packages()->whereKey($package->id)->exists());
+    }
+
+    public function test_store_rejects_nonexistent_package_id(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Bad Package',
+                'slug' => 'bad-package',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_package_only' => true,
+                'package_id' => 999999,
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('package_id');
+    }
+
+    public function test_update_rejects_nonexistent_package_id(): void
+    {
+        $admin = $this->createAdmin();
+
+        $video = Video::create([
+            'title' => 'Bad Package Update',
+            'slug' => 'bad-package-update',
+            'duration_seconds' => 300,
+            'publication_status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.videos.update', $video), [
+                'title' => 'Bad Package Update',
+                'slug' => 'bad-package-update',
+                'is_package_only' => true,
+                'package_id' => 999999,
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('package_id');
+    }
+
+    public function test_store_rejects_inactive_package_id(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create([
+            'name' => 'Inactive',
+            'slug' => 'inactive',
+            'price' => 100000,
+            'duration_days' => 30,
+            'is_active' => false,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Inactive Package Video',
+                'slug' => 'inactive-package-video',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_package_only' => true,
+                'package_id' => $package->id,
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('package_id');
+    }
+
+    public function test_store_rejects_soft_deleted_package_id(): void
+    {
+        $admin = $this->createAdmin();
+        $package = Package::create([
+            'name' => 'To Delete',
+            'slug' => 'to-delete',
+            'price' => 100000,
+            'duration_days' => 30,
+        ]);
+        $package->delete();
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.videos.store'), [
+                'title' => 'Deleted Package Video',
+                'slug' => 'deleted-package-video',
+                'duration_seconds' => 600,
+                'publication_status' => 'draft',
+                'is_package_only' => true,
+                'package_id' => $package->id,
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('package_id');
     }
 }

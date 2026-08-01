@@ -66,7 +66,7 @@
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400">{{ $grant->package->name ?? 'نامشخص' }}</span>
                             </td>
-                            <td class="px-6 py-4 text-gray-300">{{ $grant->grantedBy->name ?? 'سیستم' }}</td>
+                            <td class="px-6 py-4 text-gray-300">{{ $grant->grantor->name ?? 'سیستم' }}</td>
                             <td class="px-6 py-4 text-gray-400 text-xs">{{ \Morilog\Jalali\Jalalian::fromCarbon($grant->created_at)->format('Y/m/d H:i') }}</td>
                             <td class="px-6 py-4">
                                 @if($grant->revoked)
@@ -78,8 +78,8 @@
                             <td class="px-6 py-4">
                                 <div class="flex items-center justify-center gap-2">
                                     @unless($grant->revoked)
-                                        <form method="POST" action="{{ route('admin.manualAccess.revoke', $grant) }}" onsubmit="return confirm('آیا از لغو این دسترسی اطمینان دارید؟')" class="inline">
-                                            @csrf @method('PATCH')
+                                        <form method="POST" action="{{ route('admin.manualAccess.destroy', $grant) }}" onsubmit="return confirm('آیا از لغو این دسترسی اطمینان دارید؟')" class="inline">
+                                            @csrf @method('DELETE')
                                             <button type="submit" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition" title="لغو دسترسی">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
                                             </button>

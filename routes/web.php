@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GymHomeController;
+use Illuminate\Support\Facades\View;
 use App\Http\Controllers\GymAboutController;
 use App\Http\Controllers\GymPackageController;
 use App\Http\Controllers\GymCheckoutController;
@@ -20,9 +21,10 @@ use App\Http\Controllers\Admin\AdminPackageController;
 use App\Http\Controllers\Admin\AdminVideoController;
 use App\Http\Controllers\Admin\VideoUploadController;
 use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminDiscountController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminManualAccessController;
-use App\Http\Controllers\Admin\AdminPhotoController;
 use App\Http\Controllers\Admin\AdminThemeController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminNotificationController;
@@ -36,6 +38,10 @@ use App\Http\Controllers\AdminCommentController;
 */
 
 Route::get('/', [GymHomeController::class, 'index'])->name('home');
+
+Route::get('/threads-diagnostic', function () {
+    return View::make('gym.diagnostic.threads-test');
+});
 Route::get('/about', [GymAboutController::class, 'index'])->name('about');
 Route::get('/packages', [GymPackageController::class, 'index'])->name('packages.index');
 Route::get('/packages/{slug}', [GymPackageController::class, 'show'])->name('packages.show');
@@ -52,7 +58,7 @@ Route::delete('/videos/{video}/comments/{comment}', [VideoCommentController::cla
 | Media Streaming (Protected)
 |--------------------------------------------------------------------------
 */
-Route::get('/media/video/{video}/stream', [MediaStreamController::class, 'stream'])->name('media.stream');
+Route::get('/media/video/{video}/stream', [MediaStreamController::class, 'stream'])->name('media.stream')->middleware('signed');
 
 /*
 |--------------------------------------------------------------------------
@@ -116,9 +122,6 @@ Route::middleware([
     Route::put('/profile', [GymProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/photo', [GymProfileController::class, 'updatePhoto'])->name('profile.updatePhoto');
 
-    Route::get('/profile/photos', [GymProfileController::class, 'photos'])->name('profile.photos');
-    Route::post('/profile/photos', [GymProfileController::class, 'storePhotos'])->name('profile.photos.store');
-
     Route::get('/onboarding', [GymOnboardingController::class, 'show'])->name('onboarding.show');
     Route::post('/onboarding', [GymOnboardingController::class, 'submit'])->name('onboarding.submit');
 
@@ -151,6 +154,8 @@ Route::middleware([
     });
 
     Route::get('/cart', [GymCartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/discount', [GymCartController::class, 'applyDiscount'])->name('cart.discount');
+    Route::delete('/cart/discount', [GymCartController::class, 'removeDiscount'])->name('cart.discount.remove');
     Route::post('/cart/{package}', [GymCartController::class, 'add'])->name('cart.add');
     Route::delete('/cart/{package}', [GymCartController::class, 'remove'])->name('cart.remove');
     Route::delete('/cart', [GymCartController::class, 'clear'])->name('cart.clear');
@@ -215,7 +220,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     });
 
     Route::resource('categories', AdminCategoryController::class);
+    Route::patch('categories/{category}/toggle-active', [AdminCategoryController::class, 'toggleActive'])->name('categories.toggleActive');
     Route::post('categories/reorder', [AdminCategoryController::class, 'reorder'])->name('categories.reorder');
+
+    Route::resource('discounts', AdminDiscountController::class)->except(['show']);
+    Route::patch('discounts/{discount}/toggle-active', [AdminDiscountController::class, 'toggleActive'])->name('discounts.toggleActive');
 
     Route::get('subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
     Route::get('subscriptions/{subscription}', [AdminSubscriptionController::class, 'show'])->name('subscriptions.show');
@@ -225,14 +234,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('subscriptions/{subscription}/cancel', [AdminSubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
     Route::post('subscriptions/{subscription}/extend', [AdminSubscriptionController::class, 'extend'])->name('subscriptions.extend');
 
+    Route::post('users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
+    Route::post('users/{user}/reactivate', [AdminUserController::class, 'reactivate'])->name('users.reactivate');
+    Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
     Route::get('manual-access', [AdminManualAccessController::class, 'index'])->name('manualAccess.index');
     Route::post('manual-access', [AdminManualAccessController::class, 'store'])->name('manualAccess.store');
     Route::delete('manual-access/{grant}', [AdminManualAccessController::class, 'destroy'])->name('manualAccess.destroy');
     Route::get('manual-access/history/{user}', [AdminManualAccessController::class, 'history'])->name('manualAccess.history');
-
-    Route::get('photos', [AdminPhotoController::class, 'index'])->name('photos.index');
-    Route::get('photos/{photo}', [AdminPhotoController::class, 'show'])->name('photos.show');
-    Route::post('photos/{photo}/review', [AdminPhotoController::class, 'review'])->name('photos.review');
 
     Route::get('theme', [AdminThemeController::class, 'show'])->name('theme.show');
     Route::put('theme', [AdminThemeController::class, 'update'])->name('theme.update');

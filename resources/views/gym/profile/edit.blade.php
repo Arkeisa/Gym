@@ -87,8 +87,7 @@
         </div>
 
         {{-- Actions --}}
-        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
-            <a href="{{ route('member.profile.photos') }}" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">مشاهده عکس‌های پیشرفت</a>
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end">
             <button type="submit" class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition shadow-sm">ذخیره تغییرات</button>
         </div>
     </form>

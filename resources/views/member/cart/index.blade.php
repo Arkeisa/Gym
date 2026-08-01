@@ -104,6 +104,38 @@
                         خلاصه سفارش
                     </h2>
 
+                    {{-- Discount Code --}}
+                    <div class="mb-5">
+                        @if($totals['discount_code'] ?? null)
+                            <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                        <span class="text-sm text-emerald-400 font-medium truncate">کد تخفیف {{ $appliedDiscount->code }}</span>
+                                    </div>
+                                    <form method="POST" action="{{ route('member.cart.discount.remove') }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs text-gray-400 hover:text-red-400 transition-colors flex-shrink-0">حذف</button>
+                                    </form>
+                                </div>
+                                <p class="text-xs text-emerald-400/70 mt-1">{{ $appliedDiscount->percentage }}٪ تخفیف اعمال شد</p>
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('member.cart.discount') }}" class="flex gap-2">
+                                @csrf
+                                <input type="text" name="code" value="{{ old('code', '') }}"
+                                    placeholder="کد تخفیف"
+                                    class="flex-1 rounded-xl bg-white/5 border border-white/10 text-sm px-4 py-2.5 focus:border-red-500/50 focus:ring-1 focus:ring-red-500/30 transition-all text-white placeholder-gray-500 min-w-0"
+                                    aria-label="کد تخفیف">
+                                <button type="submit"
+                                    class="px-4 py-2.5 bg-white/5 text-white text-sm font-medium rounded-xl hover:bg-white/10 transition flex-shrink-0">
+                                    اعمال
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+
                     <div class="space-y-3 mb-5">
                         @foreach($items as $item)
                             <div class="flex justify-between items-center text-sm">
@@ -118,9 +150,19 @@
                             <span class="text-gray-400">تعداد پکیج</span>
                             <span class="text-white font-medium">{{ persianNumber(count($items)) }}</span>
                         </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">جمع کل</span>
+                            <span class="text-white font-medium">{{ formatToman($totals['subtotal']) }}</span>
+                        </div>
+                        @if(($totals['discount_amount'] ?? 0) > 0)
+                            <div class="flex justify-between text-sm">
+                                <span class="text-emerald-400">تخفیف</span>
+                                <span class="text-emerald-400 font-medium">-{{ formatToman($totals['discount_amount']) }}</span>
+                            </div>
+                        @endif
                         <div class="flex justify-between">
-                            <span class="text-gray-400 text-sm">جمع کل</span>
-                            <span class="text-white font-bold text-xl">{{ formatToman($subtotal) }}</span>
+                            <span class="text-gray-400 text-sm">مبلغ قابل پرداخت</span>
+                            <span class="text-white font-bold text-xl">{{ formatToman($totals['final_total']) }}</span>
                         </div>
                     </div>
 

@@ -81,11 +81,6 @@ class RouteAccessibilityTest extends TestCase
         $this->get(route('member.orders.index'))->assertRedirect();
     }
 
-    public function test_member_photos_requires_auth(): void
-    {
-        $this->get(route('member.profile.photos'))->assertRedirect();
-    }
-
     // ─── Member Route Tests (authenticated) ─────────────────────
 
     public function test_authenticated_member_can_access_dashboard(): void
@@ -104,12 +99,6 @@ class RouteAccessibilityTest extends TestCase
     {
         $user = $this->createMember();
         $this->actingAs($user)->get(route('member.orders.index'))->assertOk();
-    }
-
-    public function test_authenticated_member_can_access_photos(): void
-    {
-        $user = $this->createMember();
-        $this->actingAs($user)->get(route('member.profile.photos'))->assertOk();
     }
 
     // ─── Admin Route Tests (unauthenticated) ─────────────────────

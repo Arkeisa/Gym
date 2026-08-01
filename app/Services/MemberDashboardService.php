@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Models\UserPhoto;
 use App\Models\WatchHistory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
@@ -11,14 +10,11 @@ use Illuminate\Support\Collection;
 class MemberDashboardService
 {
     protected PackageAccessService $accessService;
-    protected PhotoScheduleService $photoScheduleService;
 
     public function __construct(
-        PackageAccessService $accessService,
-        PhotoScheduleService $photoScheduleService
+        PackageAccessService $accessService
     ) {
         $this->accessService = $accessService;
-        $this->photoScheduleService = $photoScheduleService;
     }
 
     public function getDashboardData(User $user): array
@@ -62,18 +58,9 @@ class MemberDashboardService
             ->limit(5)
             ->get();
 
-        $overduePhotos = false;
-        try {
-            $overduePhotos = $this->photoScheduleService->getOverduePhotos($user);
-        } catch (\Exception $e) {
-            $overduePhotos = false;
-        }
-
         $profile = $user->profile;
         $completedVideosCount = $user->watchHistories()->whereNotNull('completed_at')->count();
         $startedVideosCount = $user->watchHistories()->whereNull('completed_at')->count();
-        $totalPhotosCount = $user->photos()->whereNotNull('uploaded_at')->count();
-        $latestPhoto = $user->photos()->whereNotNull('uploaded_at')->latest('uploaded_at')->first();
 
         $totalAccessibleVideos = 0;
         foreach ($activePackages as $pkg) {
@@ -83,7 +70,7 @@ class MemberDashboardService
         $profileCompletion = $this->calculateProfileCompletion($user, $profile);
 
         $nextBestAction = $this->determineNextBestAction(
-            $profileCompletion, $activeSubscription, $overduePhotos, $continueWatching, $startedVideosCount
+            $profileCompletion, $activeSubscription, $continueWatching, $startedVideosCount
         );
 
         $sub = $activeSubscription;
@@ -110,11 +97,8 @@ class MemberDashboardService
             'packagesProgress' => $packagesProgress,
             'activeSubscription' => $activeSubscription,
             'continueWatching' => $continueWatching,
-            'overduePhotos' => $overduePhotos,
             'completedVideosCount' => $completedVideosCount,
             'startedVideosCount' => $startedVideosCount,
-            'totalPhotosCount' => $totalPhotosCount,
-            'latestPhoto' => $latestPhoto,
             'totalAccessibleVideos' => $totalAccessibleVideos,
             'profileCompletion' => $profileCompletion,
             'nextBestAction' => $nextBestAction,
@@ -162,7 +146,6 @@ class MemberDashboardService
     protected function determineNextBestAction(
         array $profileCompletion,
         $activeSubscription,
-        $overduePhotos,
         Collection $continueWatching,
         int $startedVideosCount
     ): ?array {
@@ -191,18 +174,6 @@ class MemberDashboardService
                     'priority' => 2,
                 ];
             }
-        }
-
-        if ($overduePhotos) {
-            return [
-                'type' => 'photo',
-                'title' => 'زمان ثبت عکس پیشرفت است',
-                'desc' => 'برای مقایسه روند بدنی، عکس دوره جدید را ثبت کنید.',
-                'route' => route('member.profile.photos'),
-                'routeLabel' => 'آپلود عکس',
-                'color' => 'warning',
-                'priority' => 3,
-            ];
         }
 
         if (!$activeSubscription) {

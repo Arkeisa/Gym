@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#0b0d10">
     @yield('meta')
     <title>@yield('title', 'پنل کاربری') - باشگاه قدرت</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Vazirmatn-Regular.woff2">
     <link rel="stylesheet" href="{{ mix('css/app.css') }}">

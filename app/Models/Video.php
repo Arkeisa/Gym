@@ -34,6 +34,16 @@ class Video extends Model
         self::PUBLICATION_UNPUBLISHED,
     ];
 
+    const SALE_MODE_FREE = 'free';
+    const SALE_MODE_STANDALONE = 'standalone_paid';
+    const SALE_MODE_PACKAGE = 'package_video';
+
+    const SALE_MODES = [
+        self::SALE_MODE_FREE,
+        self::SALE_MODE_STANDALONE,
+        self::SALE_MODE_PACKAGE,
+    ];
+
     protected $fillable = [
         'tenant_id',
         'uploader_id',
@@ -55,6 +65,7 @@ class Video extends Model
         'minimum_completion_percentage',
         'minimum_watch_seconds',
         'is_free',
+        'is_package_only',
         'price',
         'metadata',
     ];
@@ -64,6 +75,7 @@ class Video extends Model
 
         'comments_enabled' => 'boolean',
         'is_free' => 'boolean',
+        'is_package_only' => 'boolean',
         'price' => 'decimal:2',
         'minimum_completion_percentage' => 'decimal:2',
         'minimum_watch_seconds' => 'integer',
@@ -175,6 +187,19 @@ class Video extends Model
     public function getIsPublishedAttribute(): bool
     {
         return $this->publication_status === self::PUBLICATION_PUBLISHED;
+    }
+
+    public function saleMode(): string
+    {
+        if ($this->is_free) {
+            return self::SALE_MODE_FREE;
+        }
+
+        if ($this->is_package_only) {
+            return self::SALE_MODE_PACKAGE;
+        }
+
+        return self::SALE_MODE_STANDALONE;
     }
 
     public function getThumbnailUrlAttribute(): ?string

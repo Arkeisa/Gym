@@ -10,7 +10,6 @@ use App\Http\Controllers\Admin\AdminTagController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Admin\AdminManualAccessController;
 use App\Http\Controllers\Admin\AdminFormController;
-use App\Http\Controllers\Admin\AdminPhotoController;
 use App\Http\Controllers\Admin\AdminAchievementController;
 use App\Http\Controllers\Admin\AdminThemeController;
 use App\Http\Controllers\Admin\AdminAuditLogController;
@@ -61,10 +60,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('forms/{form}/fields', [AdminFormController::class, 'storeFields'])->name('forms.storeFields');
     Route::post('forms/{form}/publish', [AdminFormController::class, 'publishVersion'])->name('forms.publish');
     Route::get('forms/{form}/submissions', [AdminFormController::class, 'submissions'])->name('forms.submissions');
-
-    Route::get('photos', [AdminPhotoController::class, 'index'])->name('photos.index');
-    Route::get('photos/{photo}', [AdminPhotoController::class, 'show'])->name('photos.show');
-    Route::post('photos/{photo}/review', [AdminPhotoController::class, 'review'])->name('photos.review');
 
     Route::resource('achievements', AdminAchievementController::class);
     Route::post('achievements/{achievement}/tasks', [AdminAchievementController::class, 'storeTask'])->name('achievements.storeTask');

@@ -6,8 +6,11 @@
 
 @section('content')
 <div class="space-y-6">
-    <div>
-        <p class="text-sm text-gray-400">خوش آمدید، {{ auth()->user()->name }}</p>
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-white">داشبورد مدیریت</h1>
+            <p class="text-sm text-gray-400 mt-1">خوش آمدید، {{ auth()->user()->name }}</p>
+        </div>
     </div>
 
     {{-- Stats Grid --}}
@@ -43,6 +46,34 @@
         <div class="overflow-hidden rounded-xl bg-gray-800 border border-gray-700">
             <div class="p-5">
                 <div class="flex items-center gap-4">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-rose-500/10">
+                        <svg class="h-6 w-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-400">کاربران مسدود</p>
+                        <p class="text-2xl font-bold text-white">{{ number_format($stats['blocked_users']) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-hidden rounded-xl bg-gray-800 border border-gray-700">
+            <div class="p-5">
+                <div class="flex items-center gap-4">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10">
+                        <svg class="h-6 w-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-400">کاربران جدید امروز</p>
+                        <p class="text-2xl font-bold text-white">{{ number_format($stats['new_users_today']) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-hidden rounded-xl bg-gray-800 border border-gray-700">
+            <div class="p-5">
+                <div class="flex items-center gap-4">
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-violet-500/10">
                         <svg class="h-6 w-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                     </div>
@@ -57,26 +88,12 @@
         <div class="overflow-hidden rounded-xl bg-gray-800 border border-gray-700">
             <div class="p-5">
                 <div class="flex items-center gap-4">
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-red-500/10">
-                        <svg class="h-6 w-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10">
+                        <svg class="h-6 w-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-400">درآمد کل</p>
-                        <p class="text-2xl font-bold text-white">{{ formatToman($stats['revenue']) }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="overflow-hidden rounded-xl bg-gray-800 border border-gray-700">
-            <div class="p-5">
-                <div class="flex items-center gap-4">
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-rose-500/10">
-                        <svg class="h-6 w-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-medium text-gray-400">پرداخت‌های در انتظار</p>
-                        <p class="text-2xl font-bold text-white">{{ number_format($stats['pending_payments']) }}</p>
+                        <p class="text-sm font-medium text-gray-400">پکیج‌های فعال</p>
+                        <p class="text-2xl font-bold text-white">{{ number_format($stats['active_packages']) }}</p>
                     </div>
                 </div>
             </div>
@@ -99,12 +116,12 @@
         <div class="overflow-hidden rounded-xl bg-gray-800 border border-gray-700">
             <div class="p-5">
                 <div class="flex items-center gap-4">
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10">
-                        <svg class="h-6 w-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-red-500/10">
+                        <svg class="h-6 w-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-gray-400">پکیج‌های فعال</p>
-                        <p class="text-2xl font-bold text-white">{{ number_format($stats['active_packages']) }}</p>
+                        <p class="text-sm font-medium text-gray-400">درآمد کل</p>
+                        <p class="text-2xl font-bold text-white">{{ formatToman($stats['revenue']) }}</p>
                     </div>
                 </div>
             </div>
@@ -125,28 +142,5 @@
         </div>
     </div>
     @endif
-
-    {{-- Tables --}}
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {{-- Recent Payments --}}
-        <div class="rounded-xl bg-gray-800 border border-gray-700">
-            <div class="border-b border-gray-700 px-6 py-4">
-                <h2 class="text-lg font-semibold text-white">پرداخت‌های اخیر</h2>
-            </div>
-            <div class="divide-y divide-gray-700">
-                @forelse($recentPayments as $p)
-                    <div class="flex items-center justify-between px-6 py-3">
-                        <div>
-                            <p class="text-sm font-medium text-white">#{{ $p->id }}</p>
-                            <p class="text-xs text-gray-400">{{ formatToman($p->amount) }}</p>
-                        </div>
-                        <p class="text-xs text-gray-500">{{ \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($p->paid_at))->format('Y/m/d H:i') }}</p>
-                    </div>
-                @empty
-                    <p class="px-6 py-8 text-center text-sm text-gray-500">پرداختی وجود ندارد.</p>
-                @endforelse
-            </div>
-        </div>
-    </div>
 </div>
 @endsection

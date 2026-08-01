@@ -3,9 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Models\Video;
+use App\Services\MediaStorageService;
 use App\Services\VideoMetadataService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
 
 class BackfillVideoDuration extends Command
 {
@@ -51,9 +51,9 @@ class BackfillVideoDuration extends Command
                 continue;
             }
 
-            $diskPath = Storage::disk('public')->path($video->source_video_path);
+            $diskPath = app(MediaStorageService::class)->resolvePath($video->source_video_path);
 
-            if (!file_exists($diskPath)) {
+            if ($diskPath === null) {
                 $failed++;
                 $bar->advance();
                 continue;

@@ -34,8 +34,10 @@ class VideoPresenter
         if ($saleType === self::SALE_FREE) {
             $result['badgeText'] = 'رایگان';
         } elseif ($saleType === self::SALE_STANDALONE_PAID) {
-            $result['formattedPrice'] = formatTomanPlain($video->price);
-            $result['formattedPriceFull'] = formatToman($video->price);
+            if ((float) $video->price > 0) {
+                $result['formattedPrice'] = formatTomanPlain($video->price);
+                $result['formattedPriceFull'] = formatToman($video->price);
+            }
             if (!$isAccessible) {
                 $result['badgeText'] = 'قفل شده';
                 $result['purchaseUrl'] = route('member.checkout.video.show', $video);
@@ -76,8 +78,10 @@ class VideoPresenter
         ];
 
         if ($saleType === self::SALE_STANDALONE_PAID) {
-            $data['formattedPrice'] = formatTomanPlain($video->price);
-            $data['formattedPriceFull'] = formatToman($video->price);
+            if ((float) $video->price > 0) {
+                $data['formattedPrice'] = formatTomanPlain($video->price);
+                $data['formattedPriceFull'] = formatToman($video->price);
+            }
             if (!$isPlayable) {
                 $data['lockedHeading'] = 'این ویدیو پولی است';
                 $data['lockedMessage'] = 'برای تماشای کامل این ویدیو ابتدا باید آن را تهیه کنید.';
@@ -91,11 +95,11 @@ class VideoPresenter
                 $data['formattedPriceFull'] = formatToman($pkg->price);
             }
             if (!$isPlayable) {
-                $data['lockedHeading'] = 'این ویدیو بخشی از یک پکیج است';
-                $data['lockedMessage'] = 'برای تماشای این ویدیو باید به پکیج مربوطه دسترسی داشته باشید.';
+                $data['lockedHeading'] = 'این ویدیو بخشی از یک پکیج می‌باشد';
+                $data['lockedMessage'] = 'برای دسترسی به این ویدیو، لطفاً پکیج مربوطه را تهیه فرمایید.';
                 if ($pkg) {
-                    $data['purchaseUrl'] = route('packages.show', $pkg->slug);
-                    $data['purchaseLabel'] = 'خرید اشتراک پکیج';
+                    $data['purchaseUrl'] = route('member.cart.add', $pkg);
+                    $data['purchaseLabel'] = 'افزودن به سبد خرید';
                 }
             }
         } elseif ($saleType === self::SALE_FREE) {
@@ -110,18 +114,6 @@ class VideoPresenter
 
     public function saleType(Video $video): string
     {
-        if ($video->is_free) {
-            return self::SALE_FREE;
-        }
-
-        $hasPackage = $video->relationLoaded('packages')
-            ? $video->packages->isNotEmpty()
-            : $video->packages()->exists();
-
-        if ($hasPackage) {
-            return self::SALE_PACKAGE;
-        }
-
-        return self::SALE_STANDALONE_PAID;
+        return $video->saleMode();
     }
 }

@@ -14,15 +14,18 @@ class PaymentCompletionService
     protected PaymentService $paymentService;
     protected SubscriptionService $subscriptionService;
     protected CartService $cartService;
+    protected DiscountLifecycleService $discountLifecycle;
 
     public function __construct(
         PaymentService $paymentService,
         SubscriptionService $subscriptionService,
-        CartService $cartService
+        CartService $cartService,
+        DiscountLifecycleService $discountLifecycle
     ) {
         $this->paymentService = $paymentService;
         $this->subscriptionService = $subscriptionService;
         $this->cartService = $cartService;
+        $this->discountLifecycle = $discountLifecycle;
     }
 
     public function complete(Order $order, User $user, string $transactionReference, string $provider = 'test'): array
@@ -62,6 +65,10 @@ class PaymentCompletionService
                 throw new \RuntimeException('سفارش در وضعیت قابل پردازش نیست.');
             }
 
+            if ($order->discount_code_id && !$this->discountLifecycle->reserveForOrder($order)) {
+                throw new \RuntimeException('سقف استفاده از این کد تخفیف تکمیل شده است.');
+            }
+
             $payment->update([
                 'status' => 'paid',
                 'provider_transaction_id' => $transactionReference,
@@ -73,6 +80,8 @@ class PaymentCompletionService
             ]);
 
             $order->update(['status' => 'paid']);
+
+            $this->recordDiscountUsage($order);
 
             $purchasedPackageIds = [];
             $purchasedVideoIds = [];
@@ -110,6 +119,11 @@ class PaymentCompletionService
         });
     }
 
+    public function recordDiscountUsage(Order $order): void
+    {
+        $this->discountLifecycle->consume($order);
+    }
+
     public function fail(Order $order, User $user, ?string $message = null): void
     {
         DB::transaction(function () use ($order, $user, $message) {
@@ -130,6 +144,8 @@ class PaymentCompletionService
             }
 
             $this->paymentService->markFailed($payment, $message, 'test_fail');
+
+            $this->discountLifecycle->release($order);
         });
     }
 }

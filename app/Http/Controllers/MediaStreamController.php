@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Video;
+use App\Services\MediaStorageService;
 use App\Services\VideoPlaybackService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -10,7 +11,8 @@ use Illuminate\Support\Facades\Log;
 class MediaStreamController extends Controller
 {
     public function __construct(
-        protected VideoPlaybackService $playbackService
+        protected VideoPlaybackService $playbackService,
+        protected MediaStorageService $mediaStorage
     ) {}
 
     public function stream(Video $video)
@@ -18,13 +20,17 @@ class MediaStreamController extends Controller
         $user = Auth::user();
         $resolution = $this->playbackService->resolve($video, $user);
 
+        if ($user && $user->status !== 'active' && $resolution['mode'] !== VideoPlaybackService::MODE_FULL_FREE) {
+            abort(403, 'شما به این ویدیو دسترسی ندارید.');
+        }
+
         if (!in_array($resolution['mode'], [VideoPlaybackService::MODE_FULL_HLS, VideoPlaybackService::MODE_FULL_PROGRESSIVE, VideoPlaybackService::MODE_FULL_FREE])) {
             abort(403, 'شما به این ویدیو دسترسی ندارید.');
         }
 
-        $path = public_path('uploads/' . $resolution['path']);
+        $path = $this->mediaStorage->resolvePath($resolution['path'] ?? null);
 
-        if (!file_exists($path)) {
+        if ($path === null) {
             abort(404, 'فایل ویدیو یافت نشد.');
         }
 
@@ -38,12 +44,16 @@ class MediaStreamController extends Controller
         $headers = [
             'Content-Type' => $contentType,
             'Accept-Ranges' => 'bytes',
-            'Cache-Control' => 'no-cache, must-revalidate',
+            'Cache-Control' => 'private, no-store',
         ];
 
-        if (isset($_SERVER['HTTP_RANGE'])) {
+        // A single-range request is served as 206. Multi-range requests fall back
+        // to a full 200 response because multipart/byteranges is not supported.
+        if (isset($_SERVER['HTTP_RANGE']) && !str_contains($_SERVER['HTTP_RANGE'], ',')) {
             return $this->streamRange($path, $fileSize, $contentType, $_SERVER['HTTP_RANGE']);
         }
+
+        $headers['Content-Length'] = $fileSize;
 
         return response()->stream(function () use ($path) {
             $this->readFileChunked($path);
@@ -52,16 +62,20 @@ class MediaStreamController extends Controller
 
     protected function streamRange(string $path, int $fileSize, string $contentType, string $rangeHeader)
     {
-        if (!preg_match('/bytes=\h*(\d+)-(\d*)/i', $rangeHeader, $matches)) {
+        if (preg_match('/bytes=(\d+)-(\d*)/i', $rangeHeader, $matches)) {
+            $start = (int) $matches[1];
+            $end = $matches[2] !== '' ? (int) $matches[2] : $fileSize - 1;
+        } elseif (preg_match('/bytes=-(\d+)/i', $rangeHeader, $matches)) {
+            $suffixLength = (int) $matches[1];
+            $start = max(0, $fileSize - $suffixLength);
+            $end = $fileSize - 1;
+        } else {
             return response()->make('', 416, [
                 'Content-Range' => 'bytes */' . $fileSize,
             ]);
         }
 
-        $start = (int) $matches[1];
-        $end = $matches[2] !== '' ? (int) $matches[2] : $fileSize - 1;
-
-        if ($start >= $fileSize) {
+        if ($start >= $fileSize || $start > $end) {
             return response()->make('', 416, [
                 'Content-Range' => 'bytes */' . $fileSize,
             ]);
@@ -75,7 +89,7 @@ class MediaStreamController extends Controller
             'Content-Range' => sprintf('bytes %d-%d/%d', $start, $end, $fileSize),
             'Content-Length' => $length,
             'Accept-Ranges' => 'bytes',
-            'Cache-Control' => 'no-cache, must-revalidate',
+            'Cache-Control' => 'private, no-store',
         ];
 
         return response()->stream(function () use ($path, $start, $length) {
@@ -84,6 +98,9 @@ class MediaStreamController extends Controller
                 fseek($handle, $start);
                 $sent = 0;
                 while ($sent < $length && !feof($handle)) {
+                    if (connection_aborted()) {
+                        break;
+                    }
                     $chunk = min(8192 * 16, $length - $sent);
                     echo fread($handle, $chunk);
                     $sent += $chunk;
@@ -99,6 +116,9 @@ class MediaStreamController extends Controller
         $handle = fopen($path, 'rb');
         if ($handle) {
             while (!feof($handle)) {
+                if (connection_aborted()) {
+                    break;
+                }
                 echo fread($handle, 8192 * 16);
                 flush();
             }

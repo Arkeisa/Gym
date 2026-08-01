@@ -14,10 +14,12 @@ class ManualAccessGrant extends Model
         'tenant_id',
         'user_id',
         'package_id',
+        'video_id',
         'granted_by',
         'revoked_by',
         'starts_at',
         'ends_at',
+        'is_lifetime',
         'reason',
         'internal_note',
         'is_active',
@@ -29,6 +31,7 @@ class ManualAccessGrant extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'is_active' => 'boolean',
+        'is_lifetime' => 'boolean',
         'revoked_at' => 'datetime',
     ];
 
@@ -40,6 +43,11 @@ class ManualAccessGrant extends Model
     public function package()
     {
         return $this->belongsTo(Package::class);
+    }
+
+    public function video()
+    {
+        return $this->belongsTo(Video::class);
     }
 
     public function grantor()

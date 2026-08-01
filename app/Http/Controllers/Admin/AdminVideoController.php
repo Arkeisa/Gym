@@ -56,7 +56,7 @@ class AdminVideoController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('video_file')) {
-            $data['source_video_path'] = $request->file('video_file')->store('videos', 'public');
+            $data['source_video_path'] = $request->file('video_file')->store('videos', 'media');
         }
 
         if ($request->hasFile('thumbnail')) {
@@ -71,14 +71,19 @@ class AdminVideoController extends Controller
             $data['is_free'] = false;
         }
 
-        if (!empty($data['is_free'])) {
+        $data['is_package_only'] = filter_var($data['is_package_only'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        if ($data['is_package_only']) {
+            $data['price'] = null;
+            $data['is_free'] = false;
+        } elseif (!empty($data['is_free'])) {
             $data['price'] = null;
         }
 
         $video = Video::create($data);
 
         $video->categories()->sync($request->input('category_ids', []));
-        $this->syncPackagesWithEpisode($video, $request);
+        $this->syncPackagesWithEpisode($video, $request, $data['is_package_only']);
 
         ProcessVideo::dispatch($video->id);
 
@@ -122,7 +127,7 @@ class AdminVideoController extends Controller
         DB::beginTransaction();
         try {
             if ($hasNewVideo) {
-                $data['source_video_path'] = $request->file('video_file')->store('videos', 'public');
+                $data['source_video_path'] = $request->file('video_file')->store('videos', 'media');
                 $data['processing_status'] = Video::PROCESSING_PENDING;
                 $data['duration_seconds'] = 0;
                 $data['hls_master_path'] = null;
@@ -139,9 +144,21 @@ class AdminVideoController extends Controller
                 $data['is_free'] = $isFree;
                 if ($isFree) {
                     $data['price'] = null;
+                    $data['is_package_only'] = false;
                 }
             } else {
                 unset($data['is_free']);
+            }
+
+            if (array_key_exists('is_package_only', $data)) {
+                $isPackageOnly = filter_var($data['is_package_only'], FILTER_VALIDATE_BOOLEAN);
+                $data['is_package_only'] = $isPackageOnly;
+                if ($isPackageOnly) {
+                    $data['price'] = null;
+                    $data['is_free'] = false;
+                }
+            } else {
+                unset($data['is_package_only']);
             }
 
             if (!array_key_exists('comments_enabled', $data)) {
@@ -153,13 +170,18 @@ class AdminVideoController extends Controller
             $video->update($data);
 
             $video->categories()->sync($request->input('category_ids', []));
-            $this->syncPackagesWithEpisode($video, $request);
+
+            $isPackageOnly = array_key_exists('is_package_only', $data)
+                ? (bool) $data['is_package_only']
+                : (array_key_exists('is_free', $data) ? false : (bool) $video->is_package_only);
+
+            $this->syncPackagesWithEpisode($video, $request, $isPackageOnly);
 
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             if ($hasNewVideo && isset($data['source_video_path']) && $data['source_video_path'] !== $oldSourcePath) {
-                Storage::disk('public')->delete($data['source_video_path']);
+                Storage::disk('media')->delete($data['source_video_path']);
             }
             if ($hasNewCover && isset($data['thumbnail_path']) && $data['thumbnail_path'] !== $oldThumbnailPath) {
                 Storage::disk('public')->delete($data['thumbnail_path']);
@@ -171,7 +193,7 @@ class AdminVideoController extends Controller
         if ($hasNewVideo) {
             $deletionService = app(MediaDeletionService::class);
             if ($oldSourcePath) {
-                $deletionService->deletePublicFile($oldSourcePath);
+                $deletionService->deleteSourceFile($oldSourcePath);
             }
             $deletionService->deleteHlsForVideo($video->id);
             if ($video->hls_master_path && $oldSourcePath) {
@@ -213,7 +235,7 @@ class AdminVideoController extends Controller
 
         $deletionService = app(MediaDeletionService::class);
         if ($sourcePath) {
-            $deletionService->deletePublicFile($sourcePath);
+            $deletionService->deleteSourceFile($sourcePath);
         }
         if ($thumbnailPath) {
             $deletionService->deletePublicFile($thumbnailPath);
@@ -318,16 +340,22 @@ class AdminVideoController extends Controller
         return back()->with('success', 'پردازش مجدد ویدیو در صف قرار گرفت.');
     }
 
-    private function syncPackagesWithEpisode(Video $video, Request $request): void
+    private function syncPackagesWithEpisode(Video $video, Request $request, bool $isPackageOnly): void
     {
-        $packageIds = $request->input('package_ids', []);
-        $episodeNumber = $request->input('episode_number');
-        $syncData = [];
-
-        foreach ($packageIds as $packageId) {
-            $syncData[$packageId] = ['episode_number' => $episodeNumber];
+        if (!$isPackageOnly) {
+            $video->packages()->detach();
+            return;
         }
 
-        $video->packages()->sync($syncData);
+        $packageId = $request->input('package_id');
+        if (!$packageId) {
+            return;
+        }
+
+        $episodeNumber = $request->input('episode_number');
+
+        $video->packages()->sync([
+            $packageId => ['episode_number' => $episodeNumber],
+        ]);
     }
 }

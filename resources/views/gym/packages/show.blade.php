@@ -106,7 +106,7 @@
                             @endphp
                             <div class="group flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/5 transition-all @if($access['canWatch']) hover:border-red-500/30 cursor-pointer @else opacity-60 @endif"
                                 @if($access['canWatch'])
-                                    onclick="window.location='{{ route('member.videos.play', $video->slug ?? $video->id) }}'"
+                                    onclick="window.location='{{ route('videos.show', $video->slug ?? $video->id) }}'"
                                 @elseif(auth()->guest())
                                     onclick="window.location='{{ route('login', ['redirect' => request()->url()]) }}'"
                                 @endif>
@@ -180,9 +180,12 @@
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                         اشتراک فعال
                                     </div>
-                                    <a href="{{ route('member.videos.play', $package->videos->first()?->slug ?? $package->videos->first()?->id) }}" class="block w-full py-4 rounded-2xl bg-red-600 text-white font-bold text-lg text-center hover:bg-red-700 transition-all shadow-lg shadow-red-600/25 mt-3">
-                                        شروع تمرین
-                                    </a>
+                                    @php $firstVideo = $package->videos->first(); @endphp
+                                    @if($firstVideo)
+                                        <a href="{{ route('videos.show', $firstVideo->slug ?? $firstVideo->id) }}" class="block w-full py-4 rounded-2xl bg-red-600 text-white font-bold text-lg text-center hover:bg-red-700 transition-all shadow-lg shadow-red-600/25 mt-3">
+                                            شروع تمرین
+                                        </a>
+                                    @endif
                                 @else
                                     @php
                                         $cartService = app(\App\Services\CartService::class);
@@ -207,7 +210,6 @@
                                 </a>
                             @endauth
 
-                            <p class="text-xs text-gray-500 mt-4">امکان بازگشت وجه تا ۷ روز پس از خرید</p>
                         </div>
 
                         <div class="border-t border-white/5 p-6 space-y-4">

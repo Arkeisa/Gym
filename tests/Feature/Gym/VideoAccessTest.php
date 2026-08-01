@@ -3,21 +3,30 @@
 namespace Tests\Feature\Gym;
 
 use App\Models\Package;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Video;
 use App\Models\WatchHistory;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\InteractsWithMediaStreams;
 use Tests\TestCase;
 
 class VideoAccessTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, InteractsWithMediaStreams;
 
     protected function setUp(): void
     {
         parent::setUp();
         (new \Database\Seeders\RoleSeeder)->run();
+    }
+
+    protected function tearDown(): void
+    {
+        unset($_SERVER['HTTP_RANGE']);
+        parent::tearDown();
     }
 
     private function createActiveUser(): User
@@ -83,7 +92,7 @@ class VideoAccessTest extends TestCase
         }
         file_put_contents($fullPath, 'dummy');
 
-        $response = $this->get(route('media.stream', $video));
+        $response = $this->get($this->streamUrl($video));
 
         $response->assertStatus(200);
     }
@@ -174,7 +183,7 @@ class VideoAccessTest extends TestCase
             'is_free' => false,
         ]);
 
-        $response = $this->actingAs($user)->get(route('media.stream', $video));
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
         $response->assertStatus(403);
     }
 
@@ -190,7 +199,7 @@ class VideoAccessTest extends TestCase
             'is_free' => false,
         ]);
 
-        $response = $this->get(route('media.stream', $video));
+        $response = $this->get($this->streamUrl($video));
         $response->assertStatus(403);
     }
 
@@ -412,6 +421,7 @@ class VideoAccessTest extends TestCase
             'duration_seconds' => 300,
             'price' => 100000,
             'is_free' => false,
+            'is_package_only' => true,
             'source_video_path' => 'videos/checkout-package.mp4',
         ]);
 
@@ -420,7 +430,7 @@ class VideoAccessTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('member.checkout.video.process', $video->slug));
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('packages.show', $package->slug));
     }
 
     public function test_stream_rejects_standalone_unpurchased_video(): void
@@ -445,7 +455,311 @@ class VideoAccessTest extends TestCase
             'source_video_path' => 'videos/stream-reject.mp4',
         ]);
 
-        $response = $this->actingAs($user)->get(route('media.stream', $video));
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
         $response->assertStatus(403);
+    }
+
+    public function test_package_only_video_checkout_page_redirects_to_package(): void
+    {
+        $user = $this->createActiveUser();
+        $package = Package::create(['name' => 'Test Package', 'slug' => 'test-package', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'Package Only Checkout',
+            'slug' => 'package-only-checkout',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+            'source_video_path' => 'videos/package-only-checkout.mp4',
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($user)->get(route('member.checkout.video.show', $video->slug));
+
+        $response->assertRedirect(route('packages.show', $package->slug));
+    }
+
+    public function test_package_only_video_checkout_process_redirects_to_package(): void
+    {
+        $user = $this->createActiveUser();
+        $package = Package::create(['name' => 'Test Package', 'slug' => 'test-package', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'Package Only Process',
+            'slug' => 'package-only-process',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+            'source_video_path' => 'videos/package-only-process.mp4',
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($user)->post(route('member.checkout.video.process', $video->slug));
+
+        $response->assertRedirect(route('packages.show', $package->slug));
+    }
+
+    public function test_package_only_video_stream_rejected_without_access(): void
+    {
+        $user = $this->createActiveUser();
+        $package = Package::create(['name' => 'Test Package', 'slug' => 'test-package', 'price' => 500000, 'duration_days' => 30]);
+
+        $fullPath = public_path('uploads/videos/package-only-stream.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Package Only Stream',
+            'slug' => 'package-only-stream',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+            'source_video_path' => 'videos/package-only-stream.mp4',
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
+        $response->assertStatus(403);
+    }
+
+    public function test_package_only_video_stream_allowed_with_active_subscription(): void
+    {
+        $user = $this->createActiveUser();
+        $package = Package::create(['name' => 'Test Package', 'slug' => 'test-package', 'price' => 500000, 'duration_days' => 30]);
+
+        $fullPath = public_path('uploads/videos/package-only-subscribed.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, 'dummy');
+
+        $video = Video::create([
+            'title' => 'Package Only Subscribed',
+            'slug' => 'package-only-subscribed',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+            'source_video_path' => 'videos/package-only-subscribed.mp4',
+        ]);
+        $video->packages()->attach($package->id);
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'status' => 'active',
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(30),
+        ]);
+
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
+        $response->assertStatus(200);
+    }
+
+    public function test_package_only_video_shows_package_only_badge(): void
+    {
+        $user = $this->createActiveUser();
+        $package = Package::create(['name' => 'Test Package', 'slug' => 'test-package', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::factory()->create([
+            'title' => 'Badge Video',
+            'publication_status' => 'published',
+            'is_free' => false,
+            'is_package_only' => true,
+        ]);
+        $video->packages()->attach($package->id);
+
+        $response = $this->actingAs($user)->get(route('videos.show', $video->slug));
+
+        $response->assertStatus(200);
+        $response->assertSee('فقط پکیج');
+    }
+
+    private function createStreamTestFile(string $file): string
+    {
+        $fullPath = public_path('uploads/videos/' . $file);
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, str_repeat('A', 1000));
+        return 'videos/' . $file;
+    }
+
+    private function createPackageOnlyVideoWithAccess(string $file): array
+    {
+        $user = $this->createActiveUser();
+        $package = Package::create(['name' => 'Test Package', 'slug' => 'test-package', 'price' => 500000, 'duration_days' => 30]);
+
+        $video = Video::create([
+            'title' => 'Range Video ' . $file,
+            'slug' => 'range-' . $file,
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => false,
+            'is_package_only' => true,
+            'price' => null,
+            'source_video_path' => $this->createStreamTestFile($file),
+        ]);
+        $video->packages()->attach($package->id);
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'package_id' => $package->id,
+            'status' => 'active',
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(30),
+        ]);
+
+        return [$user, $video];
+    }
+
+    public function test_stream_from_start_range_returns_206_for_entitled_user(): void
+    {
+        [$user, $video] = $this->createPackageOnlyVideoWithAccess('range-start.mp4');
+        $_SERVER['HTTP_RANGE'] = 'bytes=0-';
+
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
+        $response->assertStatus(206);
+        $response->assertHeader('Content-Range', 'bytes 0-999/1000');
+        $response->assertHeader('Accept-Ranges', 'bytes');
+    }
+
+    public function test_stream_suffix_range_returns_last_bytes_for_entitled_user(): void
+    {
+        [$user, $video] = $this->createPackageOnlyVideoWithAccess('range-suffix.mp4');
+        $_SERVER['HTTP_RANGE'] = 'bytes=-400';
+
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
+        $response->assertStatus(206);
+        $response->assertHeader('Content-Range', 'bytes 600-999/1000');
+        $response->assertHeader('Content-Length', '400');
+    }
+
+    public function test_stream_mid_range_returns_206_for_entitled_user(): void
+    {
+        [$user, $video] = $this->createPackageOnlyVideoWithAccess('range-mid.mp4');
+        $_SERVER['HTTP_RANGE'] = 'bytes=200-399';
+
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
+        $response->assertStatus(206);
+        $response->assertHeader('Content-Range', 'bytes 200-399/1000');
+        $response->assertHeader('Content-Length', '200');
+    }
+
+    public function test_stream_multiple_ranges_falls_back_to_full_200(): void
+    {
+        [$user, $video] = $this->createPackageOnlyVideoWithAccess('range-multi.mp4');
+        $_SERVER['HTTP_RANGE'] = 'bytes=0-100,1000-2000';
+
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
+        $response->assertStatus(200);
+        $response->assertHeader('Content-Length', '1000');
+    }
+
+    public function test_stream_out_of_bounds_range_returns_416(): void
+    {
+        [$user, $video] = $this->createPackageOnlyVideoWithAccess('range-oob.mp4');
+        $_SERVER['HTTP_RANGE'] = 'bytes=5000-6000';
+
+        $response = $this->actingAs($user)->get($this->streamUrl($video));
+        $response->assertStatus(416);
+        $response->assertHeader('Content-Range', 'bytes */1000');
+    }
+
+    public function test_media_stream_rejects_unsigned_url(): void
+    {
+        $fullPath = public_path('uploads/videos/unsigned.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, str_repeat('A', 1000));
+
+        $video = Video::create([
+            'title' => 'Unsigned URL',
+            'slug' => 'unsigned-url',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => true,
+            'source_video_path' => 'videos/unsigned.mp4',
+        ]);
+
+        $response = $this->get(route('media.stream', $video));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_media_stream_rejects_expired_signature(): void
+    {
+        $fullPath = public_path('uploads/videos/expired-sig.mp4');
+        $dir = dirname($fullPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($fullPath, str_repeat('A', 1000));
+
+        $video = Video::create([
+            'title' => 'Expired Signature',
+            'slug' => 'expired-signature',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => true,
+            'source_video_path' => 'videos/expired-sig.mp4',
+        ]);
+
+        $response = $this->get($this->expiredStreamUrl($video));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_blocked_user_with_active_subscription_cannot_stream_paid_video(): void
+    {
+        [$user, $video] = $this->createPackageOnlyVideoWithAccess('blocked-user.mp4');
+        $user->update(['status' => 'blocked']);
+
+        $response = $this->actingAs($user->fresh())->get($this->streamUrl($video));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_stream_serves_video_stored_on_private_media_disk(): void
+    {
+        Storage::disk('media')->put('videos/private-media.mp4', str_repeat('B', 1000));
+
+        $video = Video::create([
+            'title' => 'Private Media Disk',
+            'slug' => 'private-media-disk',
+            'publication_status' => 'published',
+            'processing_status' => 'completed',
+            'duration_seconds' => 300,
+            'is_free' => true,
+            'source_video_path' => 'videos/private-media.mp4',
+        ]);
+
+        $response = $this->get($this->streamUrl($video));
+
+        $response->assertStatus(200);
+        $this->assertFileDoesNotExist(public_path('uploads/videos/private-media.mp4'));
+
+        Storage::disk('media')->delete('videos/private-media.mp4');
     }
 }

@@ -17,11 +17,11 @@ class PermissionSeeder extends Seeder
             ['name' => 'ویرایش دسته‌بندی', 'slug' => 'categories.update', 'group' => 'categories'],
             ['name' => 'حذف دسته‌بندی', 'slug' => 'categories.delete', 'group' => 'categories'],
 
-            // Photos
-            ['name' => 'مشاهده عکس‌ها', 'slug' => 'photos.view', 'group' => 'photos'],
-            ['name' => 'بررسی عکس‌ها', 'slug' => 'photos.review', 'group' => 'photos'],
-            ['name' => 'ویرایش عکس‌ها', 'slug' => 'photos.update', 'group' => 'photos'],
-            ['name' => 'حذف عکس‌ها', 'slug' => 'photos.delete', 'group' => 'photos'],
+            // Discounts
+            ['name' => 'مشاهده کدهای تخفیف', 'slug' => 'discounts.view', 'group' => 'discounts'],
+            ['name' => 'ایجاد کد تخفیف', 'slug' => 'discounts.create', 'group' => 'discounts'],
+            ['name' => 'ویرایش کد تخفیف', 'slug' => 'discounts.update', 'group' => 'discounts'],
+            ['name' => 'حذف کد تخفیف', 'slug' => 'discounts.delete', 'group' => 'discounts'],
 
             // Pages/Content
             ['name' => 'مشاهده صفحات', 'slug' => 'pages.view', 'group' => 'pages'],
@@ -88,10 +88,10 @@ class PermissionSeeder extends Seeder
             $adminPermissions = [
                 'subscriptions.view',
                 'subscriptions.manage',
-                'photos.view',
-                'photos.review',
-                'photos.update',
-                'photos.delete',
+                'discounts.view',
+                'discounts.create',
+                'discounts.update',
+                'discounts.delete',
                 'pages.view',
                 'pages.create',
                 'pages.update',

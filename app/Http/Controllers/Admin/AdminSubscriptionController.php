@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ManualAccessGrant;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Package;
+use App\Models\Video;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminSubscriptionController extends Controller
 {
@@ -19,26 +22,94 @@ class AdminSubscriptionController extends Controller
     {
         $this->authorize('viewAny', Subscription::class);
 
+        $tab = in_array($request->query('tab'), ['users', 'subscriptions', 'grants'], true)
+            ? $request->query('tab')
+            : 'users';
+
+        $concatName = DB::connection()->getDriverName() === 'sqlite'
+            ? "name || ' ' || lastname"
+            : "CONCAT(name, ' ', lastname)";
+
+        $adminRoleSlugs = ['super-admin', 'admin'];
+
+        $with = [
+            'profile',
+            'roles',
+            'subscriptions' => fn ($q) => $q->where('status', 'active')->with('package'),
+            'manualGrants' => fn ($q) => $q->where('is_active', true)->with('package'),
+        ];
+
+        $applyUserFilters = function ($query) use ($request, $concatName) {
+            $query
+                ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+                ->when($request->role, fn ($q, $r) => $q->whereHas('roles', fn ($rq) => $rq->where('slug', $r)))
+                ->when($request->search, function ($q, $s) use ($concatName) {
+                    $q->where(function ($uq) use ($s, $concatName) {
+                        $uq->where('name', 'like', "%{$s}%")
+                            ->orWhere('lastname', 'like', "%{$s}%")
+                            ->orWhere('email', 'like', "%{$s}%")
+                            ->orWhere('athlete_name', 'like', "%{$s}%")
+                            ->orWhereRaw("{$concatName} like ?", ["%{$s}%"]);
+                    });
+                })
+                ->when($request->date_from, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+                ->when($request->date_to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d));
+        };
+
+        $admins = User::query()
+            ->whereHas('roles', fn ($q) => $q->whereIn('slug', $adminRoleSlugs))
+            ->with($with)
+            ->tap($applyUserFilters)
+            ->latest()
+            ->get();
+
+        $users = User::query()
+            ->whereDoesntHave('roles', fn ($q) => $q->whereIn('slug', $adminRoleSlugs))
+            ->with($with)
+            ->tap($applyUserFilters)
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
+
         $subscriptions = Subscription::query()
             ->with(['user', 'package'])
-            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
-            ->when($request->package_id, fn ($q, $id) => $q->where('package_id', $id))
-            ->when($request->search, function ($q, $s) {
-                $q->whereHas('user', function ($uq) use ($s) {
+            ->when($request->sub_status, fn ($q, $s) => $q->where('status', $s))
+            ->when($request->sub_package_id, fn ($q, $id) => $q->where('package_id', $id))
+            ->when($request->sub_search, function ($q, $s) use ($concatName) {
+                $q->whereHas('user', function ($uq) use ($s, $concatName) {
                     $uq->where('name', 'like', "%{$s}%")
                         ->orWhere('email', 'like', "%{$s}%")
                         ->orWhere('athlete_name', 'like', "%{$s}%")
-                        ->orWhereRaw("CONCAT(name, ' ', lastname) like ?", ["%{$s}%"]);
+                        ->orWhereRaw("{$concatName} like ?", ["%{$s}%"]);
                 });
             })
-            ->when($request->date_from, fn ($q, $d) => $q->where('created_at', '>=', $d))
-            ->when($request->date_to, fn ($q, $d) => $q->where('created_at', '<=', $d))
+            ->when($request->sub_date_from, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when($request->sub_date_to, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->latest()
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
         $packages = Package::where('is_active', true)->orderBy('name')->get();
+        $standaloneVideos = Video::where('is_free', false)
+            ->where('is_package_only', false)
+            ->orderBy('title')
+            ->get(['id', 'title', 'slug']);
 
-        return view('admin.subscriptions.index', compact('subscriptions', 'packages'));
+        $recentGrants = ManualAccessGrant::query()
+            ->with(['user', 'package', 'video', 'grantor'])
+            ->latest()
+            ->limit(15)
+            ->get();
+
+        return view('admin.subscriptions.index', compact(
+            'admins',
+            'users',
+            'subscriptions',
+            'packages',
+            'standaloneVideos',
+            'recentGrants',
+            'tab'
+        ));
     }
 
     public function show(Subscription $subscription)

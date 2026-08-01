@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Video;
+use App\Services\MediaStorageService;
 use App\Services\VideoMetadataService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -10,7 +11,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
 
 class ProcessVideo implements ShouldQueue
@@ -31,7 +31,7 @@ class ProcessVideo implements ShouldQueue
         return [60, 300, 900];
     }
 
-    public function handle(VideoMetadataService $metadataService): void
+    public function handle(VideoMetadataService $metadataService, MediaStorageService $mediaStorage): void
     {
         $video = Video::find($this->videoId);
 
@@ -54,7 +54,7 @@ class ProcessVideo implements ShouldQueue
         $video->update(['processing_status' => Video::PROCESSING_PROCESSING]);
 
         try {
-            $this->extractDuration($video, $metadataService);
+            $this->extractDuration($video, $metadataService, $mediaStorage);
 
             $video->refresh();
 
@@ -72,16 +72,16 @@ class ProcessVideo implements ShouldQueue
         }
     }
 
-    private function extractDuration(Video $video, VideoMetadataService $metadataService): void
+    private function extractDuration(Video $video, VideoMetadataService $metadataService, MediaStorageService $mediaStorage): void
     {
         if ($video->duration_seconds && $video->duration_seconds > 0) {
             return;
         }
 
-        $videoPath = Storage::disk('public')->path($video->source_video_path);
+        $videoPath = $mediaStorage->resolvePath($video->source_video_path);
 
-        if (!file_exists($videoPath)) {
-            throw new \RuntimeException('Video file not found at: ' . $videoPath);
+        if ($videoPath === null) {
+            throw new \RuntimeException('Video file not found at: ' . $video->source_video_path);
         }
 
         $duration = $metadataService->extractDurationFromPath($videoPath);

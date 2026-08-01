@@ -21,6 +21,8 @@ class Order extends Model
         'delivery_cost',
         'final_total',
         'discount_code',
+        'discount_code_id',
+        'discount_percentage',
     ];
 
     const STATUSES = ['pending', 'preparing', 'delivering', 'canceled', 'delivered'];
@@ -66,6 +68,11 @@ class Order extends Model
     public function payments()
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function discount()
+    {
+        return $this->belongsTo(Discount::class, 'discount_code_id');
     }
 
     public static function statusLabel($status)

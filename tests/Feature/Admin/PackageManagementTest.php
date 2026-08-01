@@ -127,6 +127,46 @@ class PackageManagementTest extends TestCase
         $this->assertTrue($package->featured);
     }
 
+    public function test_admin_can_persist_large_integer_price(): void
+    {
+        $admin = $this->createAdmin();
+
+        $package = Package::create([
+            'name' => 'Pro Plan',
+            'slug' => 'pro-plan',
+            'price' => 500000,
+            'duration_days' => 30,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->putJson(route('admin.packages.update', $package), [
+                'name' => 'Pro Plan',
+                'slug' => 'pro-plan',
+                'price' => 7500000,
+            ]);
+
+        $response->assertRedirect();
+        $this->assertSame(7500000.0, (float) $package->fresh()->price);
+    }
+
+    public function test_package_edit_page_prefills_formatted_price(): void
+    {
+        $admin = $this->createAdmin();
+
+        $package = Package::create([
+            'name' => 'Pro Plan',
+            'slug' => 'pro-plan',
+            'price' => 7500000,
+            'duration_days' => 30,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.packages.edit', $package));
+
+        $response->assertStatus(200);
+        $response->assertSee('۷٬۵۰۰٬۰۰۰');
+    }
+
     public function test_non_admin_cannot_manage_packages(): void
     {
         $user = $this->createUser();

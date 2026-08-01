@@ -55,9 +55,12 @@
                         <p class="text-sm text-red-400 mt-2" x-text="discountError"></p>
                     </template>
                     <template x-if="discountApplied">
-                        <div class="mt-3 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center gap-2">
-                            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span class="text-sm text-emerald-400 font-medium" x-text="discountMessage"></span>
+                        <div class="mt-3 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <svg class="w-5 h-5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span class="text-sm text-emerald-400 font-medium truncate" x-text="discountMessage"></span>
+                            </div>
+                            <button type="button" @click="removeDiscount()" class="text-xs text-gray-400 hover:text-red-400 transition-colors flex-shrink-0">حذف</button>
                         </div>
                     </template>
                 </div>
@@ -88,7 +91,7 @@
                 <div class="bg-[#181b22] rounded-2xl border border-white/5 p-6">
                     <button type="submit" :disabled="loading"
                         class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                        <span x-show="!loading">پرداخت {{ formatToman($subtotal) }}</span>
+                        <span x-show="!loading">پرداخت {{ formatToman($totals['final_total']) }}</span>
                         <span x-show="loading" class="flex items-center gap-2">
                             <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
                             در حال اتصال به درگاه...
@@ -162,12 +165,12 @@ function cartCheckoutForm() {
     return {
         loading: false,
         paymentMethod: 'online',
-        discountCode: '{{ old('discount_code', '') }}',
+        discountCode: '{{ ($totals['discount_code'] ?? null) ?: old('discount_code', '') }}',
         discountLoading: false,
         discountError: '',
-        discountApplied: false,
-        discountMessage: '',
-        discountAmount: 0,
+        discountApplied: {{ ($totals['discount_code'] ?? null) ? 'true' : 'false' }},
+        discountMessage: '{{ ($totals['discount_code'] ?? null) ? 'کد تخفیف ' . $totals['discount_code'] . ' اعمال شد.' : '' }}',
+        discountAmount: {{ $totals['discount_amount'] ?? 0 }},
         baseSubtotal: {{ $subtotal }},
         get totalPrice() {
             return Math.max(0, this.baseSubtotal - this.discountAmount);
@@ -179,7 +182,7 @@ function cartCheckoutForm() {
             this.discountApplied = false;
             this.discountAmount = 0;
             try {
-                const response = await fetch('{{ route("member.checkout.discount") }}', {
+                const response = await fetch('{{ route("member.cart.discount") }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -195,7 +198,7 @@ function cartCheckoutForm() {
                 if (data.success) {
                     this.discountApplied = true;
                     this.discountMessage = data.message || 'کد تخفیف با موفقیت اعمال شد!';
-                    this.discountAmount = (this.baseSubtotal * (data.discount.percentage / 100));
+                    this.discountAmount = data.totals ? data.totals.discount_amount : (this.baseSubtotal * (data.discount.percentage / 100));
                 } else {
                     this.discountError = data.message || 'کد تخفیف نامعتبر است.';
                 }
@@ -203,6 +206,27 @@ function cartCheckoutForm() {
                 this.discountError = 'خطایی رخ داد. لطفاً دوباره تلاش کنید.';
             } finally {
                 this.discountLoading = false;
+            }
+        },
+        async removeDiscount() {
+            try {
+                const response = await fetch('{{ route("member.cart.discount.remove") }}', {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    this.discountApplied = false;
+                    this.discountMessage = '';
+                    this.discountError = '';
+                    this.discountAmount = 0;
+                    this.discountCode = '';
+                }
+            } catch (e) {
+                this.discountError = 'خطایی رخ داد. لطفاً دوباره تلاش کنید.';
             }
         },
         submitForm() {

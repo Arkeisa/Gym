@@ -34,6 +34,12 @@ class GymVideoCheckoutController extends Controller
                 ->with('info', 'این ویدیو رایگان است.');
         }
 
+        if ($video->is_package_only || $video->packages->isNotEmpty()) {
+            $pkg = $video->packages->first();
+            return redirect()->route($pkg ? 'packages.show' : 'packages.index', $pkg?->slug)
+                ->with('info', 'این ویدیو بخشی از یک پکیج می‌باشد. لطفاً پکیج را تهیه کنید.');
+        }
+
         if (!$video->price || $video->price <= 0) {
             return redirect()->route('videos.show', $video->slug)
                 ->with('error', 'این ویدیو قابل خرید نیست.');
@@ -42,11 +48,6 @@ class GymVideoCheckoutController extends Controller
         if ($video->publication_status !== Video::PUBLICATION_PUBLISHED) {
             return redirect()->route('videos.show', $video->slug)
                 ->with('error', 'این ویدیو در دسترس نیست.');
-        }
-
-        if ($video->packages()->exists()) {
-            return redirect()->route('packages.show', $video->packages->first()->slug)
-                ->with('info', 'این ویدیو بخشی از یک پکیج است. لطفاً پکیج را تهیه کنید.');
         }
 
         if ($this->purchaseAccess->userOwnsVideo($user, $video)) {
@@ -82,6 +83,12 @@ class GymVideoCheckoutController extends Controller
                 ->with('error', 'این ویدیو رایگان است.');
         }
 
+        if ($video->is_package_only || $video->packages->isNotEmpty()) {
+            $pkg = $video->packages->first();
+            return redirect()->route($pkg ? 'packages.show' : 'packages.index', $pkg?->slug)
+                ->with('info', 'این ویدیو بخشی از یک پکیج می‌باشد.');
+        }
+
         if (!$video->price || $video->price <= 0) {
             return redirect()->route('videos.show', $video->slug)
                 ->with('error', 'قیمت ویدیو نامعتبر است.');
@@ -90,11 +97,6 @@ class GymVideoCheckoutController extends Controller
         if ($video->publication_status !== Video::PUBLICATION_PUBLISHED) {
             return redirect()->route('videos.show', $video->slug)
                 ->with('error', 'این ویدیو در دسترس نیست.');
-        }
-
-        if ($video->packages()->exists()) {
-            return redirect()->route('packages.show', $video->packages->first()->slug)
-                ->with('info', 'این ویدیو بخشی از یک پکیج است.');
         }
 
         if ($this->purchaseAccess->userOwnsVideo($user, $video)) {
@@ -139,6 +141,9 @@ class GymVideoCheckoutController extends Controller
                 ],
             ]);
 
+            // Video test payment expiry
+            $payment->update(['expires_at' => now()->addMinutes(15)]);
+
             DB::commit();
 
             if ($video->price <= 0) {
@@ -170,6 +175,9 @@ class GymVideoCheckoutController extends Controller
                     'status' => 'pending',
                 ]);
             }
+
+            // Zero-total test payment expiry
+            $payment->update(['expires_at' => now()->addMinutes(15)]);
 
             $this->paymentService->markPaid($payment);
 

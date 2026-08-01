@@ -17,7 +17,6 @@ class MediaDeletionService
         'thumbnails',
         'packages',
         'profile-photos',
-        'progress-photos',
     ];
 
     private const UPLOADS_ROOT = 'uploads';
@@ -148,10 +147,29 @@ class MediaDeletionService
         }
     }
 
+    public function deleteSourceFile(?string $path): bool
+    {
+        if (empty($path)) {
+            return false;
+        }
+
+        $deleted = false;
+
+        if ($this->mediaDisk->exists($path)) {
+            $deleted = $this->deleteMediaFile($path) || $deleted;
+        }
+
+        if ($this->publicDisk->exists($path)) {
+            $deleted = $this->deletePublicFile($path) || $deleted;
+        }
+
+        return $deleted;
+    }
+
     public function deleteVideoSourceAndDerivatives(Video $video): void
     {
         if ($video->source_video_path) {
-            $this->deletePublicFile($video->source_video_path);
+            $this->deleteSourceFile($video->source_video_path);
         }
         if ($video->hls_master_path) {
             $this->deleteMediaFile($video->hls_master_path);

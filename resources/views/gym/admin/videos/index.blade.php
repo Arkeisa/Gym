@@ -50,7 +50,7 @@
                         <th class="px-6 py-3 font-medium text-gray-400">پردازش</th>
                         <th class="px-6 py-3 font-medium text-gray-400">دسته‌بندی</th>
                         <th class="px-6 py-3 font-medium text-gray-400">تاریخ</th>
-                        <th class="px-6 py-3 font-medium text-gray-400">رایگان</th>
+                        <th class="px-6 py-3 font-medium text-gray-400">دسترسی</th>
                         <th class="px-6 py-3 text-center font-medium text-gray-400">عملیات</th>
                     </tr>
                 </thead>
@@ -110,15 +110,30 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-gray-500 text-xs whitespace-nowrap">{{ \Morilog\Jalali\Jalalian::fromCarbon($video->created_at)->format('Y/m/d') }}</td>
-                            <td class="px-6 py-4 text-center">
+                            <td class="px-6 py-4">
                                 @if($video->is_free)
-                                    <span class="inline-flex items-center justify-center" title="رایگان">
-                                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                    </span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-400 border border-emerald-500/20">رایگان</span>
+                                @elseif($video->is_package_only)
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-400 border border-amber-500/20">فقط پکیج</span>
                                 @else
-                                    <span class="inline-flex items-center justify-center" title="پولی">
-                                        <svg class="w-5 h-5 text-red-400/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    </span>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-400 border border-red-500/20">پولی</span>
+                                @endif
+                                @if($video->packages->isNotEmpty())
+                                    <div class="mt-1.5 space-y-1">
+                                        @foreach($video->packages as $pkg)
+                                            <span class="inline-flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-400/90">
+                                                <svg class="h-3 w-3 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                {{ $pkg->name }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="mt-1.5">
+                                        <span class="inline-flex items-center gap-1 rounded bg-gray-600/40 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
+                                            <svg class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            بدون پکیج
+                                        </span>
+                                    </div>
                                 @endif
                             </td>
                             <td class="js-actions px-6 py-4">

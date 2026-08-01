@@ -85,6 +85,15 @@ class AdminCategoryController extends Controller
             ->with('success', 'دسته‌بندی با موفقیت حذف شد.');
     }
 
+    public function toggleActive(VideoCategory $category)
+    {
+        $this->authorize('update', $category);
+
+        $category->update(['is_active' => !$category->is_active]);
+
+        return back()->with('success', 'وضعیت فعال دسته‌بندی تغییر کرد.');
+    }
+
     public function reorder(Request $request)
     {
         $this->authorize('update', VideoCategory::class);

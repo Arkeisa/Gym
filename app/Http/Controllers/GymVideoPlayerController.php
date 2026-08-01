@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Video;
+use App\Services\MediaStorageService;
 use App\Services\VideoPlaybackService;
 use App\Services\VideoProgressService;
 use Illuminate\Http\Request;
@@ -13,13 +14,16 @@ class GymVideoPlayerController extends Controller
 {
     protected VideoPlaybackService $playbackService;
     protected VideoProgressService $progressService;
+    protected MediaStorageService $mediaStorage;
 
     public function __construct(
         VideoPlaybackService $playbackService,
-        VideoProgressService $progressService
+        VideoProgressService $progressService,
+        MediaStorageService $mediaStorage
     ) {
         $this->playbackService = $playbackService;
         $this->progressService = $progressService;
+        $this->mediaStorage = $mediaStorage;
     }
 
     public function play(Video $video)
@@ -41,9 +45,9 @@ class GymVideoPlayerController extends Controller
             abort(404, 'Video stream not available.');
         }
 
-        $path = public_path('uploads/' . $video->hls_master_path);
+        $path = $this->mediaStorage->resolvePath($video->hls_master_path);
 
-        if (!file_exists($path)) {
+        if ($path === null) {
             abort(404, 'Video file not found.');
         }
 

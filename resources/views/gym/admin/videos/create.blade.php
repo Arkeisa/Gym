@@ -137,7 +137,7 @@
             </div>
         </div>
 
-        @include('gym.admin.videos._pricing', ['isFreeDefault' => false, 'priceDefault' => ''])
+        @include('gym.admin.videos._pricing', ['isFreeDefault' => false, 'priceDefault' => '', 'isPackageOnlyDefault' => old('is_package_only', false)])
 
         <div class="rounded-xl bg-gray-800 border border-gray-700">
             <div class="border-b border-gray-700 px-6 py-4">
@@ -199,21 +199,38 @@
 
         <div class="rounded-xl bg-gray-800 border border-gray-700">
             <div class="border-b border-gray-700 px-6 py-4">
-                <h2 class="text-lg font-semibold text-white">پکیج‌ها</h2>
+                <h2 class="text-lg font-semibold text-white">پکیج</h2>
             </div>
-            <div class="p-6">
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    @foreach($packages ?? [] as $package)
-                        <label class="flex items-center gap-3 rounded-lg border border-gray-700 p-4 hover:bg-gray-700/50 transition cursor-pointer {{ in_array($package->id, old('package_ids', [])) ? 'border-red-500 bg-red-500/10' : '' }}">
-                            <input type="checkbox" name="package_ids[]" value="{{ $package->id }}" {{ in_array($package->id, old('package_ids', [])) ? 'checked' : '' }}
-                                class="h-4 w-4 rounded border-gray-600 text-red-600 focus:ring-red-500 bg-gray-700">
-                            <div>
-                                <span class="text-sm font-medium text-gray-300">{{ $package->name }}</span>
-                                <span class="ml-2 text-xs text-gray-400">{{ formatToman($package->price) }}</span>
-                            </div>
-                        </label>
-                    @endforeach
+            <div class="p-6" x-data="{
+                isPackageOnly: {{ old('is_package_only', false) ? 'true' : 'false' }},
+                selectedPackageId: '{{ old('package_id') }}'
+            }" @video-access-changed.window="isPackageOnly = $event.detail.isPackageOnly">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="package_id" class="block text-sm font-medium text-gray-300">پکیج</label>
+                        <p class="mt-0.5 text-xs text-gray-400">فقط هنگام فعال بودن «ویدیوی فقط پکیج» قابل انتخاب است</p>
+                        <select name="package_id" id="package_id" x-model="selectedPackageId"
+                            :disabled="!isPackageOnly"
+                            class="mt-2 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none disabled:opacity-50">
+                            <option value="">انتخاب پکیج</option>
+                            @foreach($packages ?? [] as $package)
+                                <option value="{{ $package->id }}" {{ (string) old('package_id') === (string) $package->id ? 'selected' : '' }}>{{ $package->name }} ({{ formatToman($package->price) }})</option>
+                            @endforeach
+                        </select>
+                        @error('package_id') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="episode_number" class="block text-sm font-medium text-gray-300">شماره قسمت</label>
+                        <p class="mt-0.5 text-xs text-gray-400">برای ترتیب نمایش در پکیج (اختیاری)</p>
+                        <input type="number" name="episode_number" id="episode_number" min="1" value="{{ old('episode_number') }}"
+                            class="mt-2 block w-full rounded-lg border border-gray-600 bg-gray-700 px-3 py-2 text-white shadow-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none">
+                        @error('episode_number') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
+                    </div>
                 </div>
+                <template x-if="!isPackageOnly">
+                    <p class="mt-4 text-xs text-gray-400">برای قرار دادن ویدیو در پکیج، گزینه «ویدیوی فقط پکیج» را در بخش قیمت و نوع دسترسی فعال کنید.</p>
+                </template>
                 @if(!isset($packages) || $packages->isEmpty())
                     <p class="text-sm text-gray-400">هیچ پکیجی وجود ندارد.</p>
                 @endif
