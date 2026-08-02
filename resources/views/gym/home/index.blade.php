@@ -65,8 +65,8 @@
         <div class="gym-homepage-ambient__aurora"></div>
         <div class="gym-homepage-ambient__grid"></div>
         <div class="gym-homepage-ambient__noise"></div>
-        <x-ambient-bg embedded />
-        <div class="gym-homepage-ambient__meteors" aria-hidden="true"></div>
+        <x-ambient-bg />
+        <div class="gym-homepage-ambient__meteors" data-public-meteors aria-hidden="true"></div>
         <div class="gym-homepage-ambient__vignette"></div>
     </div>
     <div class="gym-homepage__content">
@@ -537,6 +537,7 @@
 @endsection
 
 @push('scripts')
+<script defer src="{{ mix('js/homepage.js') }}"></script>
 <script>
     document.querySelectorAll('.add-to-cart-form').forEach(function(form) {
         form.addEventListener('submit', function(e) {

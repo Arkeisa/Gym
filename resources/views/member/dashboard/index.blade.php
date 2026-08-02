@@ -11,7 +11,9 @@
 
 
 {{-- ── Immersive Page Canvas ────────────────────────────────────────── --}}
-<div class="apcc-page">
+<x-public.ambient variant="ember" density="low" />
+
+<div class="apcc-page" data-member-dashboard>
 
     {{-- Background Layers --}}
     <div class="apcc-bg-base" aria-hidden="true"></div>
@@ -20,12 +22,12 @@
     <div class="apcc-bg-grid" aria-hidden="true"></div>
     <div class="apcc-bg-noise" aria-hidden="true"></div>
 
-    <div class="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+    <div class="apcc-shell px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
 
         {{-- ================================================================
              A. FULL-WIDTH ATHLETE IDENTITY HERO
              ================================================================ --}}
-        <section class="apcc-hero" role="banner" aria-label=" هویت ورزشکار">
+        <section class="apcc-hero" data-pc-hero role="banner" aria-label=" هویت ورزشکار">
             <div class="apcc-hero-inner">
                 {{-- Content Side (RTL: right) --}}
                 <div class="apcc-hero-content">
@@ -135,8 +137,8 @@
                         @if($user->profile_photo_url)
                             <img src="{{ $user->profile_photo_url }}" alt="آواتار {{ $user->display_name }}" class="apcc-hero-avatar-img" width="144" height="144" loading="eager">
                         @else
-                            <div class="apcc-hero-avatar-fallback">
-                                <span>{{ mb_substr($user->name, 0, 1) }}</span>
+                            <div class="apcc-hero-avatar-fallback" aria-hidden="true">
+                                <span>{{ mb_substr($user->name, 0, 1) }}{{ isset($user->lastname) && $user->lastname ? mb_substr($user->lastname, 0, 1) : '' }}</span>
                             </div>
                         @endif
                         <div class="apcc-hero-avatar-ring" aria-hidden="true"></div>
@@ -155,7 +157,7 @@
             @php
                 $pkg = $activeSubscription->package;
             @endphp
-            <section class="apcc-section" aria-label="برنامه فعال">
+            <section class="apcc-section" data-pc-card aria-label="برنامه فعال">
                 <div class="apcc-program-card">
                     <div class="apcc-program-accent" aria-hidden="true"></div>
                     <div class="apcc-program-inner">
@@ -221,7 +223,7 @@
             </section>
         @else
             {{-- No Package: Premium Discovery State --}}
-            <section class="apcc-section" aria-label="پکیج تمرینی">
+            <section class="apcc-section" data-pc-card aria-label="پکیج تمرینی">
                 <div class="apcc-discovery-card">
                     <div class="apcc-discovery-inner">
                         <div class="apcc-discovery-icon" aria-hidden="true">
@@ -254,7 +256,7 @@
              C. NEXT BEST ACTION (single focused)
              ================================================================ --}}
         @if($nextBestAction)
-        <section class="apcc-section" aria-label="اقدام بعدی">
+        <section class="apcc-section" data-pc-card aria-label="اقدام بعدی">
             <a href="{{ $nextBestAction['route'] }}" class="apcc-action-banner apcc-action-banner--{{ $nextBestAction['color'] }}">
                 <div class="apcc-action-banner-icon">
                     @if($nextBestAction['type'] === 'profile')
@@ -286,7 +288,7 @@
 
             {{-- ── D1. Continue Watching (Primary) ── --}}
             @if($continueWatching->count())
-            <div class="apcc-bento-card apcc-bento-card--wide">
+            <div class="apcc-bento-card apcc-bento-card--wide" data-pc-card>
                 <div class="apcc-bento-header">
                     <h2 class="apcc-bento-title">
                         <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -336,7 +338,7 @@
 
             {{-- ── D2. Body Progress ── --}}
             @if(($profile->current_weight ?? null) || ($profile->starting_weight ?? null))
-            <div class="apcc-bento-card">
+            <div class="apcc-bento-card" data-pc-card>
                 <div class="apcc-bento-header">
                     <h2 class="apcc-bento-title">
                         <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
@@ -370,7 +372,7 @@
 
             {{-- ── D3. Package Progress (if multiple packages) ── --}}
             @if($activePackages->count() > 0)
-            <div class="apcc-bento-card apcc-bento-card--wide">
+            <div class="apcc-bento-card apcc-bento-card--wide" data-pc-card>
                 <div class="apcc-bento-header">
                     <h2 class="apcc-bento-title">
                         <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -404,7 +406,7 @@
             @endif
 
             {{-- ── D4. Metrics Bento ── --}}
-            <div class="apcc-bento-card apcc-bento-metrics">
+            <div class="apcc-bento-card apcc-bento-metrics" data-pc-card>
                 <div class="apcc-metric-tile apcc-metric-tile--primary">
                     <div class="apcc-metric-tile-icon apcc-metric-tile-icon--red">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
@@ -432,7 +434,7 @@
         {{-- ================================================================
              E. QUICK NAVIGATION DOCK
              ================================================================ --}}
-        <section class="apcc-section" aria-label="دسترسی سریع">
+        <section class="apcc-section" data-pc-card aria-label="دسترسی سریع">
             <div class="apcc-nav-dock">
                 <a href="{{ route('videos.index') }}" class="apcc-nav-item">
                     <div class="apcc-nav-icon apcc-nav-icon--red">
@@ -492,15 +494,23 @@
 .apcc-page {
     position: relative;
     min-height: calc(100vh - 4rem);
-    margin: -1.5rem -2rem;
-    padding: 2rem 2rem 3rem;
+    margin-top: -1.5rem;
+    margin-bottom: -1.5rem;
+    margin-inline: calc(50% - 50vw);
+    padding: 1.5rem clamp(0.75rem, 3vw, 3rem) 3rem;
     overflow: hidden;
-    background: #0c0d10;
     color: #e2e8f0;
     font-feature-settings: 'tnum';
 }
-@media (min-width: 640px) { .apcc-page { margin: -1.5rem -2.5rem; padding: 2.5rem 2.5rem 3rem; } }
-@media (min-width: 1024px) { .apcc-page { margin: -1.5rem -3rem; padding: 2.5rem 3rem 4rem; } }
+
+/* Power Core shell: width: min(94vw, 1440px) */
+.apcc-shell {
+    position: relative;
+    z-index: 1;
+    width: min(94vw, 1440px);
+    margin-left: auto;
+    margin-right: auto;
+}
 
 /* ── Background Layers ────────────────────────────── */
 .apcc-bg-base {
@@ -1016,6 +1026,58 @@
 .apcc-video-item:focus-visible, .apcc-hero-actions a:focus-visible {
     outline: 2px solid #dc2626;
     outline-offset: 2px;
+}
+
+/* ================================================================
+   GLASS HIERARCHY (Power Core)
+   Tier 1 hero / Tier 2 program / Tier 3 bento+nav.
+   Declared here (after card rules) so it wins the cascade.
+   Opaque dark fallback when backdrop-filter is unsupported.
+   ================================================================ */
+.apcc-hero,
+.apcc-program-card,
+.apcc-discovery-card,
+.apcc-bento-card,
+.apcc-nav-item,
+.apcc-bento-metrics > .apcc-metric-tile {
+    background: rgba(11, 15, 24, 0.72);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    backdrop-filter: blur(24px) saturate(125%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.apcc-program-card,
+.apcc-discovery-card {
+    background: rgba(11, 15, 24, 0.68);
+    -webkit-backdrop-filter: blur(20px) saturate(125%);
+    backdrop-filter: blur(20px) saturate(125%);
+}
+
+.apcc-bento-card,
+.apcc-nav-item,
+.apcc-bento-metrics > .apcc-metric-tile {
+    background: rgba(11, 15, 24, 0.64);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .apcc-hero,
+    .apcc-program-card,
+    .apcc-discovery-card,
+    .apcc-bento-card,
+    .apcc-nav-item,
+    .apcc-bento-metrics > .apcc-metric-tile {
+        background: rgba(11, 15, 24, 0.97);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }
 
 /* ================================================================

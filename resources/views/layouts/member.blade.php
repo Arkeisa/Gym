@@ -16,9 +16,6 @@
 </head>
 <body class="font-vazir bg-[var(--gp-canvas)] text-gray-100 antialiased">
 
-{{-- Global ambient background layer (canvas) --}}
-<x-ambient-bg />
-
 <div x-data="{ mobileNav: false }" class="min-h-screen flex flex-col">
 
     {{-- Top Navigation --}}

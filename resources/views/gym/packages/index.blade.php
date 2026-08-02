@@ -6,10 +6,6 @@
     <meta name="description" content="لیست بسته‌های آموزشی و اشتراک باشگاه قدرت - بهترین برنامه‌ها برای رسیدن به اهداف ورزشی">
 @endsection
 
-@push('scripts')
-    <script defer src="{{ mix('js/homepage.js') }}"></script>
-@endpush
-
 @section('content')
 
 <div class="gym-public-page">

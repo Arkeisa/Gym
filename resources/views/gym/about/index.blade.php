@@ -11,11 +11,15 @@
     }
 </style>
 
-<div class="min-h-screen bg-[#0b0d10]">
+<div class="gym-public-page">
+    <x-public.ambient />
+    <div class="gym-public-page__content">
+
+<div class="min-h-screen bg-transparent">
 
     {{-- Hero Banner --}}
     <section class="relative overflow-hidden py-24 sm:py-32">
-        <div class="absolute inset-0 bg-gradient-to-br from-[#0b0d10] via-[#111318] to-[#0b0d10]"></div>
+        <div class="absolute inset-0 bg-gradient-to-br from-[#0b0d10]/65 via-[#111318]/45 to-[#0b0d10]/65"></div>
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-600/10 rounded-full blur-[150px] pointer-events-none"></div>
         <div class="absolute -top-32 -right-32 w-80 h-80 bg-red-500/5 rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-80 h-80 bg-red-700/5 rounded-full blur-[120px] pointer-events-none"></div>
@@ -114,5 +118,7 @@
         </div>
     </section>
 
+    </div>
+</div>
 </div>
 @endsection

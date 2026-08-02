@@ -369,7 +369,8 @@ class UserAccessManagementTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.manualAccess.store'), [
                 'user_id' => $member->id,
-                'package_id' => $package->id,
+                'resource_type' => 'package',
+                'resource_ids' => [$package->id],
                 'starts_at' => now()->toDateString(),
                 'ends_at' => now()->addDays(30)->toDateString(),
                 'reason' => 'compensation',
@@ -396,7 +397,8 @@ class UserAccessManagementTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.manualAccess.store'), [
                 'user_id' => $member->id,
-                'package_id' => $package->id,
+                'resource_type' => 'package',
+                'resource_ids' => [$package->id],
                 'is_lifetime' => 1,
             ])
             ->assertSessionHas('success');
@@ -423,7 +425,8 @@ class UserAccessManagementTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.manualAccess.store'), [
                 'user_id' => $member->id,
-                'video_id' => $video->id,
+                'resource_type' => 'video',
+                'resource_ids' => [$video->id],
                 'starts_at' => now()->toDateString(),
                 'ends_at' => now()->addDays(10)->toDateString(),
             ])
@@ -453,11 +456,12 @@ class UserAccessManagementTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.manualAccess.store'), [
                 'user_id' => $member->id,
-                'video_id' => $video->id,
+                'resource_type' => 'video',
+                'resource_ids' => [$video->id],
                 'starts_at' => now()->toDateString(),
                 'ends_at' => now()->addDays(10)->toDateString(),
             ])
-            ->assertSessionHasErrors('video_id');
+            ->assertSessionHasErrors('resource_ids');
 
         $this->assertDatabaseMissing('manual_access_grants', ['user_id' => $member->id]);
     }
@@ -473,16 +477,15 @@ class UserAccessManagementTest extends TestCase
                 'starts_at' => now()->toDateString(),
                 'ends_at' => now()->addDays(10)->toDateString(),
             ])
-            ->assertSessionHasErrors('package_id');
+            ->assertSessionHasErrors('resource_ids');
 
         $this->assertDatabaseMissing('manual_access_grants', ['user_id' => $member->id]);
     }
 
-    public function test_grant_rejects_both_package_and_video(): void
+    public function test_grant_rejects_id_that_does_not_exist_in_chosen_type(): void
     {
         $admin = $this->createAdmin();
         $member = $this->createMember();
-        $package = Package::factory()->create();
         $video = Video::factory()->create([
             'is_free' => false,
             'is_package_only' => false,
@@ -492,12 +495,162 @@ class UserAccessManagementTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.manualAccess.store'), [
                 'user_id' => $member->id,
-                'package_id' => $package->id,
-                'video_id' => $video->id,
+                'resource_type' => 'package',
+                'resource_ids' => [$video->id],
                 'starts_at' => now()->toDateString(),
                 'ends_at' => now()->addDays(10)->toDateString(),
             ])
-            ->assertSessionHasErrors('package_id');
+            ->assertSessionHasErrors('resource_ids');
+
+        $this->assertDatabaseMissing('manual_access_grants', ['user_id' => $member->id]);
+    }
+
+    public function test_admin_can_grant_multiple_packages_in_one_batch(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+        $packageA = Package::factory()->create();
+        $packageB = Package::factory()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.manualAccess.store'), [
+                'user_id' => $member->id,
+                'resource_type' => 'package',
+                'resource_ids' => [$packageA->id, $packageB->id],
+                'starts_at' => now()->toDateString(),
+                'ends_at' => now()->addDays(30)->toDateString(),
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('manual_access_grants', [
+            'user_id' => $member->id,
+            'package_id' => $packageA->id,
+            'video_id' => null,
+            'is_active' => true,
+        ]);
+        $this->assertDatabaseHas('manual_access_grants', [
+            'user_id' => $member->id,
+            'package_id' => $packageB->id,
+            'video_id' => null,
+            'is_active' => true,
+        ]);
+        $this->assertSame(2, ManualAccessGrant::where('user_id', $member->id)->count());
+    }
+
+    public function test_batch_grant_skips_existing_active_grants(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+        $package = Package::factory()->create();
+
+        ManualAccessGrant::create([
+            'user_id' => $member->id,
+            'package_id' => $package->id,
+            'granted_by' => $admin->id,
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(10),
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.manualAccess.store'), [
+                'user_id' => $member->id,
+                'resource_type' => 'package',
+                'resource_ids' => [$package->id, $package->id],
+                'starts_at' => now()->toDateString(),
+                'ends_at' => now()->addDays(30)->toDateString(),
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame(1, ManualAccessGrant::where('user_id', $member->id)->count());
+        $this->assertStringContainsString('دسترسی جدیدی اعطا نشد', session('success'));
+        $this->assertStringContainsString('1 دسترسی از قبل فعال بود', session('success'));
+    }
+
+    public function test_regrant_after_revoke_creates_new_row(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+        $package = Package::factory()->create();
+
+        ManualAccessGrant::create([
+            'user_id' => $member->id,
+            'package_id' => $package->id,
+            'granted_by' => $admin->id,
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(10),
+            'is_active' => false,
+            'revoked_at' => now(),
+            'revoked_by' => $admin->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.manualAccess.store'), [
+                'user_id' => $member->id,
+                'resource_type' => 'package',
+                'resource_ids' => [$package->id],
+                'is_lifetime' => 1,
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame(2, ManualAccessGrant::where('user_id', $member->id)->count());
+        $this->assertSame(1, ManualAccessGrant::where('user_id', $member->id)->where('is_active', true)->count());
+    }
+
+    public function test_batch_grant_rejects_inactive_package(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+        $package = Package::factory()->create(['is_active' => false]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.manualAccess.store'), [
+                'user_id' => $member->id,
+                'resource_type' => 'package',
+                'resource_ids' => [$package->id],
+                'starts_at' => now()->toDateString(),
+                'ends_at' => now()->addDays(10)->toDateString(),
+            ])
+            ->assertSessionHasErrors('resource_ids');
+
+        $this->assertDatabaseMissing('manual_access_grants', ['user_id' => $member->id]);
+    }
+
+    public function test_batch_grant_rejects_free_video(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+        $video = Video::factory()->create(['is_free' => true, 'is_package_only' => false]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.manualAccess.store'), [
+                'user_id' => $member->id,
+                'resource_type' => 'video',
+                'resource_ids' => [$video->id],
+                'starts_at' => now()->toDateString(),
+                'ends_at' => now()->addDays(10)->toDateString(),
+            ])
+            ->assertSessionHasErrors('resource_ids');
+
+        $this->assertDatabaseMissing('manual_access_grants', ['user_id' => $member->id]);
+    }
+
+    public function test_batch_grant_rejects_forged_resource_id(): void
+    {
+        $admin = $this->createAdmin();
+        $member = $this->createMember();
+
+        $this->actingAs($admin)
+            ->post(route('admin.manualAccess.store'), [
+                'user_id' => $member->id,
+                'resource_type' => 'package',
+                'resource_ids' => [999999],
+                'starts_at' => now()->toDateString(),
+                'ends_at' => now()->addDays(10)->toDateString(),
+            ])
+            ->assertSessionHasErrors('resource_ids');
+
+        $this->assertDatabaseMissing('manual_access_grants', ['user_id' => $member->id]);
     }
 
     public function test_revoke_grant_removes_access(): void

@@ -1,9 +1,10 @@
 {
-    "/js/app.js": "/js/app.js",
-    "/js/cart.js": "/js/cart.js",
-    "/js/homepage.js": "/js/homepage.js",
-    "/js/admin-search.js": "/js/admin-search.js",
-    "/js/brand-entry.js": "/js/brand-entry.js",
-    "/motion.js": "/motion.js",
-    "/css/app.css": "/css/app.css"
+    "/js/app.js": "/js/app.js?id=a65331de8659446c75c784fc826d0a01",
+    "/js/cart.js": "/js/cart.js?id=fbac574d76d62628e05ee8995d7ef26a",
+    "/js/homepage.js": "/js/homepage.js?id=81ea45c979213a7c908a96460160027e",
+    "/js/admin-search.js": "/js/admin-search.js?id=ab53cb4e8e7fc0e5a2fa4e9a43f5c713",
+    "/js/brand-entry.js": "/js/brand-entry.js?id=e87a7f96a1d09b44182e5adf8996701c",
+    "/js/member-dashboard.js": "/js/member-dashboard.js?id=6caca704aa19bee59bc4049977565276",
+    "/motion.js": "/motion.js?id=889b1cf5f40d957987038b4dc0c56e75",
+    "/css/app.css": "/css/app.css?id=5f8c064d49c7712a4565a3c8fc9a29ee"
 }

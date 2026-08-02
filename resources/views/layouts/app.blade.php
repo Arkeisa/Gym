@@ -20,12 +20,9 @@
 </head>
 <body class="font-vazir bg-[#111214] text-gray-100 antialiased min-h-screen">
 
-    {{-- Global ambient background layer (canvas) --}}
-    <x-ambient-bg />
-
     <header>
         {{-- Public navbar --}}
-        <nav class="bg-gray-950/90 backdrop-blur-md border-b border-white/5">
+        <nav class="relative z-10 bg-gray-950/90 backdrop-blur-md border-b border-white/5">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
                     <x-brand-mark size="36" />

@@ -1504,6 +1504,14 @@ select:focus-visible {
    ============================================ */
 
 .site-header {
+    /* Persistent dark scrim so the brand logo / nav links keep contrast even
+       when the red ambient glow blooms behind the transparent header. */
+    background-image: linear-gradient(
+        to bottom,
+        rgba(10, 11, 14, 0.88) 0%,
+        rgba(10, 11, 14, 0.66) 55%,
+        rgba(10, 11, 14, 0) 100%
+    );
     transition:
         background-color 0.3s ease,
         border-color 0.3s ease,
@@ -2444,7 +2452,7 @@ select {
 
 .gym-public-page__content {
     position: relative;
-    z-index: 1;
+    z-index: 10;
 }
 
 /* ============================================
@@ -2509,7 +2517,7 @@ select {
 
 .gym-homepage__content {
     position: relative;
-    z-index: 2;
+    z-index: 10;
 }
 
 /* Homepage footer override — the footer is outside .gym-homepage in DOM,
@@ -2615,7 +2623,7 @@ select {
     background-size: 256px 256px;
 }
 
-/* Meteor shower layer — elements created by homepage.js */
+/* Meteor shower layer — elements created by public-meteors.js */
 .gym-homepage-ambient__meteors {
     position: absolute;
     inset: 0;
@@ -2720,7 +2728,7 @@ select {
 .gym-ambient {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 1;
     pointer-events: none;
     overflow: hidden;
 }
@@ -2755,7 +2763,7 @@ select {
 
 .gym-homepage__content {
     position: relative;
-    z-index: 2;
+    z-index: 10;
 }
 
 /* Orb keyframes */
@@ -2883,6 +2891,46 @@ select {
         opacity: var(--meteor-static-opacity, 0.55) !important;
         transform: translate3d(var(--meteor-fx, 0), var(--meteor-fy, 0), 0) rotate(var(--meteor-rot, 0deg)) !important;
     }
+}
+
+/* ============================================
+   GLASS PANEL — auth/profile forms over ambient
+   rgba(11,15,24,.66–.78) + blur(18–24px)
+   saturate(115–135%) + 1px white/0.07–0.11 border
+   ============================================ */
+.gym-glass-panel {
+    position: relative;
+    background: rgba(11, 15, 24, 0.72);
+    -webkit-backdrop-filter: blur(22px) saturate(125%);
+    backdrop-filter: blur(22px) saturate(125%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Opaque dark fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .gym-glass-panel {
+        background: rgba(11, 15, 24, 0.97);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* Member "Power Core" variant — lower density ambient, red ember depth */
+.gym-homepage-ambient--ember .gym-homepage-ambient__glow {
+    background: radial-gradient(circle,
+        rgba(220, 45, 45, 0.26) 0%,
+        rgba(150, 24, 40, 0.12) 45%,
+        transparent 70%);
+}
+
+.gym-homepage-ambient--ember .gym-homepage-ambient__aurora {
+    background:
+        radial-gradient(ellipse 100% 80% at 20% 30%, rgba(180, 30, 60, 0.09), transparent 60%),
+        radial-gradient(ellipse 80% 60% at 80% 70%, rgba(120, 40, 120, 0.06), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 50% 50%, rgba(220, 50, 40, 0.06), transparent 50%);
 }
 
 /* Reduced motion: buttons, glitch CTA, hamburger, mobile drawer */

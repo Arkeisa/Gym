@@ -56,10 +56,6 @@
 </style>
 @endpush
 
-@push('scripts')
-    <script defer src="{{ mix('js/homepage.js') }}"></script>
-@endpush
-
 @section('content')
 
 @php

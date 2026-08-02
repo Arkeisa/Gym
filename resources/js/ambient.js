@@ -1,18 +1,27 @@
-// Global center-origin ambient particle / bokeh layer.
+// Global ambient particle / bokeh layer.
 //
 // Renders a fixed, non-interactive, decorative canvas behind the site content:
-// a dark smoky core that slowly breathes in the center of the viewport, plus
-// many soft red/ember circular particles that spawn at the center, bloom,
-// drift outward with a slight wobble, and fade away.
+// a gassy irregular smoky core with 3-5 breathing center plumes, plus many soft
+// red/ember particles that are spawned from several irregular elliptical
+// origins (no hollow ring), bloom, drift with a slight wobble, and fade away.
 //
-// The layer is mounted at most once per page. It looks for the embedded
-// variant first (a canvas placed inside the existing .gym-homepage-ambient
-// fixed background container) and falls back to a body-level fixed layer
-// otherwise. Any unused fallback node is removed.
+// The field is PRE-WARMED: every particle starts at a random mature age, so the
+// first painted frame is already a full, settled particle field (no empty
+// first-paint with a multi-second warm-up).
 //
-// Performance: pre-rendered gradient sprites + drawImage, DPR capped at 2,
-// rAF paused when the tab is hidden, density scaled by viewport area, and a
-// fully static render under prefers-reduced-motion.
+// The layer mounts exactly once per page (one canonical canvas). It lives inside
+// the fixed .gym-homepage-ambient container. Any duplicate ambient roots found
+// in the DOM are removed.
+//
+// Performance: pre-rendered gradient sprites + drawImage, DPR capped at 2
+// (1.5 on mobile), rAF paused when the tab is hidden, density driven by a
+// viewport-size breakpoint (46 mobile / 82 tablet / 132 desktop), and a fully
+// static mature render under prefers-reduced-motion.
+//
+// Loop safety: the active requestAnimationFrame id is tracked explicitly
+// (animationFrameId). start() never schedules while isRunning or reduced, and
+// the frame callback never schedules another frame under reduced motion. stop()
+// cancels the stored id and clears it.
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -26,6 +35,15 @@ const PALETTE = [
 ];
 
 const SPRITE_BUFFER = 128; // oversampled sprite canvas size (px)
+
+// 5 irregular, breathing center plumes (fractional offsets/sizes from center).
+const PLUMES = [
+    { fx: 0.00, fy: -0.05, rx: 0.30, ry: 0.14, base: 0.085, amp: 0.045, freq: 0.42, phase: 0.0 },
+    { fx: -0.15, fy: 0.05, rx: 0.20, ry: 0.10, base: 0.070, amp: 0.040, freq: 0.31, phase: 2.1 },
+    { fx: 0.16, fy: 0.08, rx: 0.22, ry: 0.11, base: 0.070, amp: 0.040, freq: 0.50, phase: 4.2 },
+    { fx: -0.04, fy: -0.17, rx: 0.16, ry: 0.08, base: 0.055, amp: 0.035, freq: 0.23, phase: 1.2 },
+    { fx: 0.10, fy: 0.17, rx: 0.18, ry: 0.09, base: 0.055, amp: 0.030, freq: 0.37, phase: 3.3 },
+];
 
 function makeSprite(rgb) {
     const c = document.createElement('canvas');
@@ -47,13 +65,17 @@ function initGymAmbient() {
     if (window.__gymAmbientInit) return;
     window.__gymAmbientInit = true;
 
-    const embedded = document.querySelector('[data-gym-ambient-embedded]');
-    const fallback = document.querySelector('[data-gym-ambient]');
-    const root = embedded || fallback;
-    if (!root) return;
+    // One canonical root. Prefer the standard [data-gym-ambient] (the fixed,
+    // non-embedded variant used inside .gym-homepage-ambient) and remove any
+    // leftover duplicates so only a single canvas exists on the page.
+    const roots = document.querySelectorAll('[data-gym-ambient], [data-gym-ambient-embedded]');
+    if (!roots.length) return;
+    const root = roots[0];
+    for (let i = 1; i < roots.length; i++) {
+        if (roots[i].parentNode) roots[i].parentNode.removeChild(roots[i]);
+    }
     const canvas = root.querySelector('[data-gym-ambient-canvas]');
     if (!canvas || typeof canvas.getContext !== 'function') return;
-    if (embedded && fallback && fallback !== embedded) fallback.remove();
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -62,44 +84,100 @@ function initGymAmbient() {
     let reduced = mql ? mql.matches : false;
     const sprites = PALETTE.map(makeSprite);
 
+    // Member "Power Core" variant: lower density + deeper red ember core.
+    const densityMode = (root.dataset.gymAmbientDensity || '').trim();
+    const lowDensity = densityMode === 'low';
+    const emberBoost = lowDensity ? 1.35 : 1;
+
     let dpr = 1;
     let w = 0;
     let h = 0;
     let cx = 0;
     let cy = 0;
+    let origins = [];
     let particles = [];
-    let rafId = 0;
-    let running = false;
+    let animationFrameId = null;
+    let isRunning = false;
     let last = 0;
     let resizeTimer = 0;
 
+    // Density by viewport size: desktop ~132, tablet ~82, mobile ~46.
+    // The member variant runs at roughly half density for a calmer core.
     function targetCount() {
-        const count = Math.max(30, Math.round((w * h) / 10000));
-        if (w < 520) return Math.min(count, 48);   // mobile: medium-low
-        if (w < 800) return Math.min(count, 74);   // tablet: medium
-        return Math.min(count, 132);               // desktop: medium-high
+        let base;
+        if (w < 520) base = 46;
+        else if (w < 800) base = 82;
+        else base = 132;
+        return lowDensity ? Math.round(base * 0.55) : base;
+    }
+
+    // Irregular elliptical spawn origins — deliberately NOT a perfect ring, so
+    // the field reads as organic blobs around a denser, gassy center.
+    function buildOrigins() {
+        return [
+            { x: cx, y: cy, rx: w * 0.32, ry: h * 0.19, wt: 4 },
+            { x: cx - w * 0.26, y: cy + h * 0.13, rx: w * 0.17, ry: h * 0.12, wt: 1 },
+            { x: cx + w * 0.28, y: cy - h * 0.08, rx: w * 0.16, ry: h * 0.11, wt: 1 },
+            { x: cx - w * 0.08, y: cy - h * 0.26, rx: w * 0.13, ry: h * 0.10, wt: 1 },
+            { x: cx + w * 0.05, y: cy + h * 0.24, rx: w * 0.14, ry: h * 0.11, wt: 1 },
+        ];
+    }
+
+    function pickOrigin() {
+        let total = 0;
+        for (let i = 0; i < origins.length; i++) total += origins[i].wt;
+        let roll = Math.random() * total;
+        for (let i = 0; i < origins.length; i++) {
+            roll -= origins[i].wt;
+            if (roll <= 0) return origins[i];
+        }
+        return origins[0];
+    }
+
+    // Soft bell curve in [-0.5, 0.5] — biases spawns toward each origin's core
+    // without ever forming a hard ring.
+    function bell() {
+        return (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
     }
 
     function makeParticle() {
-        const roll = Math.random();
-        const big = roll < 0.08;
-        const highlight = roll > 0.9;
+        // Color mix: ~6.5% warm-white highlight, rest red/ember.
+        const highlight = Math.random() < 0.065;
         const color = highlight ? 5 : Math.floor(Math.random() * 5);
-        const baseR = big ? 7 + Math.random() * 7 : 1.6 + Math.random() * 5.4;
-        const spread = Math.min(w, h) * (0.2 + Math.random() * 0.2);
-        const off = (Math.random() + Math.random() + Math.random()) / 3;
-        const ang = Math.random() * Math.PI * 2;
-        const x = cx + Math.cos(ang) * off * spread;
-        const y = cy + Math.sin(ang) * off * spread * 0.85;
-        const dir = Math.atan2(y - cy, x - cx) + (Math.random() - 0.5) * 0.9;
-        const speed = (big ? 3 + Math.random() * 5 : 6 + Math.random() * 12) * (w / 1440);
-        const dur = big ? 6 + Math.random() * 3 : 4 + Math.random() * 3.5;
+
+        // Size mix: ~60% small, ~30% medium, ~10% large.
+        const tier = Math.random();
+        let baseR;
+        if (tier < 0.60) baseR = 1.6 + Math.random() * 2.2;
+        else if (tier < 0.90) baseR = 3.8 + Math.random() * 2.6;
+        else baseR = 7 + Math.random() * 7;
+
+        // Spawn: mostly from the irregular elliptical origins (organic, dense
+        // gassy center), plus a sprinkle of uniform scatter so edges stay alive.
+        let x;
+        let y;
+        if (Math.random() < 0.32) {
+            x = Math.random() * w;
+            y = Math.random() * h;
+        } else {
+            const o = pickOrigin();
+            x = o.x + bell() * 2 * o.rx;
+            y = o.y + bell() * 2 * o.ry;
+        }
+
+        const dx = x - cx;
+        const dy = y - cy;
+        const ang = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.4;
+        const big = baseR > 6.5;
+        const speed = (big ? 2 + Math.random() * 3.5 : 4 + Math.random() * 8) * (w / 1440);
+        const dur = big ? 6 + Math.random() * 3.5 : 4 + Math.random() * 3.5;
+
         return {
             x: x,
             y: y,
-            dir: dir,
-            vx: Math.cos(dir) * speed,
-            vy: Math.sin(dir) * speed,
+            dir: ang,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
             baseR: baseR,
             glow: baseR * (2.4 + Math.random() * 1.2),
             color: color,
@@ -112,16 +190,14 @@ function initGymAmbient() {
         };
     }
 
+    // Pre-warmed field: every particle starts at a random MATURE age so the
+    // very first painted frame is already a full settled particle field.
     function makeField() {
         const count = targetCount();
         const arr = [];
         for (let i = 0; i < count; i++) {
             const p = makeParticle();
-            if (reduced) {
-                p.age = p.dur * (0.1 + Math.random() * 0.6);
-            } else {
-                p.age = -(Math.random() * 3.4);
-            }
+            p.age = Math.random() * p.dur;
             arr.push(p);
         }
         return arr;
@@ -131,26 +207,44 @@ function initGymAmbient() {
         const pulse = 0.5 + 0.5 * Math.sin(t * (Math.PI * 2 / 7));
         const r = Math.min(w, h);
 
-        const darkR = r * (0.3 + pulse * 0.06);
+        const darkR = r * (0.34 + pulse * 0.06);
         const dark = ctx.createRadialGradient(cx, cy, 0, cx, cy, darkR);
-        dark.addColorStop(0, 'rgba(24, 8, 10, ' + (0.4 + pulse * 0.12).toFixed(3) + ')');
-        dark.addColorStop(0.55, 'rgba(24, 8, 10, ' + (0.2 + pulse * 0.08).toFixed(3) + ')');
+        dark.addColorStop(0, 'rgba(24, 8, 10, ' + (0.34 + pulse * 0.10).toFixed(3) + ')');
+        dark.addColorStop(0.55, 'rgba(24, 8, 10, ' + (0.18 + pulse * 0.06).toFixed(3) + ')');
         dark.addColorStop(1, 'rgba(24, 8, 10, 0)');
         ctx.fillStyle = dark;
         ctx.fillRect(0, 0, w, h);
+    }
 
-        const glowR = r * (0.46 + pulse * 0.08);
+    // The 5 breathing center plumes — the "gassy irregular core".
+    function drawPlumes(t) {
+        const minDim = Math.min(w, h);
         ctx.globalCompositeOperation = 'lighter';
-        const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-        glow.addColorStop(0, 'rgba(200, 44, 32, ' + (0.09 + pulse * 0.05).toFixed(3) + ')');
-        glow.addColorStop(0.5, 'rgba(160, 30, 40, ' + (0.045 + pulse * 0.03).toFixed(3) + ')');
-        glow.addColorStop(1, 'rgba(160, 30, 40, 0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < PLUMES.length; i++) {
+            const p = PLUMES[i];
+            const b = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * p.freq + p.phase);
+            const rx = p.rx * minDim * (0.82 + b * 0.36);
+            const ry = p.ry * minDim * (0.82 + b * 0.36);
+            const px = cx + p.fx * w;
+            const py = cy + p.fy * h;
+            const a = (p.base + p.amp * b) * emberBoost;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.scale(rx / ry, 1);
+            const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, ry);
+            grad.addColorStop(0, 'rgba(208, 52, 40, ' + a.toFixed(3) + ')');
+            grad.addColorStop(0.55, 'rgba(150, 30, 40, ' + (a * 0.5).toFixed(3) + ')');
+            grad.addColorStop(1, 'rgba(150, 30, 40, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, ry, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
         ctx.globalCompositeOperation = 'source-over';
     }
 
-    function drawParticle(p, t) {
+    function drawParticle(p) {
         const life = p.age / p.dur;
         if (life < 0 || life >= 1) return;
 
@@ -182,13 +276,14 @@ function initGymAmbient() {
     }
 
     function frame(now) {
-        if (!running) return;
+        if (!isRunning) return;
         const t = now / 1000;
         const dt = last ? Math.min((now - last) / 1000, 0.12) : 0.016;
         last = now;
 
         ctx.clearRect(0, 0, w, h);
         drawCore(t);
+        drawPlumes(t);
 
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 1;
@@ -205,16 +300,24 @@ function initGymAmbient() {
                 particles[i] = np;
                 continue;
             }
-            drawParticle(p, t);
+            drawParticle(p);
         }
         ctx.globalCompositeOperation = 'source-over';
 
-        rafId = requestAnimationFrame(frame);
+        // The frame callback never schedules another frame while reduced motion
+        // is active — drop the loop and clear the tracked id.
+        if (reduced) {
+            isRunning = false;
+            animationFrameId = null;
+            return;
+        }
+        animationFrameId = requestAnimationFrame(frame);
     }
 
     function drawStatic() {
         ctx.clearRect(0, 0, w, h);
         drawCore(0);
+        drawPlumes(0);
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 1;
         for (let i = 0; i < particles.length; i++) {
@@ -233,19 +336,23 @@ function initGymAmbient() {
     }
 
     function start() {
-        if (running || reduced) return;
-        running = true;
+        if (isRunning || reduced) return;
+        isRunning = true;
         last = 0;
-        rafId = requestAnimationFrame(frame);
+        animationFrameId = requestAnimationFrame(frame);
     }
 
     function stop() {
-        running = false;
-        cancelAnimationFrame(rafId);
+        isRunning = false;
+        if (animationFrameId !== null) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+        }
     }
 
     function setup() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // Mobile gets a capped DPR of 1.5; desktop caps at 2.
+        dpr = Math.min(window.devicePixelRatio || 1, w < 520 ? 1.5 : 2);
         w = window.innerWidth;
         h = window.innerHeight;
         cx = w / 2;
@@ -253,6 +360,7 @@ function initGymAmbient() {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        origins = buildOrigins();
         particles = makeField();
     }
 
@@ -262,7 +370,7 @@ function initGymAmbient() {
             setup();
             if (reduced) {
                 drawStatic();
-            } else if (!running) {
+            } else if (!isRunning) {
                 start();
             }
         }, 180);

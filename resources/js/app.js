@@ -19,6 +19,24 @@ if (document.readyState === 'loading') {
     initGymAmbient();
 }
 
+// Public meteor layer — motion-independent, mounts once, no-op when the page
+// has no [data-public-meteors] root (e.g. Admin).
+import { initPublicMeteors } from './public-meteors';
+
+function runPublicMeteors() {
+    try {
+        initPublicMeteors();
+    } catch (e) {
+        console.warn('Public meteor init failed:', e);
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runPublicMeteors, { once: true });
+} else {
+    runPublicMeteors();
+}
+
 // Gym Platform JavaScript
 
 // Brand logo entrance — lazy-loaded: the Motion chunk is only fetched when an
@@ -54,6 +72,31 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', runBrandEntry, { once: true });
 } else {
     runBrandEntry();
+}
+
+// Member Dashboard "Power Core" entrance — lazy-loaded: the chunk is only
+// fetched on the member dashboard, and Motion resolves to the shared chunk.
+function runMemberDashboard() {
+    if (!document.querySelector('[data-member-dashboard]')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    import(/* webpackChunkName: "member-dashboard" */ './member-dashboard')
+        .then(function (mod) {
+            try {
+                mod.initMemberDashboard();
+            } catch (e) {
+                console.warn('Member dashboard entrance failed:', e);
+            }
+        })
+        .catch(function (e) {
+            console.warn('Member dashboard chunk failed to load:', e);
+        });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runMemberDashboard, { once: true });
+} else {
+    runMemberDashboard();
 }
 
 // Video Player Manager

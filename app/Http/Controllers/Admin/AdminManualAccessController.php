@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\GrantManualAccessRequest;
 use App\Models\ManualAccessGrant;
 use App\Models\User;
+use App\Services\ManualAccessService;
 use Illuminate\Http\Request;
 
 class AdminManualAccessController extends Controller
 {
-    public function __construct()
+    public function __construct(protected ManualAccessService $service)
     {
         $this->middleware(['auth', 'admin']);
     }
@@ -43,12 +44,27 @@ class AdminManualAccessController extends Controller
             $data['ends_at'] = null;
         }
 
-        $data['granted_by'] = auth()->id();
-        $data['is_active'] = true;
+        $result = $this->service->grantMany(
+            User::findOrFail($data['user_id']),
+            $data['resource_type'],
+            $data['resource_ids'],
+            auth()->user(),
+            [
+                'starts_at' => $data['starts_at'] ?? null,
+                'ends_at' => $data['ends_at'] ?? null,
+                'is_lifetime' => !empty($data['is_lifetime']),
+                'reason' => $data['reason'] ?? null,
+            ]
+        );
 
-        ManualAccessGrant::create($data);
+        $message = $result['created'] > 0
+            ? "{$result['created']} دسترسی با موفقیت اعطا شد."
+            : 'دسترسی جدیدی اعطا نشد.';
+        if ($result['skipped'] > 0) {
+            $message .= " {$result['skipped']} دسترسی از قبل فعال بود و نادیده گرفته شد.";
+        }
 
-        return back()->with('success', 'دسترسی با موفقیت اعطا شد.');
+        return back()->with('success', $message);
     }
 
     public function destroy(ManualAccessGrant $grant)

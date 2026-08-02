@@ -2,10 +2,6 @@
 
 @section('title', 'ورود - باشگاه قدرت')
 
-@push('scripts')
-    <script defer src="{{ mix('js/homepage.js') }}"></script>
-@endpush
-
 @section('content')
 <div class="relative min-h-[75vh] flex items-center justify-center py-12 px-4 overflow-hidden">
     <x-public.ambient variant="premium" />
@@ -13,7 +9,7 @@
     <div class="relative w-full max-w-lg z-10">
         <x-auth-header icon="login" title="ورود به حساب" subtitle="خوش آمدید! لطفاً وارد حساب خود شوید." />
 
-        <div class="bg-[#181b22] border border-white/5 rounded-2xl shadow-2xl p-8">
+        <div class="gym-glass-panel rounded-2xl p-8">
             <x-validation-errors />
 
             <form method="POST" action="{{ route('login') }}">

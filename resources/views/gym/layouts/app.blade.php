@@ -28,9 +28,6 @@
 </head>
 <body class="font-vazir bg-[#111214] text-gray-100 antialiased">
 
-    {{-- Global ambient background layer (canvas) --}}
-    <x-ambient-bg />
-
 {{-- Navigation --}}
     <nav x-data="publicHeader()" x-init="init()" @keydown.escape.window="closeMobileMenu()"
          :class="scrolled ? 'is-scrolled' : ''"
@@ -315,7 +312,6 @@
     </footer>
 
     <script defer src="{{ mix('js/app.js') }}"></script>
-    <script defer src="{{ mix('js/homepage.js') }}"></script>
     <script>document.addEventListener('DOMContentLoaded', function() { if (typeof processFlashMessages === 'function') processFlashMessages(); });</script>
 
     <script>
