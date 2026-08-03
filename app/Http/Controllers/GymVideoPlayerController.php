@@ -65,17 +65,14 @@ class GymVideoPlayerController extends Controller
                 'total_watched' => 'required|numeric|min:0',
             ]);
 
-            $history = $this->progressService->updateProgress(
+            $this->progressService->updateProgress(
                 Auth::user(),
                 $video,
                 $request->position,
                 $request->total_watched
             );
 
-            return response()->json([
-                'success' => true,
-                'completed' => $history->completed_at !== null,
-            ]);
+            return response()->noContent();
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json(['success' => false, 'message' => 'Invalid progress data.'], 422);
         } catch (\Exception $e) {

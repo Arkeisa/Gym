@@ -136,12 +136,95 @@ class VideoAccessTest extends TestCase
             'total_watched' => 60,
         ]);
 
-        $response->assertOk();
+        $response->assertNoContent(204);
+
+        $this->assertDatabaseHas('watch_histories', [
+            'user_id' => $user->id,
+            'video_id' => $video->id,
+            'last_position_seconds' => 60,
+        ]);
+    }
+
+    public function test_progress_repeated_saves_keep_single_history_row(): void
+    {
+        $user = $this->createActiveUser();
+
+        $video = Video::create([
+            'title' => 'Dedup Video',
+            'slug' => 'dedup-video',
+            'publication_status' => 'published',
+            'duration_seconds' => 300,
+        ]);
+
+        foreach ([30, 90, 150] as $position) {
+            $this->actingAs($user)->postJson(route('member.videos.progress', $video->id), [
+                'position' => $position,
+                'total_watched' => $position,
+            ])->assertNoContent(204);
+        }
+
+        $this->assertDatabaseCount('watch_histories', 1);
+        $this->assertDatabaseHas('watch_histories', [
+            'user_id' => $user->id,
+            'video_id' => $video->id,
+            'last_position_seconds' => 150,
+        ]);
+    }
+
+    public function test_progress_never_regresses_and_keeps_first_watch_metadata(): void
+    {
+        $user = $this->createActiveUser();
+
+        $video = Video::create([
+            'title' => 'Stale Guard Video',
+            'slug' => 'stale-guard-video',
+            'publication_status' => 'published',
+            'duration_seconds' => 300,
+        ]);
+
+        $this->actingAs($user)->postJson(route('member.videos.progress', $video->id), [
+            'position' => 200,
+            'total_watched' => 200,
+        ])->assertNoContent(204);
+
+        $history = WatchHistory::where('user_id', $user->id)->where('video_id', $video->id)->first();
+        $firstWatchedAt = $history->first_watched_at;
+
+        $this->actingAs($user)->postJson(route('member.videos.progress', $video->id), [
+            'position' => 50,
+            'total_watched' => 50,
+        ])->assertNoContent(204);
+
+        $history = WatchHistory::where('user_id', $user->id)->where('video_id', $video->id)->first();
+        $this->assertEquals(200, (float) $history->last_position_seconds);
+        $this->assertEquals(1, $history->playback_count);
+        $this->assertEquals($firstWatchedAt->format('Y-m-d H:i:s'), $history->first_watched_at->format('Y-m-d H:i:s'));
+    }
+
+    public function test_progress_marks_completed_when_threshold_reached(): void
+    {
+        $user = $this->createActiveUser();
+
+        $video = Video::create([
+            'title' => 'Auto Complete Video',
+            'slug' => 'auto-complete-video',
+            'publication_status' => 'published',
+            'duration_seconds' => 300,
+            'minimum_completion_percentage' => 80,
+        ]);
+
+        $this->actingAs($user)->postJson(route('member.videos.progress', $video->id), [
+            'position' => 240,
+            'total_watched' => 240,
+        ])->assertNoContent(204);
 
         $this->assertDatabaseHas('watch_histories', [
             'user_id' => $user->id,
             'video_id' => $video->id,
         ]);
+
+        $history = WatchHistory::where('user_id', $user->id)->where('video_id', $video->id)->first();
+        $this->assertNotNull($history->completed_at);
     }
 
     public function test_video_can_be_completed(): void

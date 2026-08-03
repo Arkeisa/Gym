@@ -121,11 +121,22 @@ class GymVideoController extends Controller
         $episodeAccess = $packageEpisodes->mapWithKeys(fn ($e) => [$e->id => $packageAccessService->getVideoAccessStatus($e, $user)]);
         $relatedAccess = $relatedVideos->mapWithKeys(fn ($r) => [$r->id => $packageAccessService->getVideoAccessStatus($r, $user)]);
 
-        return view('gym.videos.show', compact(
+        $response = response()->view('gym.videos.show', compact(
             'video', 'resumePosition', 'watchHistory', 'comments', 'commentsCount',
             'playback', 'packageEpisodes', 'relatedVideos', 'isPlayable',
             'episodeAccess', 'relatedAccess', 'saleInfo'
         ));
+
+        // A playable page embeds a temporary signed stream URL. It must never
+        // be cached, so a browser-restored (BFCache) or expired copy cannot
+        // keep replaying a stale signature. Unplayable pages stay untouched.
+        if ($isPlayable) {
+            $response->header('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0')
+                ->header('Pragma', 'no-cache')
+                ->header('Expires', '0');
+        }
+
+        return $response;
     }
 
     public function related(Video $video)

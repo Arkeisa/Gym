@@ -40,7 +40,263 @@
 
                     {{-- PLAYABLE --}}
                     @if($isPlayable)
+                        <script>
+                        window.GymMediaGuard = (function () {
+                            'use strict';
+                            var state = {
+                                videoId: null,
+                                videoCount: 0,
+                                sourceCount: 0,
+                                oneMainPlayer: true,
+                                readyState: 0,
+                                networkState: 0,
+                                duration: 0,
+                                currentTime: 0,
+                                paused: true,
+                                errorCode: null,
+                                errorMessage: '',
+                                lastEvent: 'attached',
+                                recoveryAttempts: 0,
+                                fromBFCache: false,
+                                metadataTimeout: false,
+                                headClass: '',
+                                events: [],
+                                attached: false
+                            };
+                            var callbacks = {};
+                            var recoveryDone = false;
+                            var metadataTimer = null;
+                            var metadataOk = false;
+                            var EVENT_NAMES = ['loadstart', 'durationchange', 'loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'progress', 'stalled', 'suspend', 'abort', 'emptied', 'waiting', 'play', 'playing', 'pause', 'seeking', 'seeked', 'error'];
+
+                            function srcPath(el) {
+                                var raw = el && el.currentSrc ? el.currentSrc : '';
+                                if (!raw && el && el.querySelector) {
+                                    var s = el.querySelector('source');
+                                    if (s) raw = s.getAttribute('src') || '';
+                                }
+                                if (!raw) return '';
+                                try {
+                                    return new URL(raw, window.location.href).pathname;
+                                } catch (e) {
+                                    return raw.split('?')[0];
+                                }
+                            }
+                            function rangeText(ranges) {
+                                var out = [];
+                                if (ranges) {
+                                    for (var i = 0; i < ranges.length; i++) {
+                                        out.push(Math.round(ranges.start(i)) + '-' + Math.round(ranges.end(i)));
+                                    }
+                                }
+                                return out.join(',');
+                            }
+                            function snapshot(el) {
+                                if (!el) return;
+                                state.readyState = el.readyState;
+                                state.networkState = el.networkState;
+                                state.duration = (isFinite(el.duration) && el.duration > 0) ? el.duration : (el.duration || 0);
+                                state.currentTime = el.currentTime;
+                                state.paused = el.paused;
+                                state.errorCode = el.error ? el.error.code : null;
+                                state.errorMessage = el.error ? (el.error.message || '') : '';
+                                state.currentSrcPath = srcPath(el);
+                                state.buffered = rangeText(el.buffered);
+                                state.seekable = rangeText(el.seekable);
+                            }
+                            function record(name, el) {
+                                snapshot(el);
+                                state.lastEvent = name;
+                                state.events.push({
+                                    t: Date.now(),
+                                    e: name,
+                                    rs: state.readyState,
+                                    ns: state.networkState,
+                                    d: state.duration,
+                                    ct: state.currentTime,
+                                    err: state.errorCode
+                                });
+                                if (state.events.length > 80) state.events.shift();
+                                if (callbacks.onState) callbacks.onState(state);
+                            }
+                            function onMetadataReady(el) {
+                                metadataOk = true;
+                                clearTimeout(metadataTimer);
+                                state.metadataTimeout = false;
+                                state.headClass = '';
+                                if (callbacks.onMetadata) callbacks.onMetadata();
+                            }
+                            function onErrorEvent(el) {
+                                clearTimeout(metadataTimer);
+                                if (metadataOk) return;
+                                classifyHead(el, function (cls) {
+                                    state.headClass = cls;
+                                    if (callbacks.onState) callbacks.onState(state);
+                                    if (!recoveryDone) attemptRecovery(el, 'error');
+                                });
+                            }
+                            function checkMetadataTimeout(el) {
+                                if (metadataOk) return;
+                                state.metadataTimeout = true;
+                                if (callbacks.onState) callbacks.onState(state);
+                                classifyHead(el, function (cls) {
+                                    state.headClass = cls;
+                                    if (callbacks.onState) callbacks.onState(state);
+                                    if (!recoveryDone) attemptRecovery(el, 'timeout');
+                                });
+                            }
+                            function classifyHead(el, done) {
+                                var src = el.currentSrc;
+                                if (!src && el.querySelector) {
+                                    var s = el.querySelector('source');
+                                    if (s) src = s.getAttribute('src') || '';
+                                }
+                                if (!src) { done('empty'); return; }
+                                fetch(src, {
+                                    method: 'HEAD',
+                                    credentials: 'same-origin',
+                                    cache: 'no-store'
+                                }).then(function (res) {
+                                    if (res.status === 403) done('403');
+                                    else if (res.status === 404) done('404');
+                                    else if (res.status >= 200 && res.status < 300) done('ok');
+                                    else done('other');
+                                }).catch(function () {
+                                    done('network');
+                                });
+                            }
+                            function canReload() {
+                                var u;
+                                try { u = new URL(window.location.href); } catch (e) { return false; }
+                                if (u.searchParams.has('media_refresh')) return false;
+                                var key = 'gym_media_reload_' + (state.videoId || 'x');
+                                var last = parseInt(sessionStorage.getItem(key) || '0', 10);
+                                if (!isNaN(last) && Date.now() - last < 20000) return false;
+                                return true;
+                            }
+                            function reloadPage() {
+                                if (!canReload()) return;
+                                var key = 'gym_media_reload_' + (state.videoId || 'x');
+                                try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
+                                var u = new URL(window.location.href);
+                                u.searchParams.set('media_refresh', '1');
+                                window.location.href = u.toString();
+                            }
+                            function refreshOnce() {
+                                if (!canReload()) return;
+                                var key = 'gym_media_reload_' + (state.videoId || 'x');
+                                try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
+                                var u = new URL(window.location.href);
+                                u.searchParams.set('media_refresh', '1');
+                                window.location.replace(u.toString());
+                            }
+                            function attemptRecovery(el, reason) {
+                                if (recoveryDone) return;
+                                recoveryDone = true;
+                                state.recoveryAttempts += 1;
+                                if (callbacks.onRecovery) callbacks.onRecovery(state.recoveryAttempts);
+                                var hasSource = !!(el.currentSrc || (el.querySelector && el.querySelector('source')));
+                                if (!hasSource) {
+                                    reloadPage();
+                                    return;
+                                }
+                                try { el.load(); } catch (e) {}
+                                setTimeout(function () {
+                                    snapshot(el);
+                                    var ok = isFinite(el.duration) && el.duration > 0;
+                                    if (ok) {
+                                        onMetadataReady(el);
+                                        record('recovered', el);
+                                        return;
+                                    }
+                                    reloadPage();
+                                }, 2500);
+                            }
+                            function manualRetry(el) {
+                                if (recoveryDone) {
+                                    reloadPage();
+                                    return;
+                                }
+                                attemptRecovery(el, 'manual');
+                            }
+                            function copyReport() {
+                                return [
+                                    'pathname=' + window.location.pathname,
+                                    'videoId=' + (state.videoId || ''),
+                                    'readyState=' + state.readyState,
+                                    'networkState=' + state.networkState,
+                                    'duration=' + state.duration,
+                                    'currentTime=' + state.currentTime,
+                                    'errorCode=' + state.errorCode,
+                                    'lastEvent=' + state.lastEvent,
+                                    'recoveryAttempts=' + state.recoveryAttempts,
+                                    'fromBFCache=' + state.fromBFCache,
+                                    'metadataTimeout=' + state.metadataTimeout,
+                                    'headClass=' + state.headClass,
+                                    'videoCount=' + state.videoCount,
+                                    'sourceCount=' + state.sourceCount,
+                                    'oneMainPlayer=' + state.oneMainPlayer,
+                                    'events=' + state.events.map(function (x) { return x.e; }).join(',')
+                                ].join('\n');
+                            }
+                            return {
+                                state: state,
+                                attach: attach,
+                                snapshot: snapshot,
+                                setCallbacks: function (c) { callbacks = c; },
+                                manualRetry: manualRetry,
+                                copyReport: copyReport,
+                                srcPath: srcPath
+                            };
+                            function attach(el, opts) {
+                                if (!el || el.__gymGuardAttached) return;
+                                el.__gymGuardAttached = true;
+                                state.attached = true;
+                                state.videoId = el.getAttribute('data-video-id');
+                                callbacks = opts || callbacks;
+                                state.videoCount = document.querySelectorAll('video').length;
+                                state.sourceCount = document.querySelectorAll('video source').length;
+                                state.oneMainPlayer = document.querySelectorAll('[data-main-video-player]').length === 1;
+                                snapshot(el);
+
+                                EVENT_NAMES.forEach(function (name) {
+                                    el.addEventListener(name, function () {
+                                        if (name === 'error') {
+                                            onErrorEvent(el);
+                                        } else if (name === 'loadedmetadata' || name === 'loadeddata' || name === 'canplay') {
+                                            onMetadataReady(el);
+                                        }
+                                        record(name, el);
+                                    });
+                                });
+
+                                if (el.error) {
+                                    onErrorEvent(el);
+                                }
+                                if (el.readyState >= 1 && isFinite(el.duration) && el.duration > 0) {
+                                    metadataOk = true;
+                                }
+
+                                metadataTimer = setTimeout(function () {
+                                    checkMetadataTimeout(el);
+                                }, 8000);
+
+                                window.addEventListener('pageshow', function (e) {
+                                    if (e.persisted) {
+                                        state.fromBFCache = true;
+                                        if (callbacks.onState) callbacks.onState(state);
+                                        refreshOnce();
+                                    }
+                                });
+
+                                if (callbacks.onState) callbacks.onState(state);
+                            }
+                        })();
+                        </script>
+
                         <video x-ref="videoPlayer"
+                               data-main-video-player
+                               data-video-id="{{ $video->id }}"
                                class="w-full h-full object-contain"
                                poster="{{ $video->thumbnail_url ?? '' }}"
                                preload="metadata"
@@ -50,7 +306,7 @@
                                @durationchange="onDurationChange()"
                                @progress="onProgress()"
                                @play="playing = true; ended = false"
-                               @pause="playing = false"
+                               @pause="onPause()"
                                @waiting="onWaiting()"
                                @playing="onPlaying()"
                                @seeking="onSeeking()"
@@ -65,6 +321,14 @@
                                @touchstart="onTouchStart()">
                             <source src="{{ URL::temporarySignedRoute('media.stream', now()->addMinutes(config('media.stream_url_ttl_minutes', 60)), ['video' => $video->id]) }}" type="video/mp4">
                         </video>
+                        <script>
+                        (function () {
+                            var el = document.querySelector('[data-main-video-player]');
+                            if (el && window.GymMediaGuard) {
+                                window.GymMediaGuard.attach(el, {});
+                            }
+                        })();
+                        </script>
 
                         {{-- Loading overlay --}}
                         <div x-show="loading && !playerError" x-cloak
@@ -81,8 +345,14 @@
                                 <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4">
                                     <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
                                 </div>
-                                <h3 class="text-lg font-bold text-white mb-1">خطا در پخش ویدیو</h3>
-                                <p class="text-gray-400 text-sm">متأسفانه امکان پخش این ویدیو وجود ندارد.</p>
+                                <h3 class="text-lg font-bold text-white mb-1">بارگذاری ویدیو انجام نشد.</h3>
+                                <p class="text-gray-400 text-sm" x-text="mediaFailureMessage">متأسفانه امکان پخش این ویدیو وجود ندارد.</p>
+                                <p x-show="mediaFailureHint" x-cloak class="text-amber-400 text-sm mt-1" x-text="mediaFailureHint">لینک پخش نیاز به تازه‌سازی دارد.</p>
+                                <button @click="retryPlayback()"
+                                        class="mt-4 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                    تلاش مجدد
+                                </button>
                             </div>
                         </div>
 
@@ -290,6 +560,70 @@
                         </div>
                     @endif
                 </div>
+
+                @if($isPlayable && request()->has('media_debug'))
+                {{-- Temporary diagnostic panel — only rendered with ?media_debug=1 --}}
+                <div id="media-debug-panel"
+                     data-video-id="{{ $video->id }}"
+                     dir="ltr"
+                     class="fixed bottom-2 left-2 z-[100] bg-gray-900/95 text-gray-100 text-[11px] font-mono rounded-lg border border-amber-500/30 p-3 max-w-sm w-72 space-y-2 shadow-2xl">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="font-bold text-amber-400">Media Debug</span>
+                        <button id="media-debug-copy"
+                                class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-gray-200">
+                            کپی گزارش پخش
+                        </button>
+                    </div>
+                    <div id="media-debug-body" class="whitespace-pre-wrap break-all"></div>
+                    <div id="media-debug-events" class="max-h-24 overflow-auto whitespace-pre-wrap break-all text-gray-400"></div>
+                </div>
+                <!-- /media-debug-panel -->
+                <script>
+                (function () {
+                    var body = document.getElementById('media-debug-body');
+                    var evt = document.getElementById('media-debug-events');
+                    if (!body) return;
+                    function fmt(v) {
+                        if (v === null || v === undefined || isNaN(v)) return '?';
+                        return Math.round(v * 100) / 100;
+                    }
+                    function refresh() {
+                        var s = (window.GymMediaGuard && window.GymMediaGuard.state) || {};
+                        body.textContent = [
+                            'videoId=' + (s.videoId || ''),
+                            'videos=' + s.videoCount + ' sources=' + s.sourceCount + ' oneMain=' + s.oneMainPlayer,
+                            'readyState=' + s.readyState + ' networkState=' + s.networkState,
+                            'duration=' + fmt(s.duration) + ' currentTime=' + fmt(s.currentTime),
+                            'error=' + s.errorCode + ' lastEvent=' + s.lastEvent,
+                            'recovery=' + s.recoveryAttempts + ' bfcache=' + s.fromBFCache + ' timeout=' + s.metadataTimeout,
+                            'head=' + s.headClass
+                        ].join('\n');
+                        evt.textContent = (s.events || []).slice(-14).map(function (x) {
+                            return x.e + '@' + fmt(x.ct);
+                        }).join(' | ');
+                    }
+                    refresh();
+                    setInterval(refresh, 500);
+                    var btn = document.getElementById('media-debug-copy');
+                    if (btn) {
+                        btn.addEventListener('click', function () {
+                            var text = (window.GymMediaGuard && window.GymMediaGuard.copyReport())
+                                || 'guard unavailable';
+                            if (navigator.clipboard && navigator.clipboard.writeText) {
+                                navigator.clipboard.writeText(text).then(function () {});
+                            } else {
+                                var ta = document.createElement('textarea');
+                                ta.value = text;
+                                document.body.appendChild(ta);
+                                ta.select();
+                                try { document.execCommand('copy'); } catch (e) {}
+                                document.body.removeChild(ta);
+                            }
+                        });
+                    }
+                })();
+                </script>
+                @endif
 
                 {{-- Title --}}
                 <div class="px-1">
@@ -611,10 +945,24 @@ function videoPlayer() {
         seekPreviewTime: 0,
         resumePosition: {{ $resumePosition ?? 0 }},
         progressSaveTimer: null,
+        progressSaveIntervalMs: 15000,
+        progressMinDelta: 5,
+        savingProgress: false,
+        pendingProgress: null,
+        lastSavedPosition: 0,
+        seekPendingPosition: null,
         seeking_: false,
         touchSeeking: false,
         fullscreen: false,
         pipSupported: typeof document !== 'undefined' && 'pictureInPictureEnabled' in document,
+        mediaErrorCode: null,
+        mediaFailureMessage: 'متأسفانه امکان پخش این ویدیو وجود ندارد.',
+        mediaFailureHint: '',
+        lastMediaEvent: 'none',
+        recoveryAttempts: 0,
+        headClass: '',
+        metadataTimedOut: false,
+        fromBFCache: false,
 
         init() {
             const video = this.$refs.videoPlayer;
@@ -667,8 +1015,22 @@ function videoPlayer() {
             });
 
             window.addEventListener('beforeunload', () => {
-                this.saveProgressImmediately();
+                this.saveProgressKeepalive();
             });
+
+            window.addEventListener('pagehide', () => {
+                this.saveProgressKeepalive();
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    this.saveProgressKeepalive();
+                } else if (this.playing && !this.progressSaveTimer) {
+                    this.scheduleProgressSave();
+                }
+            });
+
+            this.syncWithGuard();
         },
 
         showControls() {
@@ -736,20 +1098,27 @@ function videoPlayer() {
             this.scheduleProgressSave();
         },
 
+        onPause() {
+            this.playing = false;
+            this.queueProgressSave(true);
+        },
+
         onSeeking() {
             this.seeking_ = true;
+            const video = this.$refs.videoPlayer;
+            if (video) this.seekPendingPosition = video.currentTime;
         },
 
         onSeeked() {
             this.seeking_ = false;
-            this.saveProgressImmediately();
+            this.queueProgressSave(true);
         },
 
         onEnded() {
             this.playing = false;
             this.ended = true;
             this.controlsVisible = true;
-            this.saveProgressImmediately();
+            this.queueProgressSave(true);
             this.markComplete();
         },
 
@@ -757,6 +1126,7 @@ function videoPlayer() {
             this.playerError = true;
             this.loading = false;
             this.playing = false;
+            this.mediaErrorCode = this.$refs.videoPlayer?.error?.code ?? null;
         },
 
         onVolumeChange() {
@@ -889,45 +1259,72 @@ function videoPlayer() {
             if (this.progressSaveTimer) return;
             this.progressSaveTimer = setInterval(() => {
                 this.saveProgressIfNeeded();
-            }, 15000);
+            }, this.progressSaveIntervalMs);
         },
 
         saveProgressIfNeeded() {
             if (this.playerError || !this.playing) return;
-            this.saveProgress();
+            this.queueProgressSave(false);
         },
 
-        saveProgress() {
+        queueProgressSave(force) {
             const video = this.$refs.videoPlayer;
             if (!video || !video.duration) return;
+            const position = Math.round(this.seekPendingPosition !== null ? this.seekPendingPosition : video.currentTime);
+            this.seekPendingPosition = null;
+            const totalWatched = Math.round(video.currentTime);
+            if (!force && Math.abs(position - this.lastSavedPosition) < this.progressMinDelta) return;
+            if (this.savingProgress) {
+                this.pendingProgress = { position, total_watched: totalWatched };
+                return;
+            }
+            this.doSaveProgress({ position, total_watched: totalWatched });
+        },
+
+        doSaveProgress(data) {
+            const video = this.$refs.videoPlayer;
+            if (!video || !video.duration) return;
+            this.savingProgress = true;
             @auth
             fetch('{{ route("member.videos.progress", $video->id) }}', {
                 method: 'POST',
+                keepalive: true,
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content,
                     'Accept': 'application/json',
                 },
-                body: JSON.stringify({
-                    position: Math.round(video.currentTime),
-                    total_watched: Math.round(video.currentTime),
-                }),
-            }).catch(() => {});
+                body: JSON.stringify({ position: data.position, total_watched: data.total_watched }),
+            }).catch(() => {}).finally(() => {
+                this.savingProgress = false;
+                this.lastSavedPosition = data.position;
+                if (this.pendingProgress) {
+                    const next = this.pendingProgress;
+                    this.pendingProgress = null;
+                    this.doSaveProgress(next);
+                }
+            });
             @endauth
         },
 
-        saveProgressImmediately() {
+        saveProgressKeepalive() {
             const video = this.$refs.videoPlayer;
             if (!video || !video.duration) return;
+            const pending = this.pendingProgress;
+            const position = pending ? pending.position : Math.round(this.seekPendingPosition !== null ? this.seekPendingPosition : video.currentTime);
+            const totalWatched = pending ? pending.total_watched : Math.round(video.currentTime);
+            this.pendingProgress = null;
             @auth
-            const xhr = new XMLHttpRequest();
-            xhr.open('POST', '{{ route("member.videos.progress", $video->id) }}', false);
-            xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]')?.content || '');
-            xhr.send(JSON.stringify({
-                position: Math.round(video.currentTime),
-                total_watched: Math.round(video.currentTime),
-            }));
+            fetch('{{ route("member.videos.progress", $video->id) }}', {
+                method: 'POST',
+                keepalive: true,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content,
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ position, total_watched: totalWatched }),
+            }).catch(() => {});
             @endauth
         },
 
@@ -941,6 +1338,58 @@ function videoPlayer() {
                 },
             }).catch(() => {});
             @endauth
+        },
+
+        syncWithGuard() {
+            if (!window.GymMediaGuard) return;
+            const self = this;
+            window.GymMediaGuard.setCallbacks({
+                onState: (s) => {
+                    self.lastMediaEvent = s.lastEvent;
+                    self.recoveryAttempts = s.recoveryAttempts;
+                    self.headClass = s.headClass;
+                    self.metadataTimedOut = s.metadataTimeout;
+                    self.fromBFCache = s.fromBFCache;
+                    self.mediaErrorCode = s.errorCode;
+                    if (s.lastEvent === 'error' || s.metadataTimeout) {
+                        self.playerError = true;
+                    }
+                    self.mediaFailureMessage = self.failureMessageFor(s.headClass, s.errorCode, s.lastEvent);
+                    self.mediaFailureHint = (s.headClass === '403' || s.headClass === 'empty') ? 'لینک پخش نیاز به تازه‌سازی دارد.' : '';
+                    if (s.lastEvent === 'playing') {
+                        self.playerError = false;
+                    }
+                },
+                onMetadata: () => {
+                    self.playerError = false;
+                    self.metadataTimedOut = false;
+                    self.mediaFailureMessage = '';
+                    self.mediaFailureHint = '';
+                    self.headClass = '';
+                },
+                onRecovery: (n) => {
+                    self.recoveryAttempts = n;
+                },
+            });
+        },
+
+        failureMessageFor(headClass, errorCode, lastEvent) {
+            if (headClass === '403') return 'لینک پخش منقضی شده است. صفحه را تازه‌سازی کنید.';
+            if (headClass === '404') return 'فایل ویدیو در دسترس نیست.';
+            if (headClass === 'other' || headClass === 'network') return 'ارتباط با ویدیو برقرار نشد. دوباره تلاش کنید.';
+            if (errorCode !== null) return 'بارگذاری ویدیو انجام نشد.';
+            if (headClass === 'empty' || lastEvent === 'error') return 'بارگذاری ویدیو انجام نشد.';
+            return 'بارگذاری ویدیو انجام نشد.';
+        },
+
+        retryPlayback() {
+            const video = this.$refs.videoPlayer;
+            if (!video) return;
+            if (window.GymMediaGuard) {
+                window.GymMediaGuard.manualRetry(video);
+            } else {
+                window.location.reload();
+            }
         },
 
         formatTime(seconds) {

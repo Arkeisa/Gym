@@ -19,6 +19,7 @@ class UpdatePageContentRequest extends FormRequest
             'content' => 'sometimes|nullable|string',
             'meta_description' => 'sometimes|nullable|string|max:500',
             'is_published' => 'sometimes|boolean',
+            'page_type' => 'sometimes|nullable|string|max:100',
         ];
     }
 

@@ -140,10 +140,6 @@
 <section data-scroll-reveal-section class="relative py-20">
     <div class="gym-public-shell">
         <div class="text-center mb-12">
-            <span data-scroll-reveal="badge" class="gym-eyebrow mb-5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                برنامه‌های منتخب
-            </span>
             <div data-scroll-reveal="heading" class="gym-heading-frame mb-3">
                 <h2 class="gym-heading-frame__title text-3xl sm:text-4xl font-black text-white">پکیج‌های <span class="text-transparent bg-clip-text bg-gradient-to-l from-red-500 to-amber-400">ویژه</span></h2>
             </div>

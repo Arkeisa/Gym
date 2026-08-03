@@ -39,12 +39,16 @@
             <div>
                 <span class="text-sm font-medium text-gray-400">وضعیت</span>
                 <div class="mt-1">
-                    @if($page->status === 'published')
+                    @if($page->is_published)
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400">منتشر شده</span>
                     @else
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-700 text-gray-300">پیش‌نویس</span>
                     @endif
                 </div>
+            </div>
+            <div>
+                <span class="text-sm font-medium text-gray-400">نوع صفحه</span>
+                <p class="mt-1 text-white text-sm">{{ $page->page_type ?? 'page' }}</p>
             </div>
             <div>
                 <span class="text-sm font-medium text-gray-400">تاریخ ایجاد</span>
@@ -60,7 +64,7 @@
     <div class="rounded-xl bg-gray-800 border border-gray-700 p-5">
         <h2 class="text-lg font-bold text-white mb-4">محتوا</h2>
         <div class="prose prose-sm prose-invert max-w-none text-gray-300 leading-relaxed">
-            {!! nl2br(e($page->body)) !!}
+            {{ $page->content }}
         </div>
     </div>
 </div>

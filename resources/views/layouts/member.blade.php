@@ -16,7 +16,7 @@
 </head>
 <body class="font-vazir bg-[var(--gp-canvas)] text-gray-100 antialiased">
 
-<div x-data="{ mobileNav: false }" class="min-h-screen flex flex-col">
+<div x-data="{ mobileNav: false }" class="min-h-screen flex flex-col member-layout-root">
 
     {{-- Top Navigation --}}
     <nav class="sticky top-0 z-50 bg-[var(--gp-surface)]/80 backdrop-blur-xl border-b border-white/5">
@@ -153,6 +153,21 @@
 @stack('scripts')
 
 <style>
+    .member-layout-root {
+        overflow-x: clip;
+    }
+
+    main:has(.gym-homepage-ambient) + footer {
+        background-color: rgba(17, 18, 20, 0.65) !important;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    main:has(.gym-homepage-ambient) .gym-homepage-ambient {
+        will-change: transform;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;

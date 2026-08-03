@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StorePageContentRequest;
+use App\Http\Requests\Admin\StorePageContentRequest;
 use App\Http\Requests\UpdatePageContentRequest;
 use App\Models\PageContent;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ class AdminPageContentController extends Controller
         $pages = PageContent::query()
             ->when($request->search, fn ($q, $s) => $q->where('title', 'like', "%{$s}%")
                 ->orWhere('slug', 'like', "%{$s}%"))
-            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when($request->status, fn ($q, $s) => $q->where('is_published', $s))
             ->latest()
             ->paginate(20);
 

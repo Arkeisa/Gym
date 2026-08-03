@@ -13,6 +13,7 @@ class PageContent extends Model
     protected $fillable = [
         'tenant_id',
         'slug',
+        'page_type',
         'title',
         'content',
         'meta_description',

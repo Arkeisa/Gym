@@ -5,7 +5,7 @@
 @section('header', 'مدیریت کاربران و دسترسی‌ها')
 
 @section('content')
-<div class="space-y-6" x-data="{ tab: {{ Illuminate\Support\Js::from($tab) }}, grantOpen: false, grantUserId: null, grantUserName: '', grantAccessType: 'package', grantSearch: '', grantSelectedIds: [], grantIsLifetime: false, grantReason: '', grantPackages: {{ Illuminate\Support\Js::from($packages->map(fn ($p) => ['id' => $p->id, 'name' => $p->name])->values()->all()) }}, grantVideos: {{ Illuminate\Support\Js::from($standaloneVideos->map(fn ($v) => ['id' => $v->id, 'title' => $v->title])->values()->all()) }}, openGrant(userId, userName) { this.grantUserId = userId; this.grantUserName = userName; this.grantAccessType = 'package'; this.grantSearch = ''; this.grantSelectedIds = []; this.grantIsLifetime = false; this.grantReason = ''; this.grantOpen = true; this.$nextTick(() => { if (this.$refs.grantSearchInput) this.$refs.grantSearchInput.focus(); }); }, closeGrant() { this.grantOpen = false; }, isGrantSelected(id) { return this.grantSelectedIds.includes(id); }, toggleGrantItem(id) { if (this.isGrantSelected(id)) { this.grantSelectedIds = this.grantSelectedIds.filter(x => x !== id); } else { this.grantSelectedIds.push(id); } }, switchGrantType(type) { if (this.grantAccessType === type) return; this.grantAccessType = type; this.grantSearch = ''; this.grantSelectedIds = []; }, get grantFilteredPackages() { const q = this.grantSearch.trim(); return this.grantPackages.filter(p => !q || p.name.includes(q)); }, get grantFilteredVideos() { const q = this.grantSearch.trim(); return this.grantVideos.filter(v => !q || v.title.includes(q)); } }">
+<div class="space-y-6" x-data="{ tab: {{ Illuminate\Support\Js::from($tab) }}, grantOpen: false, grantUserId: null, grantUserName: '', grantAccessType: 'package', grantSearch: '', grantSelectedIds: [], grantIsLifetime: false, grantReason: '', grantPackages: {{ Illuminate\Support\Js::from($packages->map(fn ($p) => ['id' => $p->id, 'name' => $p->name])->values()->all()) }}, grantVideos: {{ Illuminate\Support\Js::from($standaloneVideos->map(fn ($v) => ['id' => $v->id, 'title' => $v->title])->values()->all()) }}, openGrant(userId, userName) { this.grantUserId = userId; this.grantUserName = userName; this.grantAccessType = 'package'; this.grantSearch = ''; this.grantSelectedIds = []; this.grantIsLifetime = false; this.grantReason = ''; this.grantOpen = true; this.$nextTick(() => { if (this.$refs.grantSearchInput) this.$refs.grantSearchInput.focus(); }); }, closeGrant() { this.grantOpen = false; }, isGrantSelected(id) { return this.grantSelectedIds.includes(id); }, toggleGrantItem(id) { if (this.isGrantSelected(id)) { this.grantSelectedIds = this.grantSelectedIds.filter(x => x !== id); } else { this.grantSelectedIds.push(id); } }, switchGrantType(type) { if (this.grantAccessType === type) return; this.grantAccessType = type; this.grantSearch = ''; this.grantSelectedIds = []; }, get grantFilteredPackages() { const q = this.grantSearch.trim(); return this.grantPackages.filter(p => !q || p.name.includes(q)); }, get grantFilteredVideos() { const q = this.grantSearch.trim(); return this.grantVideos.filter(v => !q || v.title.includes(q)); }, purgeOpen: false, purgeUserId: null, purgeUserName: '', purgeUserEmail: '', purgeEmailInput: '', purgeSubmitting: false, purgeTriggerEl: null, get purgeEmailMatches() { return this.purgeUserId !== null && this.purgeEmailInput.trim() === this.purgeUserEmail; }, get purgeAction() { return '/admin/users/' + this.purgeUserId + '/purge'; }, openPurge(userId, userName, userEmail, triggerEl) { if (this.purgeOpen) return; this.purgeUserId = userId; this.purgeUserName = userName; this.purgeUserEmail = userEmail; this.purgeEmailInput = ''; this.purgeSubmitting = false; this.purgeTriggerEl = triggerEl || null; this.purgeOpen = true; this.$nextTick(() => { const f = this.$refs.purgeEmailInput; if (f) f.focus(); }); }, closePurge() { if (this.purgeSubmitting) return; this.purgeOpen = false; const t = this.purgeTriggerEl; this.purgeUserId = null; this.purgeUserName = ''; this.purgeUserEmail = ''; this.purgeEmailInput = ''; this.purgeTriggerEl = null; this.$nextTick(() => { if (t && typeof t.focus === 'function') t.focus(); }); }, onPurgeSubmit() { if (this.purgeSubmitting) return false; if (!this.purgeEmailMatches || this.purgeUserId === null) return false; this.purgeSubmitting = true; const btn = this.$refs.purgeConfirmButton; if (btn) { btn.disabled = true; btn.classList.add('opacity-60', 'cursor-not-allowed'); } return true; }, trapPurgeFocus($event) { if (!this.purgeOpen) return; const panel = this.$refs.purgePanel; if (!panel) return; const focusables = Array.prototype.slice.call(panel.querySelectorAll('button, input, [href], select, textarea, [tabindex]:not([tabindex=&quot;-1&quot;])')).filter(el => !el.disabled && el.offsetParent !== null); if (focusables.length === 0) return; const first = focusables[0]; const last = focusables[focusables.length - 1]; const active = document.activeElement; if ($event.shiftKey) { if (active === first) { $event.preventDefault(); last.focus(); } } else if (active === last) { $event.preventDefault(); first.focus(); } } }">
     <div>
         <h1 class="text-2xl font-bold text-white">مدیریت کاربران و دسترسی‌ها</h1>
         <p class="text-sm text-gray-400 mt-1">مدیریت کاربران، تعلیق حساب‌ها و اعطای دسترسی</p>
@@ -421,6 +421,52 @@
                         <button type="submit" :disabled="grantSelectedIds.length === 0" :class="grantSelectedIds.length > 0 ? 'bg-red-600 hover:bg-red-500' : 'bg-gray-700 text-gray-400 cursor-not-allowed'" class="rounded-lg px-4 py-2 text-sm font-semibold text-white transition">اعطای دسترسی <span x-show="grantSelectedIds.length > 0" x-text="'(' + grantSelectedIds.length + ')'"></span></button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- Purge User Confirmation Modal --}}
+    <div x-show="purgeOpen" x-cloak x-transition x-effect="purgeOpen ? (document.body.style.overflow = 'hidden') : (document.body.style.overflow = '')" @keydown.escape.window="purgeOpen && closePurge()" class="fixed inset-0 z-[70] overflow-y-auto" role="dialog" aria-modal="true" :aria-label="'حذف کامل کاربر ' + (purgeUserName || '')">
+        <div class="fixed inset-0 bg-black/70" @click="closePurge()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div x-ref="purgePanel" @keydown.tab="trapPurgeFocus($event)" class="w-full max-w-md rounded-xl bg-gray-800 border border-gray-700 shadow-xl">
+                <div class="flex items-center justify-between border-b border-gray-700 px-6 py-4">
+                    <h3 class="text-lg font-bold text-white">حذف کامل کاربر</h3>
+                    <button type="button" @click="closePurge()" :disabled="purgeSubmitting" class="text-gray-400 hover:text-white transition" aria-label="بستن">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="rounded-lg bg-red-500/10 border border-red-500/30 p-4">
+                        <p class="text-sm text-red-200 leading-6">این عملیات غیرقابل بازگشت است و تمام اطلاعات این کاربر، پروفایل، دسترسی‌ها، سفارش‌ها و سابقه فعالیت او را حذف می‌کند.</p>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-gray-400">نام</span>
+                            <span class="text-white font-semibold truncate" x-text="purgeUserName"></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-gray-400">شناسه کاربر</span>
+                            <span class="text-white font-semibold" dir="ltr" x-text="'#' + purgeUserId"></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-gray-400">ایمیل</span>
+                            <span class="text-cyan-300 font-semibold truncate" dir="ltr" x-text="purgeUserEmail"></span>
+                        </div>
+                    </div>
+                    <form method="POST" :action="purgeAction" @submit="onPurgeSubmit()" class="space-y-4">
+                        @csrf
+                        @method('DELETE')
+                        <div>
+                            <label for="purge-confirmation-email" class="block text-sm font-medium text-gray-300 mb-1">برای تأیید، ایمیل کاربر را وارد کنید.</label>
+                            <input id="purge-confirmation-email" name="confirmation_email" x-ref="purgeEmailInput" type="text" x-model="purgeEmailInput" autocomplete="off" placeholder="email@example.com" dir="ltr" class="w-full rounded-lg border border-gray-600 bg-gray-900 text-white px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500">
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="button" x-ref="purgeCancelButton" @click="closePurge()" :disabled="purgeSubmitting" class="rounded-lg bg-gray-700 px-4 py-2 text-sm font-semibold text-gray-300 hover:bg-gray-600 transition">انصراف</button>
+                            <button type="submit" x-ref="purgeConfirmButton" :disabled="!purgeEmailMatches || purgeSubmitting" :class="purgeEmailMatches && !purgeSubmitting ? 'bg-red-600 hover:bg-red-500 shadow-lg shadow-red-900/40' : 'bg-gray-700 text-gray-400 cursor-not-allowed'" class="rounded-lg px-4 py-2 text-sm font-bold text-white transition" x-text="purgeSubmitting ? 'در حال حذف...' : 'حذف دائمی کاربر'"></button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

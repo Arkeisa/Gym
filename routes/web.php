@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GymHomeController;
 use Illuminate\Support\Facades\View;
 use App\Http\Controllers\GymAboutController;
+use App\Http\Controllers\GymPageController;
 use App\Http\Controllers\GymPackageController;
 use App\Http\Controllers\GymCheckoutController;
 use App\Http\Controllers\GymVideoCheckoutController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\GymVideoController;
 use App\Http\Controllers\GymVideoPlayerController;
 use App\Http\Controllers\MediaStreamController;
 use App\Http\Controllers\GymDashboardController;
+use App\Http\Controllers\GymMemberPackageController;
+use App\Http\Controllers\WeightEntryController;
 use App\Http\Controllers\GymProfileController;
 use App\Http\Controllers\GymOnboardingController;
 use App\Http\Controllers\GymOrderController;
@@ -28,6 +31,7 @@ use App\Http\Controllers\Admin\AdminManualAccessController;
 use App\Http\Controllers\Admin\AdminThemeController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminNotificationController;
+use App\Http\Controllers\Admin\AdminPageContentController;
 use App\Http\Controllers\VideoCommentController;
 use App\Http\Controllers\AdminCommentController;
 
@@ -66,13 +70,9 @@ Route::get('/media/video/{video}/stream', [MediaStreamController::class, 'stream
 |--------------------------------------------------------------------------
 */
 
-Route::get('/terms', function () {
-    return view('pages.terms');
-})->name('terms');
-
-Route::get('/laws', function () {
-    return view('pages.laws');
-})->name('laws');
+Route::get('/terms', [GymPageController::class, 'terms'])->name('terms');
+Route::get('/privacy', [GymPageController::class, 'privacy'])->name('privacy');
+Route::redirect('/laws', '/terms', 301)->name('laws');
 
 Route::get('/aboutus', function () {
     return view('pages.aboutus');
@@ -82,7 +82,7 @@ Route::get('/payment', function () {
     return view('pages.payment');
 })->name('payment');
 
-Route::get('/contact', [GymAboutController::class, 'index'])->name('contact');
+Route::get('/contact', [GymPageController::class, 'contact'])->name('contact');
 
 // Cart count (public for header badge)
 Route::get('/cart/count', [GymCartController::class, 'count'])->name('cart.count');
@@ -117,6 +117,12 @@ Route::middleware([
 ])->prefix('member')->name('member.')->group(function () {
 
     Route::get('/dashboard', [GymDashboardController::class, 'index'])->name('dashboard');
+
+    // Member package learning workspace (must precede no-parameter member routes only)
+    Route::get('/packages/{package:slug}', [GymMemberPackageController::class, 'show'])->name('packages.show');
+
+    // Weight history
+    Route::post('/weight', [WeightEntryController::class, 'store'])->name('weight.store');
 
     Route::get('/profile', [GymProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [GymProfileController::class, 'update'])->name('profile.update');
@@ -237,6 +243,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('users/{user}/suspend', [AdminUserController::class, 'suspend'])->name('users.suspend');
     Route::post('users/{user}/reactivate', [AdminUserController::class, 'reactivate'])->name('users.reactivate');
     Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::delete('users/{user}/purge', [AdminUserController::class, 'purge'])->name('users.purge');
 
     Route::get('manual-access', [AdminManualAccessController::class, 'index'])->name('manualAccess.index');
     Route::post('manual-access', [AdminManualAccessController::class, 'store'])->name('manualAccess.store');
@@ -257,4 +264,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('notifications/mark-all-read', [AdminNotificationController::class, 'markAllRead'])->name('notifications.markAllRead');
 
     Route::patch('videos/{video}/comments', [AdminCommentController::class, 'toggleComments'])->name('videos.comments.toggle');
+
+    Route::resource('pages', AdminPageContentController::class);
 });

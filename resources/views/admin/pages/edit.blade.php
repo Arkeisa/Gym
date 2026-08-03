@@ -33,17 +33,22 @@
                         <input type="text" name="slug" value="{{ old('slug', $page->slug) }}" required class="w-full rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="my-page-slug">
                         @error('slug')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">نوع صفحه ( page_type )</label>
+                        <input type="text" name="page_type" value="{{ old('page_type', $page->page_type ?? 'page') }}" class="w-full rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="page">
+                        @error('page_type')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+                    </div>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-300 mb-1">محتوا</label>
-                    <textarea name="body" rows="12" required class="w-full rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="محتوای صفحه...">{{ old('body', $page->body) }}</textarea>
-                    @error('body')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
+                    <textarea name="content" rows="12" required class="w-full rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500" placeholder="محتوای صفحه...">{{ old('content', $page->content) }}</textarea>
+                    @error('content')<p class="mt-1 text-xs text-red-400">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-300 mb-1">وضعیت</label>
-                    <select name="status" class="w-full rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500">
-                        <option value="draft" {{ old('status', $page->status) === 'draft' ? 'selected' : '' }}>پیش‌نویس</option>
-                        <option value="published" {{ old('status', $page->status) === 'published' ? 'selected' : '' }}>منتشر شده</option>
+                    <select name="is_published" class="w-full rounded-lg border border-gray-600 bg-gray-700 text-white px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500">
+                        <option value="1" {{ old('is_published', $page->is_published) ? 'selected' : '' }}>منتشر شده</option>
+                        <option value="0" {{ !old('is_published', $page->is_published) ? 'selected' : '' }}>پیش‌نویس</option>
                     </select>
                 </div>
             </div>

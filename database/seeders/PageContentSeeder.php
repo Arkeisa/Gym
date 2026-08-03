@@ -24,7 +24,7 @@ class PageContentSeeder extends Seeder
             [
                 'title' => 'تماس با ما',
                 'slug' => 'contact',
-                'content' => '<h2>تماس با ما</h2><p>تلفن: ۰۲۱-۱۲۳۴۵۶۷۸</p><p>ایمیل: info@gym.com</p>',
+                'content' => '<h2>تماس با ما</h2><p>اطلاعات تماس باشگاه از بخش مدیریت قابل تنظیم است.</p>',
                 'page_type' => 'page',
             ],
         ];

@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Package;
 use App\Models\User;
-use App\Models\WatchHistory;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class MemberDashboardService
 {
@@ -21,33 +21,65 @@ class MemberDashboardService
     {
         $user->load('profile');
 
-        $activePackageIds = $this->accessService->getAccessiblePackageIds($user);
+        // Single canonical access query. The PackageAccessService is the
+        // source of truth: paid purchases (subscriptions), manual Admin
+        // grants and every other entitlement path it supports. Grouping here
+        // also deduplicates Package IDs when a Package is reachable through
+        // more than one entitlement source.
+        $activeAccess = $this->accessService->getActiveAccess($user);
+
+        $accessByPackage = $activeAccess
+            ->groupBy('package_id')
+            ->map(function ($rows) {
+                return [
+                    'sources' => $rows->pluck('type')->unique()->values()->all(),
+                    'ends_at' => $rows->pluck('ends_at')->filter()->min(),
+                ];
+            });
+
+        $activePackageIds = $accessByPackage->keys()
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->values()
+            ->all();
+
+        $completedVideoIds = $user->watchHistories()
+            ->whereNotNull('completed_at')
+            ->pluck('video_id')
+            ->toArray();
+
         $activePackages = collect();
         $packagesProgress = [];
-        if (!empty($activePackageIds)) {
-            $activePackages = \App\Models\Package::whereIn('id', $activePackageIds)
-                ->with(['videos' => function ($q) {
-                    $q->published()->orderBy('sort_order');
-                }])->get();
 
-            $completedVideoIds = $user->watchHistories()
-                ->whereNotNull('completed_at')
-                ->pluck('video_id')
-                ->toArray();
+        if (!empty($activePackageIds)) {
+            $activePackages = Package::active()
+                ->whereIn('id', $activePackageIds)
+                ->with(['videos' => function ($q) {
+                    $q->published();
+                }])
+                ->get();
 
             foreach ($activePackages as $pkg) {
                 $totalVideos = $pkg->videos->count();
-                $completedVideos = $pkg->videos->filter(fn($v) => in_array($v->id, $completedVideoIds))->count();
+                $completedVideos = $pkg->videos->filter(fn ($v) => in_array($v->id, $completedVideoIds))->count();
+                $meta = $accessByPackage->get($pkg->id, ['sources' => [], 'ends_at' => null]);
+                $sources = $meta['sources'] ?? [];
+
                 $packagesProgress[$pkg->id] = [
-                    'total' => $totalVideos,
-                    'completed' => $completedVideos,
+                    'total_videos' => $totalVideos,
+                    'completed_videos' => $completedVideos,
                     'percent' => $totalVideos > 0 ? round(($completedVideos / $totalVideos) * 100) : 0,
+                    'is_completed' => $totalVideos > 0 && $completedVideos === $totalVideos,
+                    'sources' => $sources,
+                    'source' => $sources[0] ?? null,
+                    'ends_at' => $meta['ends_at'] ?? null,
                 ];
             }
         }
 
         $activeSubscription = $user->activeSubscriptions()
             ->with('package')
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))
             ->orderByDesc('created_at')
             ->first();
 
@@ -66,6 +98,14 @@ class MemberDashboardService
         foreach ($activePackages as $pkg) {
             $totalAccessibleVideos += $pkg->videos->count();
         }
+
+        $primaryPackage = $activePackages
+            ->filter(fn ($pkg) => ($packagesProgress[$pkg->id]['total_videos'] ?? 0) > 0)
+            ->first() ?? $activePackages->first();
+
+        $weightSeries = app(WeightProgressService::class)->getSeries($user, 60);
+        $weightChart = app(WeightProgressService::class)->toChartData($weightSeries);
+        $latestWeightEntry = app(WeightProgressService::class)->getLatest($user);
 
         $profileCompletion = $this->calculateProfileCompletion($user, $profile);
 
@@ -95,11 +135,16 @@ class MemberDashboardService
             'profile' => $profile,
             'activePackages' => $activePackages,
             'packagesProgress' => $packagesProgress,
+            'primaryPackage' => $primaryPackage,
+            'hasAnyAccess' => count($activePackageIds) > 0,
             'activeSubscription' => $activeSubscription,
             'continueWatching' => $continueWatching,
             'completedVideosCount' => $completedVideosCount,
             'startedVideosCount' => $startedVideosCount,
             'totalAccessibleVideos' => $totalAccessibleVideos,
+            'weightSeries' => $weightSeries,
+            'weightChart' => $weightChart,
+            'latestWeightEntry' => $latestWeightEntry,
             'profileCompletion' => $profileCompletion,
             'nextBestAction' => $nextBestAction,
             'daysRemaining' => $daysRemaining,

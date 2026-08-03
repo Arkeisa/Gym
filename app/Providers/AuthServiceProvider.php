@@ -21,6 +21,7 @@ class AuthServiceProvider extends ServiceProvider
         \App\Models\PageContent::class => \App\Policies\PageContentPolicy::class,
         \App\Models\ManualAccessGrant::class => \App\Policies\ManualAccessGrantPolicy::class,
         \App\Models\VideoCategory::class => \App\Policies\VideoCategoryPolicy::class,
+        \App\Models\User::class => \App\Policies\UserPolicy::class,
     ];
 
     /**

@@ -58,10 +58,14 @@ class GymProfileController extends Controller
 
             $profileData = collect($validated)->except(['name', 'email', 'lastname', 'athlete_name'])->filter()->toArray();
 
+            $previousWeight = $user->profile?->current_weight;
+
             $profile = UserProfile::updateOrCreate(
                 ['user_id' => $user->id],
                 $profileData
             );
+
+            $this->logWeightOnChange($user, $validated['current_weight'] ?? null, $previousWeight);
 
             if (!$profile->profile_completed_at && $this->isProfileComplete($profile)) {
                 $profile->update(['profile_completed_at' => now()]);
@@ -110,6 +114,22 @@ class GymProfileController extends Controller
     protected function getUploadedPhotoUrl(User $user): ?string
     {
         return $user->profile_photo_url;
+    }
+
+    protected function logWeightOnChange(User $user, $currentWeight, $previousWeight): void
+    {
+        if ($currentWeight === null || $currentWeight === '') {
+            return;
+        }
+
+        if ($previousWeight !== null && (float) $previousWeight == (float) $currentWeight) {
+            return;
+        }
+
+        app(\App\Services\WeightProgressService::class)->logWeight(
+            $user,
+            (float) $currentWeight
+        );
     }
 
     protected function isProfileComplete(UserProfile $profile): bool

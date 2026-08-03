@@ -54,7 +54,7 @@
                             </td>
                             <td class="px-6 py-4 text-gray-400 font-mono text-xs">{{ $page->slug }}</td>
                             <td class="px-6 py-4">
-                                @if($page->status === 'published')
+                                @if($page->is_published)
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400">منتشر شده</span>
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-700 text-gray-300">پیش‌نویس</span>

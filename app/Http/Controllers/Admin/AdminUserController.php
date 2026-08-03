@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Exceptions\UserDeletionIncompleteException;
 use App\Models\ManualAccessGrant;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\UserDeletionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AdminUserController extends Controller
 {
@@ -85,6 +88,52 @@ class AdminUserController extends Controller
         $user->delete();
 
         return back()->with('success', "کاربر {$user->name} حذف شد.");
+    }
+
+    public function purge(Request $request, User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'نمی‌توانید حساب خودتان را حذف کنید.');
+        }
+
+        if ($user->isAdmin() && !auth()->user()->isSuperAdmin()) {
+            return back()->with('error', 'فقط مدیر ارشد می‌تواند حساب‌های مدیریتی را حذف کند.');
+        }
+
+        if ($user->isSuperAdmin() && $this->isLastSuperAdmin($user)) {
+            return back()->with('error', 'نمی‌توانید آخرین مدیر ارشد سیستم را حذف کنید.');
+        }
+
+        $this->authorize('purge', $user);
+
+        $validated = $request->validate([
+            'confirmation_email' => ['required', 'string', 'max:255'],
+        ]);
+
+        if (trim($validated['confirmation_email']) !== trim($user->email)) {
+            return back()->with('error', 'ایمیل واردشده با ایمیل کاربر مطابقت ندارد. عملیات حذف انجام نشد.');
+        }
+
+        try {
+            app(UserDeletionService::class)->purge($user, auth()->user());
+        } catch (UserDeletionIncompleteException $e) {
+            Log::warning('User purge incomplete', ['user_id' => $user->id, 'tables' => $e->tables]);
+            return back()->with('error', $e->reason ?? 'حذف کامل این کاربر ممکن نشد؛ برخی داده‌های وابسته باقی مانده‌اند. با پشتیبانی فنی تماس بگیرید.');
+        } catch (\Throwable $e) {
+            Log::error('User purge failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+            return back()->with('error', 'حذف کاربر ناموفق بود. لطفاً دوباره تلاش کنید.');
+        }
+
+        return back()->with('success', 'کاربر و تمام اطلاعات وابسته به او با موفقیت حذف شد.');
+    }
+
+    private function isLastSuperAdmin(User $user): bool
+    {
+        if (!$user->isSuperAdmin()) {
+            return false;
+        }
+
+        return User::whereHas('roles', fn ($q) => $q->where('slug', 'super-admin'))->count() <= 1;
     }
 
     private function isLastActiveAdmin(User $user): bool
