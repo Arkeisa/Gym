@@ -1,247 +1,234 @@
-# Tatilat Supermarket API
+# Gym Power
 
-A RESTful backend API for the Tatilat Supermarket e-commerce platform. This is an API-only backend built with Laravel 9, designed to serve any frontend client (web, mobile, or desktop).
+> A Persian, RTL-first fitness platform built with Laravel 9 for managing training packages, protected workout videos, member progress, and administrative access.
 
-## Tech Stack
+---
 
-- **Framework:** Laravel 9
-- **Language:** PHP 8.0+
-- **Authentication:** Laravel Sanctum (token-based)
-- **Database:** MySQL
-- **CORS:** fruitcake/laravel-cors
-- **Calendar:** morilog/jalali (Jalali/Persian date support)
+## Overview
 
-## Requirements
+**Gym Power** is a full-stack fitness platform designed for Persian-speaking users. It combines a cinematic dark interface with a structured training experience for members, trainers, and administrators.
 
-- PHP 8.0 or higher
+The platform supports public package discovery, protected video playback, member dashboards, training progress, body-weight history, manual access grants, and administrative content management.
+
+## Key Features
+
+- Persian RTL user interface
+- Public fitness package and video catalog
+- Protected package-only and standalone video access
+- Secure private media streaming with byte-range support
+- Member dashboard with active programs and continue-watching state
+- Video watch progress, resume position, and completion tracking
+- Body-weight history and progress visualization
+- Manual package and video access grants by administrators
+- Package purchases, orders, and access control
+- Member profile and athlete information
+- Public Terms, Privacy, Contact, and About pages
+- Responsive design for mobile, tablet, and desktop
+- Reduced-motion support for accessibility
+- Dark cinematic visual system with restrained ambient effects
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Laravel 9 |
+| Language | PHP 8+ |
+| Frontend | Blade |
+| Styling | Tailwind CSS 3 |
+| Interaction | Alpine.js |
+| Motion | Motion |
+| Asset Pipeline | Laravel Mix / Webpack |
+| Database | MySQL or MariaDB |
+| Authentication | Laravel authentication stack |
+| Date Support | Jalali / Persian date handling |
+
+## Application Areas
+
+### Public Website
+
+The public website introduces the platform, displays featured packages and videos, and provides access to legal and contact pages.
+
+### Member Experience
+
+Members can:
+
+- View packages they have purchased or received through manual access
+- Open a dedicated learning workspace for each accessible package
+- Watch protected videos
+- Resume playback from their latest saved position
+- Track completed videos and package progress
+- Review body-weight history
+- Update profile and training information
+- Review orders and accessible content
+
+### Administration
+
+Administrators can manage:
+
+- Users and member access
+- Packages and videos
+- Manual package and video grants
+- Public page content
+- Orders and subscriptions
+- Published content and visibility
+- User-related records and access state
+
+## Access Model
+
+Package and video access is resolved through the application's canonical access services.
+
+Supported access paths include:
+
+- Valid package purchases
+- Active subscriptions where applicable
+- Active administrator-issued package grants
+- Valid standalone video access
+- Administrator-issued standalone video grants
+- Public or free content according to platform rules
+
+Private videos are not exposed through permanent public file URLs.
+
+## Protected Video Playback
+
+The media layer supports:
+
+- Authenticated access checks
+- Temporary signed stream URLs
+- HTTP byte-range responses
+- Video seeking
+- Resume-position persistence
+- Watch-progress tracking
+- Completion state
+- Private cache directives
+
+For production environments, the web server should be configured to serve the Laravel application from the `public/` directory. High-traffic deployments should delegate large protected media transfers to an appropriate web-server or object-storage mechanism after Laravel authorizes access.
+
+## Project Structure
+
+```text
+app/
+├── Http/
+├── Models/
+├── Services/
+└── ...
+
+resources/
+├── css/
+├── js/
+└── views/
+    ├── gym/
+    ├── member/
+    ├── admin/
+    └── components/
+
+routes/
+├── web.php
+└── api.php
+
+database/
+├── migrations/
+├── factories/
+└── seeders/
+
+tests/
+├── Feature/
+└── Unit/
+```
+
+## Local Setup
+
+### Requirements
+
+- PHP 8 or newer
 - Composer
 - MySQL 5.7+ or MariaDB 10.3+
-- Node.js & npm (only if building frontend assets, not required for API)
+- Node.js and npm
+- A local web server configured for Laravel
 
-## Installation
+### Installation
 
 ```bash
-# Clone the repository
 git clone <repository-url>
 cd Gym
 
-# Install PHP dependencies
 composer install
+npm install
 
-# Set up environment
-cp .env.example .env
 php artisan key:generate
-```
-
-## Environment Setup
-
-Edit `.env` and configure the following:
-
-```env
-APP_NAME="Tatilat Supermarket"
-APP_ENV=local
-APP_URL=http://localhost:8000
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=tatilat
-DB_USERNAME=root
-DB_PASSWORD=
-
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=null
-MAIL_PASSWORD=null
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="no-reply@tatilat.ir"
-MAIL_FROM_NAME="${APP_NAME}"
-```
-
-## Database Setup
-
-```bash
-# Create the database (MySQL)
-mysql -u root -e "CREATE DATABASE tatilat"
-
-# Run all migrations
 php artisan migrate
-
-# (Optional) Seed the database
-php artisan db:seed
+npm run production
 ```
 
-## Running the Server
+Prepare the local Laravel configuration outside version control before running migrations or application commands.
+
+The web-server document root must point to:
+
+```text
+public/
+```
+
+## Frontend Build
+
+Development build:
 
 ```bash
-php artisan serve
+npm run development
 ```
 
-The API will be available at `http://localhost:8000`.
-
-### Production Deployment
-
-For production, use a web server like Nginx or Apache with the document root pointed at the `public/` directory. Ensure:
-
-- `APP_ENV=production` and `APP_DEBUG=false` in `.env`
-- Run `php artisan config:cache` and `php artisan route:cache`
-- Set up proper file permissions for `storage/` and `bootstrap/cache/`
-- Run `php artisan storage:link` for file access
-
-## API Documentation
-
-Full API documentation is available in [API.md](API.md).
-
-### Quick Start
+Production build:
 
 ```bash
-# Health check
-curl http://localhost:8000/api/health
-
-# Register
-curl -X POST http://localhost:8000/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Test","lastname":"User","email":"test@example.com","phone":"09121234567","password":"secret123","password_confirmation":"secret123"}'
-
-# Login (use the token from register response)
-curl -X POST http://localhost:8000/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"secret123"}'
-
-# Browse products (authenticated)
-curl http://localhost:8000/api/v1/products \
-  -H "Authorization: Bearer {token}"
+npm run production
 ```
 
-## Frontend Connection Examples
+## Testing
 
-### React / Next.js
+Run focused tests while developing:
 
-```javascript
-const API_BASE = "http://localhost:8000/api";
-
-// Login
-const login = async (email, password) => {
-  const res = await fetch(`${API_BASE}/v1/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
-  const { data } = await res.json();
-  // Store data.token in state or localStorage
-  return data.token;
-};
-
-// Authenticated request
-const fetchProducts = async (token) => {
-  const res = await fetch(`${API_BASE}/v1/products`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return res.json();
-};
+```bash
+php artisan test --filter=<TestName>
 ```
 
-### Vue.js
+Run the complete test suite when preparing a release:
 
-```javascript
-import axios from "axios";
-
-const api = axios.create({
-  baseURL: "http://localhost:8000/api",
-});
-
-// Set token after login
-const setToken = (token) => {
-  api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-};
-
-// Login
-const login = async (email, password) => {
-  const { data } = await api.post("/v1/auth/login", { email, password });
-  setToken(data.data.token);
-  return data.data;
-};
-
-// Fetch products
-const getProducts = () => api.get("/v1/products");
+```bash
+php artisan test
 ```
 
-### Flutter (Dart)
+## Production Checklist
 
-```dart
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+Before deployment:
 
-const String baseUrl = 'http://localhost:8000/api';
+- Use a production-ready web server
+- Point the document root to `public/`
+- Disable debug output
+- Configure application, database, mail, cache, session, and queue services securely
+- Apply database migrations
+- Build production frontend assets
+- Cache Laravel configuration and routes when supported
+- Configure writable permissions for Laravel runtime directories
+- Keep private media outside the public web root
+- Use multiple PHP workers for concurrent requests
+- Configure regular database and media backups
+- Review legal and contact content before launch
 
-// Login
-Future<String?> login(String email, String password) async {
-  final response = await http.post(
-    Uri.parse('$baseUrl/v1/auth/login'),
-    headers: {'Content-Type': 'application/json'},
-    body: jsonEncode({'email': email, 'password': password}),
-  );
-  final body = jsonDecode(response.body);
-  if (body['success']) return body['data']['token'];
-  return null;
-}
+## Security Notes
 
-// Authenticated request
-Future<List> getProducts(String token) async {
-  final response = await http.get(
-    Uri.parse('$baseUrl/v1/products'),
-    headers: {'Authorization': 'Bearer $token'},
-  );
-  return jsonDecode(response.body)['data']['data'];
-}
-```
+- Never commit credentials, secrets, private keys, database dumps, or local configuration files
+- Do not expose private media paths
+- Do not replace signed media access with permanent public links
+- Keep administrator routes protected by authorization
+- Validate and sanitize administrator-managed public content
+- Rotate any credential that has ever been committed to repository history
 
-### Axios (Generic HTTP Client)
+## Artificial Intelligence
 
-```javascript
-import axios from "axios";
+This application does not depend on AI services, AI APIs, machine-learning models, or AI-powered runtime features. Platform behavior is implemented through conventional application logic and explicitly defined business rules.
 
-const api = axios.create({
-  baseURL: "http://localhost:8000/api",
-  headers: { "Content-Type": "application/json" },
-});
+## Documentation Policy
 
-// Request interceptor to attach token
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+Repository documentation should contain only durable project information. Temporary verification reports, local notes, tool-generated summaries, credentials, and machine-specific files should remain outside version control.
 
-// Response interceptor for error handling
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem("token");
-      window.location.href = "/login";
-    }
-    return Promise.reject(error);
-  }
-);
+## Status
 
-export default api;
-```
-
-## Architecture
-
-See [BACKEND_ARCHITECTURE.md](BACKEND_ARCHITECTURE.md) for detailed architecture documentation.
-
-## Additional Documentation
-
-- [API.md](API.md) - Complete API reference with all endpoints
-- [BACKEND_ARCHITECTURE.md](BACKEND_ARCHITECTURE.md) - System architecture and design decisions
-- [VALIDATION.md](VALIDATION.md) - Refactoring validation results and known limitations
-- [REMOVED_FRONTEND_FILES.md](REMOVED_FRONTEND_FILES.md) - Record of removed frontend files
-
-## License
-
-MIT License.
+The project is under active development. Features, data structures, and deployment requirements may evolve as the platform is prepared for production use.
